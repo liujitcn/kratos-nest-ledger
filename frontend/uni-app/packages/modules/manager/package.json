@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "@liujitcn/kratos-uni-app-core": "^0.1.38"
+  },
+  "description": "Local Kratos uni-app module for manager.",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.mts",
+      "import": "./src/index.mjs",
+      "default": "./src/index.mjs"
+    },
+    "./views/*": "./src/views/*",
+    "./package.json": "./package.json"
+  },
+  "name": "@manager/uni-app-module",
+  "private": true,
+  "scripts": {
+    "build": "pnpm pack --pack-destination ../../../dist/npm"
+  },
+  "type": "module",
+  "version": "0.0.1"
+}

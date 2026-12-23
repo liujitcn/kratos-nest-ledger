@@ -1,0 +1,10 @@
+{
+  "pages": [
+    {
+      "path": "pages/bootstrap/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    }
+  ]
+}
