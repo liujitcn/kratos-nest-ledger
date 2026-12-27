@@ -38,7 +38,7 @@ export interface LedgerTransactionHistoryItem {
   after_snapshot: string;
   /** 修改时间 */
   changed_at: string;
-  /** 原因 */
+  /** 修改原因；仅修改时有值 */
   change_reason: string;
 }
 

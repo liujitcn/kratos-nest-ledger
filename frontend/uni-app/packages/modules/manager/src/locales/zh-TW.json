@@ -126,6 +126,8 @@
   "module.ledger.family.members": "家庭成員",
   "module.ledger.family.me": "我",
   "module.ledger.family.owner": "建立者",
+  "module.ledger.family.unnamed_member": "使用者 {id}",
+  "module.ledger.family.unnamed_nickname": "未設定暱稱",
   "module.ledger.family.remove": "移除",
   "module.ledger.family.remove_confirm": "確定要移除 {user} 嗎？移除後將停止與該成員共享明細。",
   "module.ledger.family.leave": "退出家庭",

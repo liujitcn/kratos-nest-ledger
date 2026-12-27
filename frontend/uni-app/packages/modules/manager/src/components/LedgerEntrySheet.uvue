@@ -11,7 +11,13 @@ import {
   type LedgerTransactionListItem,
 } from '../rpc/manager/app/v1/ledger_transaction'
 import { OwnerType, Status } from '../rpc/manager/common/v1/common'
-import { dateKey, localDateKey, money, parseYuanToFen } from '../utils/ledger'
+import {
+  dateKey,
+  LEDGER_SYSTEM_CHANNEL_CASH_ID,
+  localDateKey,
+  money,
+  parseYuanToFen,
+} from '../utils/ledger'
 import { listLedgerCategories, listLedgerChannels } from '../utils/ledger-data'
 import { chooseLedgerImages, loadLedgerImage } from '../utils/ledger-image'
 import LedgerDatePicker from './LedgerDatePicker.uvue'
@@ -201,7 +207,7 @@ async function loadEntry() {
       const channels = paymentChannels.value
       entryPaymentChannelId.value =
         channels.find((item) => item.id === lastChannelId)?.id ??
-        channels.find((item) => item.name === '现金')?.id ??
+        channels.find((item) => item.id === LEDGER_SYSTEM_CHANNEL_CASH_ID)?.id ??
         channels[0]?.id ??
         0
     }
@@ -404,7 +410,9 @@ function onEntryDateChange(date: string) {
     v-if="detailItem"
     :title="
       t('module.ledger.entry.readonly', {
-        name: detailItem.owner_name || t('module.ledger.family.members'),
+        name: detailItem.editable
+          ? t('module.ledger.family.me')
+          : detailItem.owner_name || t('module.ledger.family.members'),
       })
     "
     @close="emit('close')"

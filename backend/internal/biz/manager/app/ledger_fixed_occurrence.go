@@ -43,6 +43,7 @@ func (c *LedgerFixedOccurrenceCase) ListOccurrences(ctx context.Context, req *ap
 	if err != nil {
 		return nil, err
 	}
+	ctx = ledgerServiceContext(ctx, authInfo)
 	query := c.occurrenceRepo.Query(ctx).LedgerFixedOccurrence
 	do := query.WithContext(ctx).Where(query.TenantID.Eq(authInfo.TenantId), query.UserID.Eq(authInfo.UserId))
 	if req.GetStatus() > 0 {
@@ -127,6 +128,7 @@ func (c *LedgerFixedOccurrenceCase) processOccurrence(ctx context.Context, id in
 	if err != nil {
 		return nil, 0, err
 	}
+	ctx = ledgerServiceContext(ctx, authInfo)
 	var item *models.LedgerFixedOccurrence
 	var amount int64
 	err = c.tx.Transaction(ctx, func(ctx context.Context) error {

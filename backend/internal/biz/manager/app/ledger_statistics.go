@@ -33,6 +33,7 @@ func (c *LedgerStatisticsCase) GetStatistics(ctx context.Context, req *appv1.Get
 	if err != nil {
 		return nil, err
 	}
+	ctx = ledgerServiceContext(ctx, authInfo)
 	var start, end time.Time
 	start, end, err = parseLedgerDateRange(req.GetMonth(), req.GetStartDate(), req.GetEndDate())
 	if err != nil {

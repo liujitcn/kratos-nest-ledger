@@ -298,7 +298,7 @@ type LedgerTransactionListItem struct {
 	PaymentChannelName string                     `protobuf:"bytes,7,opt,name=payment_channel_name,json=paymentChannelName,proto3" json:"payment_channel_name,omitempty"`   // 支付渠道名称
 	Amount             int64                      `protobuf:"varint,8,opt,name=amount,proto3" json:"amount,omitempty"`                                                      // 金额，单位分
 	OccurredAt         string                     `protobuf:"bytes,9,opt,name=occurred_at,json=occurredAt,proto3" json:"occurred_at,omitempty"`                             // 发生时间
-	OwnerName          string                     `protobuf:"bytes,10,opt,name=owner_name,json=ownerName,proto3" json:"owner_name,omitempty"`                               // 归属人
+	OwnerName          string                     `protobuf:"bytes,10,opt,name=owner_name,json=ownerName,proto3" json:"owner_name,omitempty"`                               // 归属人昵称；本人的流水留空，由客户端结合 editable 显示
 	Editable           bool                       `protobuf:"varint,11,opt,name=editable,proto3" json:"editable,omitempty"`                                                 // 是否可编辑
 	HasAttachment      bool                       `protobuf:"varint,12,opt,name=has_attachment,json=hasAttachment,proto3" json:"has_attachment,omitempty"`                  // 是否有附件
 	FamilyMemberId     int64                      `protobuf:"varint,13,opt,name=family_member_id,json=familyMemberId,proto3" json:"family_member_id,omitempty"`             // 家庭流水归属人的成员关系 ID
@@ -485,7 +485,7 @@ type GetLedgerTransactionResponse struct {
 	Amount             int64                      `protobuf:"varint,8,opt,name=amount,proto3" json:"amount,omitempty"`                                                      // 金额，单位分
 	OccurredAt         string                     `protobuf:"bytes,9,opt,name=occurred_at,json=occurredAt,proto3" json:"occurred_at,omitempty"`                             // 发生时间
 	AttachmentPaths    []string                   `protobuf:"bytes,10,rep,name=attachment_paths,json=attachmentPaths,proto3" json:"attachment_paths,omitempty"`             // 附件路径
-	OwnerName          string                     `protobuf:"bytes,11,opt,name=owner_name,json=ownerName,proto3" json:"owner_name,omitempty"`                               // 归属人
+	OwnerName          string                     `protobuf:"bytes,11,opt,name=owner_name,json=ownerName,proto3" json:"owner_name,omitempty"`                               // 归属人昵称；本人的流水留空，由客户端结合 editable 显示
 	Editable           bool                       `protobuf:"varint,12,opt,name=editable,proto3" json:"editable,omitempty"`                                                 // 是否可编辑
 	CreatedAt          string                     `protobuf:"bytes,13,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`                               // 创建时间
 	UpdatedAt          string                     `protobuf:"bytes,14,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`                               // 更新时间

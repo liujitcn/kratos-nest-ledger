@@ -7,17 +7,17 @@ import (
 	"github.com/go-kratos/kratos/v3/log"
 	"github.com/liujitcn/kratos-core/errorsx"
 	appv1 "github.com/liujitcn/kratos-nest-ledger/backend/api/gen/go/manager/app/v1"
-	bizapp "github.com/liujitcn/kratos-nest-ledger/backend/internal/biz/manager/app"
+	"github.com/liujitcn/kratos-nest-ledger/backend/internal/biz/manager/app"
 )
 
 // LedgerFamilyService 移动端家庭基础信息服务。
 type LedgerFamilyService struct {
 	appv1.UnimplementedLedgerFamilyServiceServer
-	ledgerFamilyCase *bizapp.LedgerFamilyCase
+	ledgerFamilyCase *app.LedgerFamilyCase
 }
 
 // NewLedgerFamilyService 创建移动端家庭基础信息服务。
-func NewLedgerFamilyService(ledgerFamilyCase *bizapp.LedgerFamilyCase) *LedgerFamilyService {
+func NewLedgerFamilyService(ledgerFamilyCase *app.LedgerFamilyCase) *LedgerFamilyService {
 	return &LedgerFamilyService{ledgerFamilyCase: ledgerFamilyCase}
 }
 

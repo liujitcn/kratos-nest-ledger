@@ -109,5 +109,5 @@ message PreviewFamilyRequest {
 // 预览受邀家庭响应。
 message PreviewFamilyResponse {
   string name = 1 [(gnostic.openapi.v3.property) = {description: "家庭名称"}]; // 家庭名称
-  string owner_name = 2 [(gnostic.openapi.v3.property) = {description: "家庭创建者名称"}]; // 家庭创建者名称
+  string owner_name = 2 [(gnostic.openapi.v3.property) = {description: "家庭创建者名称"}]; // 家庭创建者昵称；未设置昵称时为空
 }

@@ -7,17 +7,17 @@ import (
 	"github.com/go-kratos/kratos/v3/log"
 	"github.com/liujitcn/kratos-core/errorsx"
 	appv1 "github.com/liujitcn/kratos-nest-ledger/backend/api/gen/go/manager/app/v1"
-	bizapp "github.com/liujitcn/kratos-nest-ledger/backend/internal/biz/manager/app"
+	"github.com/liujitcn/kratos-nest-ledger/backend/internal/biz/manager/app"
 )
 
 // LedgerFixedRuleService 移动端固定支出规则服务。
 type LedgerFixedRuleService struct {
 	appv1.UnimplementedLedgerFixedRuleServiceServer
-	ledgerFixedRuleCase *bizapp.LedgerFixedRuleCase
+	ledgerFixedRuleCase *app.LedgerFixedRuleCase
 }
 
 // NewLedgerFixedRuleService 创建移动端固定支出规则服务。
-func NewLedgerFixedRuleService(ledgerFixedRuleCase *bizapp.LedgerFixedRuleCase) *LedgerFixedRuleService {
+func NewLedgerFixedRuleService(ledgerFixedRuleCase *app.LedgerFixedRuleCase) *LedgerFixedRuleService {
 	return &LedgerFixedRuleService{ledgerFixedRuleCase: ledgerFixedRuleCase}
 }
 

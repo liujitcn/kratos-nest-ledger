@@ -35,6 +35,7 @@ func (c *LedgerCategoryCase) ListCategories(ctx context.Context, req *appv1.List
 	if err != nil {
 		return nil, err
 	}
+	ctx = ledgerServiceContext(ctx, authInfo)
 	userID, tenantID := authInfo.UserId, authInfo.TenantId
 	query := c.repo.Query(ctx).LedgerCategory
 	systemQuery := query.WithContext(ctx).Where(query.TenantID.Eq(tenantID), query.Status.Eq(ledgerStatusActive), query.OwnerType.Eq(ledgerOwnerTypeSystem))
@@ -70,6 +71,7 @@ func (c *LedgerCategoryCase) CreateCategory(ctx context.Context, req *appv1.Crea
 	if err != nil {
 		return nil, err
 	}
+	ctx = ledgerServiceContext(ctx, authInfo)
 	category := req.GetCategory()
 	if category == nil || category.GetName() == "" {
 		return nil, errorsx.InvalidArgument("类目名称不能为空")
@@ -105,6 +107,7 @@ func (c *LedgerCategoryCase) UpdateCategory(ctx context.Context, req *appv1.Upda
 	if err != nil {
 		return nil, err
 	}
+	ctx = ledgerServiceContext(ctx, authInfo)
 	var category *models.LedgerCategory
 	category, err = c.repo.FindByID(ctx, req.GetCategoryId())
 	if err != nil {
@@ -137,6 +140,7 @@ func (c *LedgerCategoryCase) DeleteCategory(ctx context.Context, id int64) error
 	if err != nil {
 		return err
 	}
+	ctx = ledgerServiceContext(ctx, authInfo)
 	q := c.repo.Query(ctx).LedgerCategory
 	var result gen.ResultInfo
 	result, err = q.WithContext(ctx).Where(q.ID.Eq(id), q.TenantID.Eq(authInfo.TenantId),

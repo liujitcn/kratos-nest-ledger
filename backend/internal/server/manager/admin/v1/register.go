@@ -4,17 +4,17 @@ import (
 	"github.com/go-kratos/kratos/v3/transport/http"
 	"github.com/liujitcn/kratos-kit/transport/mcp"
 	adminv1 "github.com/liujitcn/kratos-nest-ledger/backend/api/gen/go/manager/admin/v1"
-	servicev1 "github.com/liujitcn/kratos-nest-ledger/backend/internal/service/manager/admin/v1"
+	v1 "github.com/liujitcn/kratos-nest-ledger/backend/internal/service/manager/admin/v1"
 	"google.golang.org/grpc"
 )
 
 // Services 汇总当前业务管理端的服务实现。
 type Services struct {
-	LedgerCategory       *servicev1.LedgerCategoryService
-	LedgerPaymentChannel *servicev1.LedgerPaymentChannelService
-	LedgerTransaction    *servicev1.LedgerTransactionService
-	LedgerFamily         *servicev1.LedgerFamilyService
-	LedgerFamilyMember   *servicev1.LedgerFamilyMemberService
+	LedgerCategory       *v1.LedgerCategoryService
+	LedgerPaymentChannel *v1.LedgerPaymentChannelService
+	LedgerTransaction    *v1.LedgerTransactionService
+	LedgerFamily         *v1.LedgerFamilyService
+	LedgerFamilyMember   *v1.LedgerFamilyMemberService
 }
 
 // RegisterGRPC 注册当前业务管理端的 gRPC 服务。

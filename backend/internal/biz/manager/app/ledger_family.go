@@ -47,6 +47,7 @@ func (c *LedgerFamilyCase) GetFamily(ctx context.Context, _ *appv1.GetLedgerFami
 	if err != nil {
 		return nil, err
 	}
+	ctx = ledgerServiceContext(ctx, authInfo)
 	var member *models.LedgerFamilyMember
 	member, err = currentFamilyRelation(ctx, c.memberRepo, authInfo.TenantId, authInfo.UserId)
 	if err != nil {
@@ -79,6 +80,7 @@ func (c *LedgerFamilyCase) CreateFamily(ctx context.Context, req *appv1.CreateLe
 	if err != nil {
 		return nil, err
 	}
+	ctx = ledgerServiceContext(ctx, authInfo)
 	if strings.TrimSpace(req.GetFamily().GetName()) == "" {
 		return nil, errorsx.InvalidArgument("家庭名称不能为空")
 	}
@@ -118,6 +120,7 @@ func (c *LedgerFamilyCase) RenameFamily(ctx context.Context, req *appv1.RenameLe
 	if err != nil {
 		return nil, err
 	}
+	ctx = ledgerServiceContext(ctx, authInfo)
 	name := req.GetFamily().GetName()
 	if strings.TrimSpace(name) == "" {
 		return nil, errorsx.InvalidArgument("家庭名称不能为空")
@@ -149,6 +152,7 @@ func (c *LedgerFamilyCase) DissolveFamily(ctx context.Context, req *appv1.Dissol
 	if err != nil {
 		return nil, err
 	}
+	ctx = ledgerServiceContext(ctx, authInfo)
 	tenantID, userID := authInfo.TenantId, authInfo.UserId
 	err = c.tx.Transaction(ctx, func(ctx context.Context) error {
 		var family *models.LedgerFamily
@@ -192,6 +196,7 @@ func (c *LedgerFamilyCase) GetInviteQr(ctx context.Context, req *appv1.GetInvite
 	if err != nil {
 		return nil, err
 	}
+	ctx = ledgerServiceContext(ctx, authInfo)
 	var response *appv1.GetInviteQrResponse
 	err = c.tx.Transaction(ctx, func(ctx context.Context) error {
 		var family *models.LedgerFamily
@@ -222,6 +227,7 @@ func (c *LedgerFamilyCase) PreviewFamily(ctx context.Context, req *appv1.Preview
 	if err != nil {
 		return nil, err
 	}
+	ctx = ledgerServiceContext(ctx, authInfo)
 	var family *models.LedgerFamily
 	family, err = verifyFamilyInvite(ctx, c.familyRepo, c.memberRepo, authInfo.TenantId, req.GetToken(), false)
 	if err != nil {

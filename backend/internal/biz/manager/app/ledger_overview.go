@@ -33,6 +33,7 @@ func (c *LedgerOverviewCase) GetOverview(ctx context.Context, req *appv1.GetLedg
 	if err != nil {
 		return nil, err
 	}
+	ctx = ledgerServiceContext(ctx, authInfo)
 	var start, end time.Time
 	start, end, err = parseLedgerMonth(req.GetMonth())
 	if err != nil {
@@ -110,14 +111,15 @@ func (c *LedgerOverviewCase) GetOverview(ctx context.Context, req *appv1.GetLedg
 	if err != nil {
 		return nil, err
 	}
+	var ownerNames map[int64]string
+	ownerNames, err = ledgerOwnerNames(ctx, c.memberRepo, recent, authInfo.UserId, authInfo.TenantId)
+	if err != nil {
+		return nil, err
+	}
 	for _, item := range recent {
 		category := categories[item.CategoryID]
 		editable := item.CreatedBy == authInfo.UserId
-		ownerName := "我"
-		if !editable {
-			ownerName = "家庭成员"
-		}
-		response.Entries = append(response.Entries, &appv1.LedgerOverviewEntry{Id: item.ID, Direction: item.Direction, CategoryName: category.Name, CategoryIcon: category.Icon, Amount: item.Amount, OccurredAt: formatLedgerTime(item.CreatedAt), OwnerName: ownerName, Editable: editable, HasAttachment: len(decodeLedgerAttachments(item.AttachmentPaths)) > 0})
+		response.Entries = append(response.Entries, &appv1.LedgerOverviewEntry{Id: item.ID, Direction: item.Direction, CategoryName: category.Name, CategoryIcon: category.Icon, Amount: item.Amount, OccurredAt: formatLedgerTime(item.CreatedAt), OwnerName: ownerNames[item.CreatedBy], Editable: editable, HasAttachment: len(decodeLedgerAttachments(item.AttachmentPaths)) > 0})
 	}
 	return response, nil
 }

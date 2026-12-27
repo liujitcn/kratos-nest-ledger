@@ -21,6 +21,7 @@ require (
 	github.com/liujitcn/kratos-kit/bootstrap v0.0.42
 	github.com/liujitcn/kratos-kit/cache v0.0.31
 	github.com/liujitcn/kratos-kit/database/gorm v0.0.61
+	github.com/liujitcn/kratos-kit/database/gorm/driver v0.0.25
 	github.com/liujitcn/kratos-kit/database/gorm/driver/mysql v0.0.31
 	github.com/liujitcn/kratos-kit/database/gorm/driver/postgres v0.0.27
 	github.com/liujitcn/kratos-kit/logger/zap v0.0.25
@@ -251,7 +252,6 @@ require (
 	github.com/liujitcn/kratos-kit/broker/mqtt v0.0.4 // indirect
 	github.com/liujitcn/kratos-kit/captcha v0.0.28 // indirect
 	github.com/liujitcn/kratos-kit/config v0.0.45 // indirect
-	github.com/liujitcn/kratos-kit/database/gorm/driver v0.0.25 // indirect
 	github.com/liujitcn/kratos-kit/database/gorm/migration v0.0.23 // indirect
 	github.com/liujitcn/kratos-kit/key v0.0.13 // indirect
 	github.com/liujitcn/kratos-kit/locker v0.0.27 // indirect

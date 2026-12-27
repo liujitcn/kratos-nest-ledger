@@ -31,5 +31,5 @@ message LedgerTransactionHistoryItem {
   string before_snapshot = 4; // 修改前
   string after_snapshot = 5; // 修改后
   string changed_at = 6; // 修改时间
-  string change_reason = 7; // 原因
+  string change_reason = 7; // 修改原因；仅修改时有值
 }

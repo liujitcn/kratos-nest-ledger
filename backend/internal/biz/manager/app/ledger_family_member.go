@@ -3,7 +3,6 @@ package app
 import (
 	"context"
 	"errors"
-	"fmt"
 	"time"
 
 	"github.com/liujitcn/kratos-core/biz"
@@ -48,6 +47,7 @@ func (c *LedgerFamilyMemberCase) ListMembers(ctx context.Context, _ *appv1.ListL
 	if err != nil {
 		return nil, err
 	}
+	ctx = ledgerServiceContext(ctx, authInfo)
 	var family *models.LedgerFamily
 	family, err = findCurrentLedgerFamily(ctx, c.familyRepo, c.memberRepo, authInfo.UserId, authInfo.TenantId)
 	if err != nil {
@@ -100,6 +100,7 @@ func (c *LedgerFamilyMemberCase) ApplyFamily(ctx context.Context, req *appv1.App
 	if err != nil {
 		return nil, err
 	}
+	ctx = ledgerServiceContext(ctx, authInfo)
 	userID, tenantID := authInfo.UserId, authInfo.TenantId
 	err = c.tx.Transaction(ctx, func(ctx context.Context) error {
 		var family *models.LedgerFamily
@@ -170,6 +171,7 @@ func (c *LedgerFamilyMemberCase) ReviewApplication(ctx context.Context, req *app
 	if err != nil {
 		return nil, err
 	}
+	ctx = ledgerServiceContext(ctx, authInfo)
 	err = c.tx.Transaction(ctx, func(ctx context.Context) error {
 		var family *models.LedgerFamily
 		family, err = lockOwnedFamily(ctx, c.familyRepo, c.memberRepo, authInfo.TenantId, authInfo.UserId)
@@ -196,6 +198,7 @@ func (c *LedgerFamilyMemberCase) WithdrawApplication(ctx context.Context, req *a
 	if err != nil {
 		return nil, err
 	}
+	ctx = ledgerServiceContext(ctx, authInfo)
 	q := c.memberRepo.Query(ctx).LedgerFamilyMember
 	err = c.updateMember(ctx, authInfo.TenantId, authInfo.UserId, []field.AssignExpr{q.Status.Value(memberWithdrawn), q.OccupiedUserID.Null()}, q.UserID.Eq(authInfo.UserId), q.ID.Eq(req.GetMemberId()), q.Status.Eq(memberPending), q.ApplicationVersion.Eq(req.GetApplicationVersion()))
 	if err != nil {
@@ -210,6 +213,7 @@ func (c *LedgerFamilyMemberCase) RemoveMember(ctx context.Context, req *appv1.Re
 	if err != nil {
 		return nil, err
 	}
+	ctx = ledgerServiceContext(ctx, authInfo)
 	err = c.tx.Transaction(ctx, func(ctx context.Context) error {
 		var family *models.LedgerFamily
 		family, err = lockOwnedFamily(ctx, c.familyRepo, c.memberRepo, authInfo.TenantId, authInfo.UserId)
@@ -231,6 +235,7 @@ func (c *LedgerFamilyMemberCase) LeaveFamily(ctx context.Context, _ *appv1.Leave
 	if err != nil {
 		return nil, err
 	}
+	ctx = ledgerServiceContext(ctx, authInfo)
 	var family *models.LedgerFamily
 	family, err = findCurrentLedgerFamily(ctx, c.familyRepo, c.memberRepo, authInfo.UserId, authInfo.TenantId)
 	if err != nil {
@@ -287,11 +292,11 @@ func currentFamilyRelation(ctx context.Context, members *data.LedgerFamilyMember
 	return member, nil
 }
 
-// familyDisplayNames 按租户批量读取昵称，缺少昵称时显示用户编号。
+// familyDisplayNames 按租户批量读取昵称；未设置昵称的用户不在结果中，占位文案由客户端按语言展示。
 func familyDisplayNames(ctx context.Context, members *data.LedgerFamilyMemberRepository, tenantID int64, ids []int64) (map[int64]string, error) {
 	names := make(map[int64]string, len(ids))
-	for _, id := range ids {
-		names[id] = fmt.Sprintf("用户 %d", id)
+	if len(ids) == 0 {
+		return names, nil
 	}
 	var users []struct {
 		ID       int64

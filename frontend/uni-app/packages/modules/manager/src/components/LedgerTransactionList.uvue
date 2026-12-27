@@ -89,6 +89,7 @@ function groupRecords(list: LedgerTransactionListItem[]): RecordGroup[] {
         <view class="record-icon" :class="{ 'record-icon--income': item.direction === 2 }">
           <LedgerItemIcon
             :item="{
+              id: item.category_id,
               name: item.category_name,
               icon: item.category_icon,
               direction: item.direction,
@@ -111,7 +112,8 @@ function groupRecords(list: LedgerTransactionListItem[]): RecordGroup[] {
           <view v-if="showOwner || item.payment_channel_name" class="record-sub">
             <view v-if="showOwner" class="owner-tag">
               <text class="owner-tag-text">{{
-                item.owner_name || t('module.ledger.family.me')
+                item.owner_name ||
+                (item.editable ? t('module.ledger.family.me') : t('module.ledger.family.members'))
               }}</text>
             </view>
             <text v-if="item.payment_channel_name" class="record-sub-text">

@@ -126,6 +126,8 @@
   "module.ledger.family.members": "家族メンバー",
   "module.ledger.family.me": "自分",
   "module.ledger.family.owner": "作成者",
+  "module.ledger.family.unnamed_member": "ユーザー {id}",
+  "module.ledger.family.unnamed_nickname": "ニックネーム未設定",
   "module.ledger.family.remove": "削除",
   "module.ledger.family.remove_confirm": "{user} を削除しますか？このメンバーとの明細の共有は終了します。",
   "module.ledger.family.leave": "家族から退出",

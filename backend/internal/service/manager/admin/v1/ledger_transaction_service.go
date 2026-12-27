@@ -6,7 +6,7 @@ import (
 
 	"github.com/liujitcn/kratos-core/errorsx"
 	adminv1 "github.com/liujitcn/kratos-nest-ledger/backend/api/gen/go/manager/admin/v1"
-	biz "github.com/liujitcn/kratos-nest-ledger/backend/internal/biz/manager/admin"
+	"github.com/liujitcn/kratos-nest-ledger/backend/internal/biz/manager/admin"
 
 	"github.com/go-kratos/kratos/v3/log"
 )
@@ -14,11 +14,11 @@ import (
 // LedgerTransactionService 是管理端交易流水查询服务。
 type LedgerTransactionService struct {
 	adminv1.UnimplementedLedgerTransactionServiceServer
-	transactionCase *biz.LedgerTransactionCase
+	transactionCase *admin.LedgerTransactionCase
 }
 
 // NewLedgerTransactionService 创建管理端交易流水查询服务。
-func NewLedgerTransactionService(transactionCase *biz.LedgerTransactionCase) *LedgerTransactionService {
+func NewLedgerTransactionService(transactionCase *admin.LedgerTransactionCase) *LedgerTransactionService {
 	return &LedgerTransactionService{transactionCase: transactionCase}
 }
 

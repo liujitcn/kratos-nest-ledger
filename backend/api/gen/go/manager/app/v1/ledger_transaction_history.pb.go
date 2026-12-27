@@ -146,7 +146,7 @@ type LedgerTransactionHistoryItem struct {
 	BeforeSnapshot string                 `protobuf:"bytes,4,opt,name=before_snapshot,json=beforeSnapshot,proto3" json:"before_snapshot,omitempty"` // 修改前
 	AfterSnapshot  string                 `protobuf:"bytes,5,opt,name=after_snapshot,json=afterSnapshot,proto3" json:"after_snapshot,omitempty"`    // 修改后
 	ChangedAt      string                 `protobuf:"bytes,6,opt,name=changed_at,json=changedAt,proto3" json:"changed_at,omitempty"`                // 修改时间
-	ChangeReason   string                 `protobuf:"bytes,7,opt,name=change_reason,json=changeReason,proto3" json:"change_reason,omitempty"`       // 原因
+	ChangeReason   string                 `protobuf:"bytes,7,opt,name=change_reason,json=changeReason,proto3" json:"change_reason,omitempty"`       // 修改原因；仅修改时有值
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }

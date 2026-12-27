@@ -18,6 +18,8 @@ import type { LedgerPaymentChannelItem } from '../../../../../rpc/manager/app/v1
 import { OwnerType } from '../../../../../rpc/manager/common/v1/common'
 import {
   dateKey,
+  LEDGER_SYSTEM_CATEGORY_HOUSING_ID,
+  LEDGER_SYSTEM_CHANNEL_CASH_ID,
   localDateKey,
   money,
   parseYuanToFen,
@@ -73,13 +75,13 @@ const name = ref(props.rule?.name ?? '')
 const amountInput = ref(props.rule ? (props.rule.amount / 100).toFixed(2) : '')
 const categoryId = ref(
   props.rule?.category_id ??
-    categoryOptions.find((item) => item.name === '居住')?.id ??
+    categoryOptions.find((item) => item.id === LEDGER_SYSTEM_CATEGORY_HOUSING_ID)?.id ??
     categoryOptions[0]?.id ??
     0,
 )
 const channelId = ref(
   props.rule?.payment_channel_id ??
-    channelOptions.find((item) => item.name === '现金')?.id ??
+    channelOptions.find((item) => item.id === LEDGER_SYSTEM_CHANNEL_CASH_ID)?.id ??
     channelOptions[0]?.id ??
     0,
 )

@@ -7,17 +7,17 @@ import (
 	"github.com/go-kratos/kratos/v3/log"
 	"github.com/liujitcn/kratos-core/errorsx"
 	appv1 "github.com/liujitcn/kratos-nest-ledger/backend/api/gen/go/manager/app/v1"
-	bizapp "github.com/liujitcn/kratos-nest-ledger/backend/internal/biz/manager/app"
+	"github.com/liujitcn/kratos-nest-ledger/backend/internal/biz/manager/app"
 )
 
 // LedgerBudgetService 移动端月度预算服务。
 type LedgerBudgetService struct {
 	appv1.UnimplementedLedgerBudgetServiceServer
-	ledgerBudgetCase *bizapp.LedgerBudgetCase
+	ledgerBudgetCase *app.LedgerBudgetCase
 }
 
 // NewLedgerBudgetService 创建移动端月度预算服务。
-func NewLedgerBudgetService(ledgerBudgetCase *bizapp.LedgerBudgetCase) *LedgerBudgetService {
+func NewLedgerBudgetService(ledgerBudgetCase *app.LedgerBudgetCase) *LedgerBudgetService {
 	return &LedgerBudgetService{ledgerBudgetCase: ledgerBudgetCase}
 }
 

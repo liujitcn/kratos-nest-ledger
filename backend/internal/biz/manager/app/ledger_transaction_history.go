@@ -29,6 +29,7 @@ func (c *LedgerTransactionHistoryCase) ListHistories(ctx context.Context, req *a
 	if err != nil {
 		return nil, err
 	}
+	ctx = ledgerServiceContext(ctx, authInfo)
 	var transaction *models.LedgerTransaction
 	transaction, err = c.transactionRepo.FindByID(ctx, req.GetTransactionId())
 	if err != nil {

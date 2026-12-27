@@ -45,7 +45,7 @@ message ListLedgerFamilyMembersResponse {
 message LedgerFamilyMemberItem {
   int64 id = 1; // 关系 ID
   int64 user_id = 2; // 用户 ID
-  string display_name = 3; // 显示名
+  string display_name = 3; // 昵称；未设置昵称时为空
   int32 role = 4; // 角色
   int32 status = 5; // 状态
   string visible_from = 6; // 可见起始

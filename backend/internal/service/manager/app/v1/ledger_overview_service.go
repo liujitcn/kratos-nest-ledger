@@ -7,17 +7,17 @@ import (
 	"github.com/go-kratos/kratos/v3/log"
 	"github.com/liujitcn/kratos-core/errorsx"
 	appv1 "github.com/liujitcn/kratos-nest-ledger/backend/api/gen/go/manager/app/v1"
-	bizapp "github.com/liujitcn/kratos-nest-ledger/backend/internal/biz/manager/app"
+	"github.com/liujitcn/kratos-nest-ledger/backend/internal/biz/manager/app"
 )
 
 // LedgerOverviewService 移动端账单首页聚合服务。
 type LedgerOverviewService struct {
 	appv1.UnimplementedLedgerOverviewServiceServer
-	ledgerOverviewCase *bizapp.LedgerOverviewCase
+	ledgerOverviewCase *app.LedgerOverviewCase
 }
 
 // NewLedgerOverviewService 创建移动端账单首页聚合服务。
-func NewLedgerOverviewService(ledgerOverviewCase *bizapp.LedgerOverviewCase) *LedgerOverviewService {
+func NewLedgerOverviewService(ledgerOverviewCase *app.LedgerOverviewCase) *LedgerOverviewService {
 	return &LedgerOverviewService{ledgerOverviewCase: ledgerOverviewCase}
 }
 

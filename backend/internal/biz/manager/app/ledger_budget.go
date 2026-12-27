@@ -34,6 +34,7 @@ func (c *LedgerBudgetCase) GetBudget(ctx context.Context, req *appv1.GetLedgerBu
 	if err != nil {
 		return nil, err
 	}
+	ctx = ledgerServiceContext(ctx, authInfo)
 	if req.GetScope() == appv1.LedgerBudgetScope_LEDGER_BUDGET_SCOPE_FAMILY {
 		return nil, errorsx.InvalidArgument("家庭预算暂未配置")
 	}
@@ -62,6 +63,7 @@ func (c *LedgerBudgetCase) UpsertBudget(ctx context.Context, req *appv1.UpsertLe
 	if err != nil {
 		return nil, err
 	}
+	ctx = ledgerServiceContext(ctx, authInfo)
 	dataValue := req.GetBudget()
 	if dataValue == nil || dataValue.GetScope() == appv1.LedgerBudgetScope_LEDGER_BUDGET_SCOPE_FAMILY {
 		return nil, errorsx.InvalidArgument("仅支持个人预算")

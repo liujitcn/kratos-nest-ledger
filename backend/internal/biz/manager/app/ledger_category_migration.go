@@ -35,6 +35,7 @@ func (c *LedgerCategoryMigrationCase) CreateMigration(ctx context.Context, req *
 	if err != nil {
 		return nil, err
 	}
+	ctx = ledgerServiceContext(ctx, authInfo)
 	dataValue := req.GetMigration()
 	if dataValue == nil || dataValue.GetSourceCategoryId() <= 0 || dataValue.GetTargetCategoryId() <= 0 || dataValue.GetSourceCategoryId() == dataValue.GetTargetCategoryId() || dataValue.GetRequestId() == "" {
 		return nil, errorsx.InvalidArgument("类目迁移参数无效")
@@ -131,6 +132,7 @@ func (c *LedgerCategoryMigrationCase) GetMigration(ctx context.Context, req *app
 	if err != nil {
 		return nil, err
 	}
+	ctx = ledgerServiceContext(ctx, authInfo)
 	var item *models.LedgerCategoryMigration
 	item, err = c.migrationRepo.FindByID(ctx, req.GetMigrationId())
 	if err != nil {

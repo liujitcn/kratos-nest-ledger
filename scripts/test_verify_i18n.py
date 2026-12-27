@@ -152,6 +152,72 @@ class I18nVerificationTests(unittest.TestCase):
         with self.assertRaisesRegex(verify_i18n.VerificationError, "无默认源记录"):
             verify_i18n.verify_sql(locales, "zh-CN")
 
+    def test_template_key_prefix_must_match_bundle(self) -> None:
+        """模板字符串动态 key 的静态前缀必须至少有一个词条。"""
+        self.write(self.root / "frontend/uni-app/packages/core/src/view.ts", "t(`module.ledger.icons.${key}`)")
+        with self.assertRaisesRegex(verify_i18n.VerificationError, r"module\.ledger\.icons\.\*"):
+            verify_i18n.verify_frontend_dynamic_key_prefixes()
+        for path in self.directories["uni-core"].glob("*.json"):
+            self.write(path, '{"module.ledger.icons.food": "餐饮"}')
+        verify_i18n.verify_frontend_dynamic_key_prefixes()
+
+    def test_go_hardcoded_chinese_outside_developer_calls(self) -> None:
+        """绕过语言包拼接中文响应或把中文落库时必须失败。"""
+        source = (
+            "package demo\n\n"
+            "func (c *Case) names(ids []int64) map[int64]string {\n"
+            '\tnames[id] = fmt.Sprintf("用户 %d", id)\n'
+            "\treturn names\n"
+            "}\n\n"
+            'func (c *Case) owner() string { return "我" }\n\n'
+            'type row struct {\n\tName string `gorm:"column:name;comment:名称"`\n}\n'
+        )
+        path = self.root / "backend/internal/biz/demo.go"
+        self.write(path, source)
+        with self.assertRaisesRegex(verify_i18n.VerificationError, "用户 %d.*我"):
+            verify_i18n.verify_go_hardcoded_messages()
+        self.write(path, source.replace('fmt.Sprintf("用户 %d", id)', 'fmt.Sprintf("user %d", id)').replace('return "我"', 'return ""'))
+        verify_i18n.verify_go_hardcoded_messages()
+        # 面向开发者的日志和内部错误不在此项检查范围内，结构体标签同样不算界面文案。
+        self.write(
+            path,
+            'package demo\n\nfunc demo(err error) error {\n\tif err != nil {\n\t\tlog.Error("服务启动失败", "error", err)\n'
+            '\t\treturn fmt.Errorf("初始化家庭邀请密钥: %w", err)\n\t}\n\treturn errors.New("内部错误")\n}\n',
+        )
+        verify_i18n.verify_go_hardcoded_messages()
+
+    def test_zh_tw_simplified_residual_detected(self) -> None:
+        """繁体语言包、SQL 译文和 OpenAPI 文档残留简体专用字时必须失败。"""
+        backend = self.directories["backend"] / "zh-TW.json"
+        self.write(backend, '{"legacy.error.demo": {"other": "账单"}, "common.clean": "帳單"}')
+        with self.assertRaisesRegex(verify_i18n.VerificationError, "legacy.error.demo 残留 单账"):
+            verify_i18n.verify_zh_tw_residuals()
+        self.write(backend, '{"legacy.error.demo": {"other": "帳單"}}')
+        migration = self.root / "backend/migration/assets/v0.0.1/mysql"
+        statement = "INSERT IGNORE INTO `base_i18n` (`target_key`, `target_id`, `locale`, `name`) VALUES ('base_dict_item.label', 15301, 'zh-TW', '{}');\n"
+        self.write(migration / "i18n.zh-TW.up.sql", statement.format("餐饮"))
+        with self.assertRaisesRegex(verify_i18n.VerificationError, "base_dict_item.label/15301 残留 饮"):
+            verify_i18n.verify_zh_tw_residuals()
+        self.write(migration / "i18n.zh-TW.up.sql", statement.format("餐飲"))
+        update = "UPDATE `base_i18n` SET `name` = CASE `locale` WHEN 'zh-CN' THEN '账单' WHEN 'zh-TW' THEN '{}' END WHERE `target_key` = 'base_config.value';\n"
+        self.write(migration / "default_data_update.up.sql", update.format("账单"))
+        with self.assertRaisesRegex(verify_i18n.VerificationError, "更新脚本译文残留 单账"):
+            verify_i18n.verify_zh_tw_residuals()
+        self.write(migration / "default_data_update.up.sql", update.format("帳單"))
+        openapi = self.root / "backend/internal/openapi/assets/openapi.zh-TW.yaml"
+        self.write(openapi, "openapi: 3.0.3\ninfo:\n  title: 记账管理\n")
+        with self.assertRaisesRegex(verify_i18n.VerificationError, r"openapi\.zh-TW\.yaml:3 残留 记账"):
+            verify_i18n.verify_zh_tw_residuals()
+        self.write(openapi, "openapi: 3.0.3\ninfo:\n  title: 記帳管理\n")
+        verify_i18n.verify_zh_tw_residuals()
+
+    def test_openapi_artifact_normalization_matches_makefile(self) -> None:
+        """OpenAPI 新鲜度比较前必须应用与 Makefile 相同的命名替换。"""
+        self.assertEqual(
+            verify_i18n.normalize_openapi_artifact("BaseI18N baseI18N ConfigService_GetI18NCustom BaseI18n"),
+            "BaseI18n baseI18n ConfigService_GetI18nCustom BaseI18n",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

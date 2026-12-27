@@ -48,6 +48,24 @@ test('编辑兼容未标明类型的旧图片，选择状态不改变原始图�
   assert.equal(ledger.resolveLedgerIconKey('el-icon-Wallet'), 'wallet')
 })
 
+test('系统种子数据按固定编号回退图标，不依赖可被修改的名称', () => {
+  assert.equal(
+    ledger.resolveLedgerFallback({ id: 20001, name: 'Food & drinks', icon: '' }, false),
+    'food',
+  )
+  assert.equal(ledger.resolveLedgerFallback({ id: 20013, name: '給与', icon: '' }, false), 'wallet')
+  assert.equal(
+    ledger.resolveLedgerFallback({ id: 21007, name: 'UnionPay QuickPass', icon: '' }, true),
+    'card',
+  )
+  assert.equal(
+    ledger.resolveLedgerFallback({ id: 30001, name: 'Pets', icon: '', direction: 2 }, false),
+    'wallet',
+  )
+  assert.equal(ledger.LEDGER_SYSTEM_CATEGORY_HOUSING_ID, 20004)
+  assert.equal(ledger.LEDGER_SYSTEM_CHANNEL_CASH_ID, 21003)
+})
+
 test('空图标、历史键和失效图片按名称或方向回退', () => {
   assert.equal(ledger.resolveLedgerFallback({ name: '餐饮', icon: '' }, false), 'food')
   assert.equal(ledger.resolveLedgerFallback({ name: '微信', icon: '/data/a.png' }, true), 'chat')

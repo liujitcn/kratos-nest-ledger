@@ -99,7 +99,7 @@ export interface PreviewFamilyRequest {
 export interface PreviewFamilyResponse {
   /** 家庭名称 */
   name: string;
-  /** 家庭创建者名称 */
+  /** 家庭创建者昵称；未设置昵称时为空 */
   owner_name: string;
 }
 

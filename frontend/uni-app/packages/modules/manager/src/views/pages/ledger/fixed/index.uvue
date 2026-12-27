@@ -333,7 +333,7 @@ async function toggleRule(rule: LedgerFixedRuleItem) {
             >
               <view class="rule-icon" :class="{ 'rule-icon--paused': !rule.enabled }">
                 <LedgerItemIcon
-                  :item="categoriesById.get(rule.category_id) || { name: rule.category_name }"
+                  :item="categoriesById.get(rule.category_id) || { id: rule.category_id, name: rule.category_name }"
                   :size="20"
                   :color="rule.enabled ? themeStore.colors.primary : themeStore.colors.textMuted"
                 />

@@ -6,7 +6,7 @@ import (
 
 	"github.com/liujitcn/kratos-core/errorsx"
 	adminv1 "github.com/liujitcn/kratos-nest-ledger/backend/api/gen/go/manager/admin/v1"
-	biz "github.com/liujitcn/kratos-nest-ledger/backend/internal/biz/manager/admin"
+	"github.com/liujitcn/kratos-nest-ledger/backend/internal/biz/manager/admin"
 
 	"github.com/go-kratos/kratos/v3/log"
 	"google.golang.org/protobuf/types/known/emptypb"
@@ -15,11 +15,11 @@ import (
 // LedgerPaymentChannelService 是系统支付渠道管理服务。
 type LedgerPaymentChannelService struct {
 	adminv1.UnimplementedLedgerPaymentChannelServiceServer
-	channelCase *biz.LedgerPaymentChannelCase
+	channelCase *admin.LedgerPaymentChannelCase
 }
 
 // NewLedgerPaymentChannelService 创建系统支付渠道管理服务。
-func NewLedgerPaymentChannelService(channelCase *biz.LedgerPaymentChannelCase) *LedgerPaymentChannelService {
+func NewLedgerPaymentChannelService(channelCase *admin.LedgerPaymentChannelCase) *LedgerPaymentChannelService {
 	return &LedgerPaymentChannelService{channelCase: channelCase}
 }
 

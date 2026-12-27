@@ -7,17 +7,17 @@ import (
 	"github.com/go-kratos/kratos/v3/log"
 	"github.com/liujitcn/kratos-core/errorsx"
 	appv1 "github.com/liujitcn/kratos-nest-ledger/backend/api/gen/go/manager/app/v1"
-	bizapp "github.com/liujitcn/kratos-nest-ledger/backend/internal/biz/manager/app"
+	"github.com/liujitcn/kratos-nest-ledger/backend/internal/biz/manager/app"
 )
 
 // LedgerTransactionService 移动端交易流水服务。
 type LedgerTransactionService struct {
 	appv1.UnimplementedLedgerTransactionServiceServer
-	ledgerTransactionCase *bizapp.LedgerTransactionCase
+	ledgerTransactionCase *app.LedgerTransactionCase
 }
 
 // NewLedgerTransactionService 创建移动端交易流水服务。
-func NewLedgerTransactionService(ledgerTransactionCase *bizapp.LedgerTransactionCase) *LedgerTransactionService {
+func NewLedgerTransactionService(ledgerTransactionCase *app.LedgerTransactionCase) *LedgerTransactionService {
 	return &LedgerTransactionService{ledgerTransactionCase: ledgerTransactionCase}
 }
 

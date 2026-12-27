@@ -64,12 +64,49 @@ export const LEDGER_CATEGORY_ICON_OPTIONS = Array.from(LEDGER_ICON_KEYS.values()
   label: `module.ledger.icons.${key}`,
 }))
 
-/** 类目、渠道和流水摘要中的图标展示信息。 */
+/** 系统种子数据的固定编号：居住类目与现金渠道，用作新账目和固定支出的默认选项；名称可被管理员修改，不能用名称匹配。 */
+export const LEDGER_SYSTEM_CATEGORY_HOUSING_ID = 20004
+export const LEDGER_SYSTEM_CHANNEL_CASH_ID = 21003
+
+/** 类目、渠道和流水摘要中的图标展示信息；系统种子数据按编号识别图标。 */
 export interface LedgerIconItem {
+  id?: number
   name?: string
   direction?: number
   icon_type?: number
   icon?: string
+}
+
+/** 系统种子类目、渠道与内置图标的对应关系，与初始化脚本的固定编号保持一致。 */
+const CATEGORY_ICON_BY_ID: Record<number, string> = {
+  20001: 'food',
+  20002: 'bus',
+  20003: 'bag',
+  20004: 'homecat',
+  20005: 'receipt',
+  20006: 'receipt',
+  20007: 'receipt',
+  20008: 'receipt',
+  20009: 'fun',
+  20010: 'homecat',
+  20011: 'gift',
+  20012: 'other',
+  20013: 'wallet',
+  20014: 'bonus',
+  20015: 'wallet',
+  20016: 'work',
+  20017: 'receipt',
+  20018: 'other',
+}
+
+const CHANNEL_ICON_BY_ID: Record<number, string> = {
+  21001: 'chat',
+  21002: 'wallet',
+  21003: 'cash',
+  21004: 'fun',
+  21005: 'bag',
+  21006: 'food',
+  21007: 'card',
 }
 
 const CATEGORY_ICON_BY_NAME: Record<string, string> = {
@@ -127,10 +164,14 @@ export function resolveLedgerImage({ icon_type, icon = '' }: LedgerIconItem): st
   return icon_type === IconType.ICON_TYPE_IMAGE && /^\/?[\w-]+\//.test(icon) ? icon : ''
 }
 
-/** 内置图标缺失或自定义图片加载失败时，沿用原来的名称和收支方向兜底。 */
+/** 内置图标缺失或自定义图片加载失败时，系统数据先按固定编号、再按名称和收支方向兜底。 */
 export function resolveLedgerFallback(item: LedgerIconItem, channel: boolean): string {
   const key = resolveLedgerIconKey(item.icon)
   if (key && item.icon_type !== IconType.ICON_TYPE_IMAGE) return key
+  if (item.id !== undefined) {
+    const byId = channel ? CHANNEL_ICON_BY_ID[item.id] : CATEGORY_ICON_BY_ID[item.id]
+    if (byId) return byId
+  }
   const name = item.name || ''
   if (channel) return CHANNEL_ICON_BY_NAME[name] || 'wallet'
   if (CATEGORY_ICON_BY_NAME[name]) return CATEGORY_ICON_BY_NAME[name]

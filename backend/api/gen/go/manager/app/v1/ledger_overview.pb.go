@@ -252,7 +252,7 @@ type LedgerOverviewEntry struct {
 	CategoryIcon  string                 `protobuf:"bytes,4,opt,name=category_icon,json=categoryIcon,proto3" json:"category_icon,omitempty"`     // 类目图标
 	Amount        int64                  `protobuf:"varint,5,opt,name=amount,proto3" json:"amount,omitempty"`                                    // 金额，单位分
 	OccurredAt    string                 `protobuf:"bytes,6,opt,name=occurred_at,json=occurredAt,proto3" json:"occurred_at,omitempty"`           // 发生时间
-	OwnerName     string                 `protobuf:"bytes,7,opt,name=owner_name,json=ownerName,proto3" json:"owner_name,omitempty"`              // 归属人
+	OwnerName     string                 `protobuf:"bytes,7,opt,name=owner_name,json=ownerName,proto3" json:"owner_name,omitempty"`              // 归属人昵称；本人的流水留空，由客户端结合 editable 显示
 	Editable      bool                   `protobuf:"varint,8,opt,name=editable,proto3" json:"editable,omitempty"`                                // 是否可编辑
 	HasAttachment bool                   `protobuf:"varint,9,opt,name=has_attachment,json=hasAttachment,proto3" json:"has_attachment,omitempty"` // 是否有附件
 	unknownFields protoimpl.UnknownFields

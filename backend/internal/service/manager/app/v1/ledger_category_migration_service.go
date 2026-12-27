@@ -7,17 +7,17 @@ import (
 	"github.com/go-kratos/kratos/v3/log"
 	"github.com/liujitcn/kratos-core/errorsx"
 	appv1 "github.com/liujitcn/kratos-nest-ledger/backend/api/gen/go/manager/app/v1"
-	bizapp "github.com/liujitcn/kratos-nest-ledger/backend/internal/biz/manager/app"
+	"github.com/liujitcn/kratos-nest-ledger/backend/internal/biz/manager/app"
 )
 
 // LedgerCategoryMigrationService 移动端类目迁移服务。
 type LedgerCategoryMigrationService struct {
 	appv1.UnimplementedLedgerCategoryMigrationServiceServer
-	ledgerCategoryMigrationCase *bizapp.LedgerCategoryMigrationCase
+	ledgerCategoryMigrationCase *app.LedgerCategoryMigrationCase
 }
 
 // NewLedgerCategoryMigrationService 创建移动端类目迁移服务。
-func NewLedgerCategoryMigrationService(ledgerCategoryMigrationCase *bizapp.LedgerCategoryMigrationCase) *LedgerCategoryMigrationService {
+func NewLedgerCategoryMigrationService(ledgerCategoryMigrationCase *app.LedgerCategoryMigrationCase) *LedgerCategoryMigrationService {
 	return &LedgerCategoryMigrationService{ledgerCategoryMigrationCase: ledgerCategoryMigrationCase}
 }
 

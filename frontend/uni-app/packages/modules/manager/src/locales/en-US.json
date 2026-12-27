@@ -126,6 +126,8 @@
   "module.ledger.family.members": "Family members",
   "module.ledger.family.me": "You",
   "module.ledger.family.owner": "Creator",
+  "module.ledger.family.unnamed_member": "User {id}",
+  "module.ledger.family.unnamed_nickname": "No nickname",
   "module.ledger.family.remove": "Remove",
   "module.ledger.family.remove_confirm": "Remove {user}? Their transactions will no longer be shared with this family.",
   "module.ledger.family.leave": "Leave family",

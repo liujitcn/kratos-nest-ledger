@@ -7,17 +7,17 @@ import (
 	"github.com/go-kratos/kratos/v3/log"
 	"github.com/liujitcn/kratos-core/errorsx"
 	appv1 "github.com/liujitcn/kratos-nest-ledger/backend/api/gen/go/manager/app/v1"
-	bizapp "github.com/liujitcn/kratos-nest-ledger/backend/internal/biz/manager/app"
+	"github.com/liujitcn/kratos-nest-ledger/backend/internal/biz/manager/app"
 )
 
 // LedgerPaymentChannelService 移动端支付渠道服务。
 type LedgerPaymentChannelService struct {
 	appv1.UnimplementedLedgerPaymentChannelServiceServer
-	ledgerPaymentChannelCase *bizapp.LedgerPaymentChannelCase
+	ledgerPaymentChannelCase *app.LedgerPaymentChannelCase
 }
 
 // NewLedgerPaymentChannelService 创建移动端支付渠道服务。
-func NewLedgerPaymentChannelService(ledgerPaymentChannelCase *bizapp.LedgerPaymentChannelCase) *LedgerPaymentChannelService {
+func NewLedgerPaymentChannelService(ledgerPaymentChannelCase *app.LedgerPaymentChannelCase) *LedgerPaymentChannelService {
 	return &LedgerPaymentChannelService{ledgerPaymentChannelCase: ledgerPaymentChannelCase}
 }
 

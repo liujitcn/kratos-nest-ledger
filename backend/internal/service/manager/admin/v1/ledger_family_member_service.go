@@ -6,7 +6,7 @@ import (
 
 	"github.com/liujitcn/kratos-core/errorsx"
 	adminv1 "github.com/liujitcn/kratos-nest-ledger/backend/api/gen/go/manager/admin/v1"
-	biz "github.com/liujitcn/kratos-nest-ledger/backend/internal/biz/manager/admin"
+	"github.com/liujitcn/kratos-nest-ledger/backend/internal/biz/manager/admin"
 
 	"github.com/go-kratos/kratos/v3/log"
 )
@@ -14,11 +14,11 @@ import (
 // LedgerFamilyMemberService 是管理端家庭成员查询服务。
 type LedgerFamilyMemberService struct {
 	adminv1.UnimplementedLedgerFamilyMemberServiceServer
-	memberCase *biz.LedgerFamilyMemberCase
+	memberCase *admin.LedgerFamilyMemberCase
 }
 
 // NewLedgerFamilyMemberService 创建管理端家庭成员查询服务。
-func NewLedgerFamilyMemberService(memberCase *biz.LedgerFamilyMemberCase) *LedgerFamilyMemberService {
+func NewLedgerFamilyMemberService(memberCase *admin.LedgerFamilyMemberCase) *LedgerFamilyMemberService {
 	return &LedgerFamilyMemberService{memberCase: memberCase}
 }
 

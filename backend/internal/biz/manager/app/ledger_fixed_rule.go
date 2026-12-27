@@ -32,6 +32,7 @@ func (c *LedgerFixedRuleCase) ListRules(ctx context.Context, req *appv1.ListLedg
 	if err != nil {
 		return nil, err
 	}
+	ctx = ledgerServiceContext(ctx, authInfo)
 	query := c.repo.Query(ctx).LedgerFixedRule
 	do := query.WithContext(ctx).Where(query.TenantID.Eq(authInfo.TenantId), query.UserID.Eq(authInfo.UserId))
 	if !req.GetIncludeDisabled() {
@@ -69,6 +70,7 @@ func (c *LedgerFixedRuleCase) GetRule(ctx context.Context, req *appv1.GetLedgerF
 	if err != nil {
 		return nil, err
 	}
+	ctx = ledgerServiceContext(ctx, authInfo)
 	var item *models.LedgerFixedRule
 	item, err = c.repo.FindByID(ctx, req.GetRuleId())
 	if err != nil {
@@ -91,6 +93,7 @@ func (c *LedgerFixedRuleCase) CreateRule(ctx context.Context, req *appv1.CreateL
 	if err != nil {
 		return nil, err
 	}
+	ctx = ledgerServiceContext(ctx, authInfo)
 	dataValue := req.GetRule()
 	if dataValue == nil || dataValue.GetName() == "" || dataValue.GetAmount() <= 0 {
 		return nil, errorsx.InvalidArgument("固定支出规则参数无效")
@@ -118,6 +121,7 @@ func (c *LedgerFixedRuleCase) UpdateRule(ctx context.Context, req *appv1.UpdateL
 	if err != nil {
 		return nil, err
 	}
+	ctx = ledgerServiceContext(ctx, authInfo)
 	var item *models.LedgerFixedRule
 	item, err = c.repo.FindByID(ctx, req.GetRuleId())
 	if err != nil {
@@ -162,6 +166,7 @@ func (c *LedgerFixedRuleCase) DeleteRule(ctx context.Context, id int64) error {
 	if err != nil {
 		return err
 	}
+	ctx = ledgerServiceContext(ctx, authInfo)
 	return c.tx.Transaction(ctx, func(ctx context.Context) error {
 		q := c.repo.Query(ctx)
 		r := q.LedgerFixedRule
@@ -189,6 +194,7 @@ func (c *LedgerFixedRuleCase) SetRuleStatus(ctx context.Context, req *appv1.SetL
 	if err != nil {
 		return nil, err
 	}
+	ctx = ledgerServiceContext(ctx, authInfo)
 	var item *models.LedgerFixedRule
 	item, err = c.repo.FindByID(ctx, req.GetRuleId())
 	if err != nil {

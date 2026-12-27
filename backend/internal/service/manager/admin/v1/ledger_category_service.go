@@ -6,7 +6,7 @@ import (
 
 	"github.com/liujitcn/kratos-core/errorsx"
 	adminv1 "github.com/liujitcn/kratos-nest-ledger/backend/api/gen/go/manager/admin/v1"
-	biz "github.com/liujitcn/kratos-nest-ledger/backend/internal/biz/manager/admin"
+	"github.com/liujitcn/kratos-nest-ledger/backend/internal/biz/manager/admin"
 
 	"github.com/go-kratos/kratos/v3/log"
 	"google.golang.org/protobuf/types/known/emptypb"
@@ -15,11 +15,11 @@ import (
 // LedgerCategoryService 是系统记账类目管理服务。
 type LedgerCategoryService struct {
 	adminv1.UnimplementedLedgerCategoryServiceServer
-	categoryCase *biz.LedgerCategoryCase
+	categoryCase *admin.LedgerCategoryCase
 }
 
 // NewLedgerCategoryService 创建系统记账类目管理服务。
-func NewLedgerCategoryService(categoryCase *biz.LedgerCategoryCase) *LedgerCategoryService {
+func NewLedgerCategoryService(categoryCase *admin.LedgerCategoryCase) *LedgerCategoryService {
 	return &LedgerCategoryService{categoryCase: categoryCase}
 }
 

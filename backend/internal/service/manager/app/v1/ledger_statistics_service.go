@@ -7,17 +7,17 @@ import (
 	"github.com/go-kratos/kratos/v3/log"
 	"github.com/liujitcn/kratos-core/errorsx"
 	appv1 "github.com/liujitcn/kratos-nest-ledger/backend/api/gen/go/manager/app/v1"
-	bizapp "github.com/liujitcn/kratos-nest-ledger/backend/internal/biz/manager/app"
+	"github.com/liujitcn/kratos-nest-ledger/backend/internal/biz/manager/app"
 )
 
 // LedgerStatisticsService 移动端账单统计服务。
 type LedgerStatisticsService struct {
 	appv1.UnimplementedLedgerStatisticsServiceServer
-	ledgerStatisticsCase *bizapp.LedgerStatisticsCase
+	ledgerStatisticsCase *app.LedgerStatisticsCase
 }
 
 // NewLedgerStatisticsService 创建移动端账单统计服务。
-func NewLedgerStatisticsService(ledgerStatisticsCase *bizapp.LedgerStatisticsCase) *LedgerStatisticsService {
+func NewLedgerStatisticsService(ledgerStatisticsCase *app.LedgerStatisticsCase) *LedgerStatisticsService {
 	return &LedgerStatisticsService{ledgerStatisticsCase: ledgerStatisticsCase}
 }
 

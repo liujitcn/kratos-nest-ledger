@@ -24,7 +24,7 @@ export interface LedgerFamilyMemberItem {
   id: number;
   /** 用户 ID */
   user_id: number;
-  /** 显示名 */
+  /** 昵称；未设置昵称时为空 */
   display_name: string;
   /** 角色 */
   role: number;

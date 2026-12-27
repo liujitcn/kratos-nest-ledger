@@ -38,6 +38,8 @@ I18N_OFFLINE ?= 0
 I18N_AUTO_TRANSLATE ?= 1
 I18N_AUTO_LOCALIZE ?= $(I18N_AUTO_TRANSLATE)
 I18N_MIGRATION_VERSION ?=
+# 设为 1 时跳过 OpenAPI 源文档与 Proto 的一致性校验；该校验需要 buf 和 protoc-gen-openapi。
+I18N_SKIP_OPENAPI_FRESHNESS ?= 0
 OPENAPI_INPUT ?= backend/internal/openapi/assets/openapi.yaml
 OPENAPI_OUTPUT_DIR ?= backend/internal/openapi/assets
 OPENAPI_I18N_CONTENT ?= backend/internal/i18n/assets $(wildcard frontend/admin/packages/modules/*/src/locales)
@@ -148,20 +150,22 @@ package: package-backend package-frontend
 
 # ===== 国际化 =====
 
-# 只读检查全部语言包、注册文件、SQL 翻译和 OpenAPI。
+# 只读检查全部语言包、注册文件、前端动态 key、后端硬编码文案、SQL 翻译、繁体残留和 OpenAPI 及其与 Proto 的一致性。
 i18n-check:
 	@echo "==> 检查国际化资源"
 	@$(PYTHON) -m unittest discover -s scripts -p 'test_verify_i18n.py'
 	@$(PYTHON) scripts/verify_i18n.py \
 		--source-locale "$(I18N_SOURCE_LOCALE)" \
-		--locales "$(I18N_LOCALES)"
+		--locales "$(I18N_LOCALES)" \
+		$(if $(filter 1 true,$(I18N_SKIP_OPENAPI_FRESHNESS)),--skip-openapi-freshness,)
 	@echo "==> 国际化资源检查完成"
 
-# 发布前只读校验语言包、SQL 和 OpenAPI 产物。
+# 发布前只读校验语言包、前端引用、后端文案、SQL 和 OpenAPI 产物。
 i18n-verify:
 	@$(PYTHON) scripts/verify_i18n.py \
 		--source-locale "$(I18N_SOURCE_LOCALE)" \
-		--locales "$(I18N_LOCALES)"
+		--locales "$(I18N_LOCALES)" \
+		$(if $(filter 1 true,$(I18N_SKIP_OPENAPI_FRESHNESS)),--skip-openapi-freshness,)
 
 # 同步语言包集合、前端注册文件和代码生成语言目录。
 _i18n-sync i18n-sync:
@@ -373,6 +377,7 @@ help:
 	@printf "  %-24s %s\n" "I18N_SOURCE_LOCALE" "源语言，当前: $(I18N_SOURCE_LOCALE)"
 	@printf "  %-24s %s\n" "I18N_OFFLINE" "设为 1 时离线生成"
 	@printf "  %-24s %s\n" "I18N_AUTO_LOCALIZE" "OpenAPI 是否自动翻译，当前: $(I18N_AUTO_LOCALIZE)"
+	@printf "  %-24s %s\n" "I18N_SKIP_OPENAPI_FRESHNESS" "设为 1 时跳过 OpenAPI 源文档与 Proto 的一致性校验，当前: $(I18N_SKIP_OPENAPI_FRESHNESS)"
 	@printf "  %-24s %s\n" "IMAGE / TAG" "Docker 镜像；TAG 默认读取服务版本，当前: $(IMAGE):$(TAG)"
 	@printf "  %-24s %s\n" "DOCKER_CONTEXT" "Docker 构建上下文，当前: $(DOCKER_CONTEXT)"
 	@printf "  %-24s %s\n" "DOCKERFILE" "Dockerfile 路径，当前: $(DOCKERFILE)"

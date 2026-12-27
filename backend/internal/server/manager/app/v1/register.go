@@ -4,24 +4,24 @@ import (
 	"github.com/go-kratos/kratos/v3/transport/http"
 	"github.com/liujitcn/kratos-kit/transport/mcp"
 	appv1 "github.com/liujitcn/kratos-nest-ledger/backend/api/gen/go/manager/app/v1"
-	servicev1 "github.com/liujitcn/kratos-nest-ledger/backend/internal/service/manager/app/v1"
+	v1 "github.com/liujitcn/kratos-nest-ledger/backend/internal/service/manager/app/v1"
 	"google.golang.org/grpc"
 )
 
 // Services 汇总当前业务应用端的服务实现。
 type Services struct {
-	LedgerCategory           *servicev1.LedgerCategoryService
-	LedgerPaymentChannel     *servicev1.LedgerPaymentChannelService
-	LedgerTransaction        *servicev1.LedgerTransactionService
-	LedgerTransactionHistory *servicev1.LedgerTransactionHistoryService
-	LedgerOverview           *servicev1.LedgerOverviewService
-	LedgerStatistics         *servicev1.LedgerStatisticsService
-	LedgerBudget             *servicev1.LedgerBudgetService
-	LedgerFamily             *servicev1.LedgerFamilyService
-	LedgerFamilyMember       *servicev1.LedgerFamilyMemberService
-	LedgerCategoryMigration  *servicev1.LedgerCategoryMigrationService
-	LedgerFixedRule          *servicev1.LedgerFixedRuleService
-	LedgerFixedOccurrence    *servicev1.LedgerFixedOccurrenceService
+	LedgerCategory           *v1.LedgerCategoryService
+	LedgerPaymentChannel     *v1.LedgerPaymentChannelService
+	LedgerTransaction        *v1.LedgerTransactionService
+	LedgerTransactionHistory *v1.LedgerTransactionHistoryService
+	LedgerOverview           *v1.LedgerOverviewService
+	LedgerStatistics         *v1.LedgerStatisticsService
+	LedgerBudget             *v1.LedgerBudgetService
+	LedgerFamily             *v1.LedgerFamilyService
+	LedgerFamilyMember       *v1.LedgerFamilyMemberService
+	LedgerCategoryMigration  *v1.LedgerCategoryMigrationService
+	LedgerFixedRule          *v1.LedgerFixedRuleService
+	LedgerFixedOccurrence    *v1.LedgerFixedOccurrenceService
 }
 
 // RegisterGRPC 注册当前业务应用端的 gRPC 服务。

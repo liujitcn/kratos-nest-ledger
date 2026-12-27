@@ -11,6 +11,9 @@ import (
 
 	"github.com/liujitcn/kratos-core/biz"
 	"github.com/liujitcn/kratos-core/errorsx"
+	"github.com/liujitcn/kratos-kit/auth/authn/engine"
+	authdata "github.com/liujitcn/kratos-kit/auth/data"
+	kitgorm "github.com/liujitcn/kratos-kit/database/gorm"
 	appv1 "github.com/liujitcn/kratos-nest-ledger/backend/api/gen/go/manager/app/v1"
 	"github.com/liujitcn/kratos-nest-ledger/backend/internal/data/gen/data"
 	"github.com/liujitcn/kratos-nest-ledger/backend/internal/data/gen/models"
@@ -55,6 +58,7 @@ func (c *LedgerTransactionCase) ListTransactions(ctx context.Context, req *appv1
 	if err != nil {
 		return nil, err
 	}
+	ctx = ledgerServiceContext(ctx, authInfo)
 	var start, end time.Time
 	start, end, err = parseLedgerDateRange(req.GetMonth(), req.GetStartDate(), req.GetEndDate())
 	if err != nil {
@@ -121,14 +125,15 @@ func (c *LedgerTransactionCase) ListTransactions(ctx context.Context, req *appv1
 		return nil, err
 	}
 	result := make([]*appv1.LedgerTransactionListItem, 0, len(items))
+	var ownerNames map[int64]string
+	ownerNames, err = ledgerOwnerNames(ctx, c.memberRepo, items, authInfo.UserId, authInfo.TenantId)
+	if err != nil {
+		return nil, err
+	}
 	for _, item := range items {
 		category := categories[item.CategoryID]
 		editable := item.CreatedBy == authInfo.UserId
-		ownerName := "我"
-		if !editable {
-			ownerName = "家庭成员"
-		}
-		record := ledgerTransactionListItem(item, category.Name, category.Icon, channels[item.PaymentChannelID], editable, ownerName)
+		record := ledgerTransactionListItem(item, category.Name, category.Icon, channels[item.PaymentChannelID], editable, ownerNames[item.CreatedBy])
 		if family {
 			record.FamilyMemberId = memberByUser[item.CreatedBy].ID
 		}
@@ -143,6 +148,7 @@ func (c *LedgerTransactionCase) GetTransaction(ctx context.Context, req *appv1.G
 	if err != nil {
 		return nil, err
 	}
+	ctx = ledgerServiceContext(ctx, authInfo)
 	var item *models.LedgerTransaction
 	item, err = c.transactionRepo.FindByID(ctx, req.GetTransactionId())
 	if err != nil {
@@ -152,7 +158,7 @@ func (c *LedgerTransactionCase) GetTransaction(ctx context.Context, req *appv1.G
 		return nil, errorsx.PermissionDenied("无权查看该交易")
 	}
 	editable := item.CreatedBy == authInfo.UserId
-	ownerName := "我"
+	var ownerName string
 	if !editable {
 		var members []*models.LedgerFamilyMember
 		members, err = listCurrentLedgerFamilyMembers(ctx, c.familyRepo, c.memberRepo, authInfo.UserId, authInfo.TenantId)
@@ -169,7 +175,12 @@ func (c *LedgerTransactionCase) GetTransaction(ctx context.Context, req *appv1.G
 		if !readable {
 			return nil, errorsx.PermissionDenied("无权查看该交易")
 		}
-		ownerName = "家庭成员"
+		var ownerNames map[int64]string
+		ownerNames, err = ledgerOwnerNames(ctx, c.memberRepo, []*models.LedgerTransaction{item}, authInfo.UserId, authInfo.TenantId)
+		if err != nil {
+			return nil, err
+		}
+		ownerName = ownerNames[item.CreatedBy]
 	}
 	categoryName, categoryIcon, err := c.categoryInfo(ctx, item.CategoryID, authInfo.TenantId)
 	if err != nil {
@@ -192,6 +203,7 @@ func (c *LedgerTransactionCase) CreateTransaction(ctx context.Context, req *appv
 	if err != nil {
 		return nil, err
 	}
+	ctx = ledgerServiceContext(ctx, authInfo)
 	transactionData := req.GetTransaction()
 	if transactionData == nil {
 		return nil, errorsx.InvalidArgument("交易数据不能为空")
@@ -229,7 +241,7 @@ func (c *LedgerTransactionCase) CreateTransaction(ctx context.Context, req *appv
 		return nil, err
 	}
 	var result *appv1.LedgerTransactionListItem
-	result, err = c.toTransactionListItem(ctx, item, true, "我")
+	result, err = c.toTransactionListItem(ctx, item, true)
 	if err != nil {
 		return nil, err
 	}
@@ -242,6 +254,7 @@ func (c *LedgerTransactionCase) UpdateTransaction(ctx context.Context, req *appv
 	if err != nil {
 		return nil, err
 	}
+	ctx = ledgerServiceContext(ctx, authInfo)
 	item, err := c.transactionRepo.FindByID(ctx, req.GetTransactionId())
 	if err != nil {
 		return nil, err
@@ -292,7 +305,7 @@ func (c *LedgerTransactionCase) UpdateTransaction(ctx context.Context, req *appv
 	if err != nil {
 		return nil, err
 	}
-	result, err := c.toTransactionListItem(ctx, item, true, "我")
+	result, err := c.toTransactionListItem(ctx, item, true)
 	if err != nil {
 		return nil, err
 	}
@@ -305,6 +318,7 @@ func (c *LedgerTransactionCase) DeleteTransaction(ctx context.Context, req *appv
 	if err != nil {
 		return nil, err
 	}
+	ctx = ledgerServiceContext(ctx, authInfo)
 	var item *models.LedgerTransaction
 	item, err = c.transactionRepo.FindByID(ctx, req.GetTransactionId())
 	if err != nil {
@@ -319,7 +333,7 @@ func (c *LedgerTransactionCase) DeleteTransaction(ctx context.Context, req *appv
 		return nil, err
 	}
 	err = c.tx.Transaction(ctx, func(ctx context.Context) error {
-		if err = c.appendHistory(ctx, item, 3, string(beforeSnapshot), "{}", "删除交易"); err != nil {
+		if err = c.appendHistory(ctx, item, 3, string(beforeSnapshot), "{}", ""); err != nil {
 			return err
 		}
 		return c.transactionRepo.DeleteByIDs(ctx, []int64{item.ID})
@@ -389,8 +403,8 @@ func (c *LedgerTransactionCase) channelInfo(ctx context.Context, channelID int64
 	return item.Name, nil
 }
 
-// toTransactionListItem 查询单笔交易写入后的展示信息。
-func (c *LedgerTransactionCase) toTransactionListItem(ctx context.Context, item *models.LedgerTransaction, editable bool, ownerName string) (*appv1.LedgerTransactionListItem, error) {
+// toTransactionListItem 查询单笔交易写入后的展示信息，本人的流水不附带归属人昵称。
+func (c *LedgerTransactionCase) toTransactionListItem(ctx context.Context, item *models.LedgerTransaction, editable bool) (*appv1.LedgerTransactionListItem, error) {
 	categoryName, categoryIcon, err := c.categoryInfo(ctx, item.CategoryID, item.TenantID)
 	if err != nil {
 		return nil, err
@@ -400,7 +414,7 @@ func (c *LedgerTransactionCase) toTransactionListItem(ctx context.Context, item 
 	if err != nil {
 		return nil, err
 	}
-	return ledgerTransactionListItem(item, categoryName, categoryIcon, channelName, editable, ownerName), nil
+	return ledgerTransactionListItem(item, categoryName, categoryIcon, channelName, editable, ""), nil
 }
 
 // appendHistory 追加交易历史快照。
@@ -448,6 +462,18 @@ func ledgerTransactionLabels(ctx context.Context, q *ledgerquery.Query, tenantID
 	return categories, channels, nil
 }
 
+// ledgerOwnerNames 返回非本人流水的归属人昵称；本人的流水由客户端结合 editable 展示，缺少昵称时留空。
+func ledgerOwnerNames(ctx context.Context, members *data.LedgerFamilyMemberRepository, items []*models.LedgerTransaction, userID, tenantID int64) (map[int64]string, error) {
+	ids := make([]int64, 0, len(items))
+	for _, item := range items {
+		if item.CreatedBy != userID {
+			ids = append(ids, item.CreatedBy)
+		}
+	}
+	slices.Sort(ids)
+	return familyDisplayNames(ctx, members, tenantID, slices.Compact(ids))
+}
+
 // ledgerTransactionListItem 使用已加载的类目和渠道信息组装交易列表项。
 func ledgerTransactionListItem(item *models.LedgerTransaction, categoryName, categoryIcon, channelName string, editable bool, ownerName string) *appv1.LedgerTransactionListItem {
 	return &appv1.LedgerTransactionListItem{
@@ -475,6 +501,14 @@ func newTransactionCreateHistory(item *models.LedgerTransaction, now time.Time) 
 		ChangedAt:      now,
 		CreatedAt:      now,
 	}, nil
+}
+
+// ledgerServiceContext 构建豁免角色数据范围的上下文。
+// 移动端各 Case 已按用户、归属类型和家庭关系显式校验数据归属，"仅本人"范围会把系统类目、支付渠道和家庭成员的数据误过滤为不存在。
+func ledgerServiceContext(ctx context.Context, authInfo *authdata.UserTokenPayload) context.Context {
+	serviceAuthInfo := *authInfo
+	serviceAuthInfo.DataScope = kitgorm.DataScopeAll
+	return engine.ContextWithAuthClaims(ctx, serviceAuthInfo.MakeAuthClaims())
 }
 
 // timeNow 返回当前时间，便于测试替换。

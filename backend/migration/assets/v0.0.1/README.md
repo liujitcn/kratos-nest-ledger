@@ -34,24 +34,24 @@
 
 ### `default_data_update.up.sql`
 
-该脚本只更新 `kratos-admin` 提供的 `base_*` 表，不修改 `ledger_*` 业务表，也不修改 `default_data.up.sql` 自己插入的记录；共 24 条语句（22 条 `UPDATE`、2 条 `DELETE`），不含 `INSERT`，按表名分块涉及：
+该脚本只更新 `kratos-admin` 提供的 `base_*` 表，不修改 `ledger_*` 业务表，也不修改 `default_data.up.sql` 自己插入的记录；共 26 条语句（24 条 `UPDATE`、2 条 `DELETE`），不含 `INSERT`，按表名分块涉及：
 
 - `base_config`：9 条 `UPDATE`，更新管理端（`site=2`）的 `copyright`、`icp`、`sysName`、`watermark`，移动端（`site=3`）的 `mainTitle`、`subTitle`、`appLogo`，以及按 `key` 匹配的 `privacyProtocol`、`serviceProtocol` 协议文案。
 - `base_i18n`：8 条 `UPDATE`、1 条 `DELETE`，用 `CASE locale` 同时更新 `zh-CN`、`zh-TW`、`en-US`、`ja-JP` 四种语言的 7 项 `base_config.value` 配置译文和底座「账单」菜单 `99010000` 的标题译文；删除底座废弃菜单 `99050000`、`99050100` 的菜单译文。
-- `base_menu`：2 条 `UPDATE`、1 条 `DELETE`，调整底座移动端「账单」`99010000` 和「我的」`99100000` 的路径、组件、元信息与接口授权；删除底座废弃菜单 `99050000`、`99050100`。
-- `base_role`：3 条 `UPDATE`，从默认角色 `2`、`3`、`4`、`5`（租户 `1`）的 `menus` 中移除废弃菜单 `99050000`、`99050100`，并按角色幂等补齐记账管理端菜单、移动端常用菜单和预算按钮权限：角色 `2`、`3` 增加管理端 `40000000` 分支的 14 个菜单，角色 `4` 增加 `99020000`、`99030000`，角色 `2`、`3`、`4`、`5` 中已有菜单数据的角色增加移动端通用菜单。
+- `base_menu`：3 条 `UPDATE`、1 条 `DELETE`，调整底座移动端「账单」`99010000` 和「我的」`99100000` 的路径、组件、元信息与接口授权；删除底座废弃菜单 `99050000`、`99050100` 之前，先把这两个「消息」菜单承载的通知与消息详情接口幂等并入移动端根菜单 `99000000`——底座应用壳登录后会定时轮询 `GetNotificationSummary` 并订阅通知 SSE，接口随菜单删除后所有移动端角色都会收到 403。
+- `base_role`：4 条 `UPDATE`，从默认角色 `2`、`3`、`4`、`5`（租户 `1`）的 `menus` 中移除废弃菜单 `99050000`、`99050100`，并按角色幂等补齐记账管理端菜单、移动端常用菜单和预算按钮权限：角色 `2`、`3` 增加管理端 `40000000` 分支的 14 个菜单，角色 `4` 增加 `99020000`、`99030000`，角色 `2`、`3`、`4`、`5` 中已有菜单数据的角色增加移动端通用菜单；最后一条为默认租户下所有已授权移动端入口 `99000000` 的角色（含 `4`、`5` 及自定义移动端角色）幂等补齐全部 21 个移动端菜单。
 
-PostgreSQL 版本与 MySQL 版本逐条对应：标识符改为双引号，`CURRENT_TIMESTAMP(3)` 保留，更新脚本中的 `NOW()` 改写为 `LOCALTIMESTAMP(3)`；`base_menu` 的 `meta`、`api` 以合法 JSON 字面量写入 `json` 列；`base_role` 的三条 JSON 菜单授权改写为等价的 `jsonb` 语句——两条语句按原顺序过滤掉 `99050000`、`99050100` 后重新聚合，一条语句在保留角色现有菜单顺序的前提下按固定顺序追加缺失菜单，不覆盖角色自定义的已有菜单。`base_i18n` 的 `CASE locale` 更新与两条 `DELETE` 在两种方言中语义一致。
+PostgreSQL 版本与 MySQL 版本逐条对应：标识符改为双引号，`CURRENT_TIMESTAMP(3)` 保留，更新脚本中的 `NOW()` 改写为 `LOCALTIMESTAMP(3)`；`base_menu` 的 `meta`、`api` 以合法 JSON 字面量写入 `json` 列，`99000000` 的接口并集与 `base_role` 的四条 JSON 菜单授权改写为等价的 `jsonb` 语句——两条角色语句按原顺序过滤掉 `99050000`、`99050100` 后重新聚合，其余语句在保留现有顺序的前提下按固定顺序追加缺失项，不覆盖已有的自定义内容。`base_i18n` 的 `CASE locale` 更新与两条 `DELETE` 在两种方言中语义一致。
 
 ### `i18n.<locale>.up.sql`
 
-三个语言脚本均写入 `base_i18n`，每个语言 69 条幂等 `INSERT`（MySQL 为 `INSERT IGNORE`，PostgreSQL 为 `INSERT ... ON CONFLICT DO NOTHING`），按 `target_key` 字典序分块、块内按 `target_id` 升序，覆盖以下目标：
+三个语言脚本均写入 `base_i18n`，每个语言 69 条幂等 `INSERT`（MySQL 为 `INSERT IGNORE`，PostgreSQL 为 `INSERT INTO ... ON CONFLICT DO NOTHING`），按 `target_key` 字典序分块、块内按 `target_id` 升序，覆盖以下目标：
 
 - `base_dict.name`：11 条记账枚举字典名称；
 - `base_dict_item.label`：33 条字典项标签；
 - `base_menu.meta.title`：25 条管理端与移动端菜单及按钮标题。
 
-三个语言的 `target_id` 与 `default_data.up.sql` 中的 `base_dict`、`base_dict_item`、`base_menu` 固定 ID 一一对应。`base_config` 的配置记录和译文由底座预置，因此 `base_config.value` 的四种语言译文在 `default_data_update.up.sql` 中更新，不在三个 i18n 脚本中重复插入。新增或调整字典、菜单时，必须同步维护三种语言脚本的对应译文。
+三个语言的 `target_id` 与 `default_data.up.sql` 中的 `base_dict`、`base_dict_item`、`base_menu` 固定 ID 一一对应。`base_config` 的配置记录和译文由底座预置，因此 `base_config.value` 的四种语言译文在 `default_data_update.up.sql` 中更新，不在三个 i18n 脚本中重复插入。新增或调整字典、菜单时，必须同步维护三种语言脚本的对应译文。系统类目和支付渠道的名称不提供译文，各语言直接使用 `default_data.up.sql` 中的名称。
 
 ## 菜单与固定编号
 
@@ -87,7 +87,7 @@ PostgreSQL 版本与 MySQL 版本逐条对应：标识符改为双引号，`CURR
 
 存量库需为家庭管理按钮 `99040100` 补充 `RenameFamily` 和 `DissolveFamily` 权限。两者分别使用 `PUT` 和 `DELETE` 请求 `/api/v1/app/ledger/family/{family_id}`，仅当前家庭创建者可操作。解散会归档家庭、停止共享，并使邀请二维码和待审申请失效。每个人的流水都会保留。家庭流水列表通过 `family_member_id` 区分成员。
 
-其它固定编号：字典项 `15301`–`16405` 归属字典 `1530`–`1640`；系统记账类目使用 `20001`–`20018`，系统支付渠道使用 `21001`–`21007`。移动端「账单」`99010000`、「我的」`99100000` 和角色 `2`、`3`、`4`、`5` 均由底座预置，由 `default_data_update.up.sql` 调整。固定 ID、菜单层级、角色 `menus` 以及 `base_i18n.target_id` 必须保持一致。
+其它固定编号：字典项 `15301`–`16405` 归属字典 `1530`–`1640`；系统记账类目使用 `20001`–`20018`，系统支付渠道使用 `21001`–`21007`。移动端「账单」`99010000`、「我的」`99100000` 和角色 `2`、`3`、`4`、`5` 均由底座预置，由 `default_data_update.up.sql` 调整。移动端根菜单 `99000000` 保留底座的 `ListBaseMenu`、`SubscribeSse`、`Logout`、`GetI18nCustom`，并承接已删除「消息」`99050000`、「消息详情」`99050100` 的通知接口授权；所有移动端角色都包含根菜单，应用壳的通知轮询和 SSE 因此保持有权限。固定 ID、菜单层级、角色 `menus` 以及 `base_i18n.target_id` 必须保持一致。
 
 ## 更新和核对
 

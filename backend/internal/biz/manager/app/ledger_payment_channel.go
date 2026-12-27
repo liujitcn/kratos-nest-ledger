@@ -28,6 +28,7 @@ func (c *LedgerPaymentChannelCase) ListPaymentChannels(ctx context.Context, req 
 	if err != nil {
 		return nil, err
 	}
+	ctx = ledgerServiceContext(ctx, authInfo)
 	userID, tenantID := authInfo.UserId, authInfo.TenantId
 	query := c.repo.Query(ctx).LedgerPaymentChannel
 	systemQuery := query.WithContext(ctx).Where(query.TenantID.Eq(tenantID), query.Status.Eq(ledgerStatusActive), query.OwnerType.Eq(ledgerOwnerTypeSystem))
@@ -58,6 +59,7 @@ func (c *LedgerPaymentChannelCase) CreatePaymentChannel(ctx context.Context, req
 	if err != nil {
 		return nil, err
 	}
+	ctx = ledgerServiceContext(ctx, authInfo)
 	channel := req.GetPaymentChannel()
 	if channel == nil || channel.GetName() == "" {
 		return nil, errorsx.InvalidArgument("支付渠道名称不能为空")
@@ -79,6 +81,7 @@ func (c *LedgerPaymentChannelCase) UpdatePaymentChannel(ctx context.Context, req
 	if err != nil {
 		return nil, err
 	}
+	ctx = ledgerServiceContext(ctx, authInfo)
 	var item *models.LedgerPaymentChannel
 	item, err = c.repo.FindByID(ctx, req.GetPaymentChannelId())
 	if err != nil {
@@ -111,6 +114,7 @@ func (c *LedgerPaymentChannelCase) DeletePaymentChannel(ctx context.Context, id 
 	if err != nil {
 		return err
 	}
+	ctx = ledgerServiceContext(ctx, authInfo)
 	q := c.repo.Query(ctx).LedgerPaymentChannel
 	var result gen.ResultInfo
 	result, err = q.WithContext(ctx).Where(q.ID.Eq(id), q.TenantID.Eq(authInfo.TenantId),

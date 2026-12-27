@@ -2,9 +2,9 @@ package app
 
 import (
 	"context"
-	"fmt"
 	"net"
 	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
@@ -13,15 +13,18 @@ import (
 	"github.com/go-kratos/kratos/v3/errors"
 	mysqldriver "github.com/go-sql-driver/mysql"
 	"github.com/liujitcn/kratos-core/biz"
+	configv1 "github.com/liujitcn/kratos-kit/api/gen/go/config/v1"
 	"github.com/liujitcn/kratos-kit/auth/authn/engine"
 	authdata "github.com/liujitcn/kratos-kit/auth/data"
 	kitgorm "github.com/liujitcn/kratos-kit/database/gorm"
+	"github.com/liujitcn/kratos-kit/database/gorm/driver"
 	appv1 "github.com/liujitcn/kratos-nest-ledger/backend/api/gen/go/manager/app/v1"
 	"github.com/liujitcn/kratos-nest-ledger/backend/internal/data/gen/data"
 	"github.com/liujitcn/kratos-nest-ledger/backend/internal/data/gen/models"
 	"gorm.io/driver/mysql"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
+	"gorm.io/gorm/schema"
 )
 
 // TestLedgerFamilyQR 验证动态邀请、申请审批及家庭成员关系的完整生命周期。
@@ -222,8 +225,8 @@ func TestLedgerFamilyManagement(t *testing.T) {
 	f.ok(f.members.ReviewApplication(f.owner, member))
 	pending := f.apply(f.other)
 	list = f.list(f.owner)
-	if len(list.Applications) != 1 || list.Applications[0].DisplayName != fmt.Sprintf("用户 %d", list.Applications[0].UserId) {
-		t.Fatalf("未设置昵称时应显示用户编号，不能暴露账号：%v", list.Applications)
+	if len(list.Applications) != 1 || list.Applications[0].DisplayName != "" {
+		t.Fatalf("未设置昵称时显示名应留空，不能暴露账号：%v", list.Applications)
 	}
 	token := f.qr(f.owner, false)
 	rename := &appv1.RenameLedgerFamilyRequest{FamilyId: f.familyID, Family: &appv1.LedgerFamilyData{Name: "周末之家"}}
@@ -254,6 +257,9 @@ func TestLedgerFamilyManagement(t *testing.T) {
 	if err != nil || len(page.Items) != 1 || page.Items[0].FamilyMemberId != member.MemberId || page.Items[0].Editable {
 		t.Fatalf("家庭流水归属或编辑权限错误：%v，%v", page, err)
 	}
+	if page.Items[0].OwnerName != "申请人" {
+		t.Fatalf("家庭流水应显示归属人昵称而不是固定文案：%q", page.Items[0].OwnerName)
+	}
 	f.ok(f.family.DissolveFamily(f.owner, dissolve))
 	var archived models.LedgerFamily
 	f.ok(nil, db.First(&archived, f.familyID).Error)
@@ -272,6 +278,9 @@ func TestLedgerFamilyManagement(t *testing.T) {
 	if err != nil || len(page.Items) != 1 || page.Items[0].FamilyMemberId != 0 || !page.Items[0].Editable || page.Items[0].Amount != 1299 {
 		t.Fatalf("解散后未保留完整的个人流水：%v，%v", page, err)
 	}
+	if page.Items[0].OwnerName != "" {
+		t.Fatalf("本人流水不应附带归属人文案：%q", page.Items[0].OwnerName)
+	}
 	for _, ctx := range []context.Context{f.owner, f.user, f.other} {
 		f.ok(f.family.CreateFamily(ctx, &appv1.CreateLedgerFamilyRequest{Family: &appv1.LedgerFamilyData{Name: "新家庭"}}))
 	}
@@ -285,11 +294,81 @@ type familyTest struct {
 	family                      *LedgerFamilyCase
 	members                     *LedgerFamilyMemberCase
 	familyID                    int64
+	tenantID, ownerID           int64
 	owner, user, other, foreign context.Context
+}
+
+// TestLedgerFamilyDataScope 验证"仅本人"数据范围的移动端默认角色在真实隔离回调下完成家庭共享，且租户隔离和归属校验保持有效。
+func TestLedgerFamilyDataScope(t *testing.T) {
+	db := openFamilyScopeTestDB(t)
+	f := newFamilyTestWithDataScope(t, db, kitgorm.DataScopeSelfUser)
+	token := f.qr(f.owner, false)
+	preview, err := f.family.PreviewFamily(f.user, &appv1.PreviewFamilyRequest{Token: token})
+	if err != nil || preview.GetName() != "测试家庭" || preview.GetOwnerName() != "创建者" {
+		t.Fatalf("仅本人范围的用户应能预览邀请家庭：%v，%v", preview, err)
+	}
+	f.denied(f.family.PreviewFamily(f.foreign, &appv1.PreviewFamilyRequest{Token: token}))
+	f.denied(f.members.ApplyFamily(f.foreign, &appv1.ApplyFamilyRequest{Token: token}))
+	pending := f.apply(f.user)
+	if list := f.list(f.owner); len(list.Items) != 1 || len(list.Applications) != 1 || list.Applications[0].Id != pending.MemberId {
+		t.Fatalf("创建者应看到其他用户的待审申请：%v", list)
+	}
+	f.denied(f.members.ListMembers(f.user, &appv1.ListLedgerFamilyMembersRequest{}))
+	f.ok(f.members.ReviewApplication(f.owner, pending))
+	f.checkFamily(f.user, f.familyID)
+	f.denied(f.members.ListMembers(f.other, &appv1.ListLedgerFamilyMembersRequest{}))
+	if list := f.list(f.user); len(list.Items) != 2 || len(list.Applications) != 0 {
+		t.Fatalf("普通成员应看到全部正式成员：%v", list)
+	}
+
+	categories := NewLedgerCategoryCase(f.family.BaseCase, data.NewLedgerCategoryRepository(f.provider))
+	f.ok(nil, db.Create(&models.LedgerCategory{ID: 10, TenantID: f.tenantID, CreatedBy: 1, OwnerType: ledgerOwnerTypeSystem, Direction: ledgerDirectionExpense, Name: "餐饮", Status: ledgerStatusActive}).Error)
+	f.ok(nil, db.Create(&models.LedgerCategory{ID: 11, TenantID: f.tenantID, CreatedBy: f.ownerID, OwnerType: ledgerOwnerTypeUser, Direction: ledgerDirectionExpense, Name: "宠物", Status: ledgerStatusActive}).Error)
+	var categoryList *appv1.ListLedgerCategoriesResponse
+	categoryList, err = categories.ListCategories(f.user, &appv1.ListLedgerCategoriesRequest{})
+	if err != nil || len(categoryList.Items) != 1 || categoryList.Items[0].Id != 10 || categoryList.Items[0].Editable {
+		t.Fatalf("仅本人范围的用户应看到系统类目且看不到他人类目：%v，%v", categoryList, err)
+	}
+	f.denied(categories.UpdateCategory(f.user, &appv1.UpdateLedgerCategoryRequest{CategoryId: 11}))
+
+	bills := NewLedgerTransactionCase(
+		f.family.BaseCase, f.provider, data.NewLedgerTransactionRepository(f.provider), data.NewLedgerCategoryRepository(f.provider),
+		data.NewLedgerPaymentChannelRepository(f.provider), data.NewLedgerTransactionHistoryRepository(f.provider), f.family.familyRepo, f.family.memberRepo,
+	)
+	var created *appv1.CreateLedgerTransactionResponse
+	created, err = bills.CreateTransaction(f.owner, &appv1.CreateLedgerTransactionRequest{Transaction: &appv1.LedgerTransactionData{
+		Direction: appv1.LedgerTransactionDirection_LEDGER_TRANSACTION_DIRECTION_EXPENSE, CategoryId: 10, Amount: 1299, OccurredAt: "2026-12-01",
+	}})
+	if err != nil || created.GetTransaction().GetCategoryName() != "餐饮" {
+		t.Fatalf("仅本人范围的用户应能使用系统类目记账：%v，%v", created, err)
+	}
+	req := &appv1.ListLedgerTransactionsRequest{Month: "2026-12", Scope: appv1.LedgerTransactionScope_LEDGER_TRANSACTION_SCOPE_FAMILY}
+	var page *appv1.ListLedgerTransactionsResponse
+	page, err = bills.ListTransactions(f.user, req)
+	if err != nil || len(page.Items) != 1 || page.Items[0].FamilyMemberId == 0 || page.Items[0].Editable || page.Items[0].CategoryName != "餐饮" {
+		t.Fatalf("家庭成员应看到创建者的流水：%v，%v", page, err)
+	}
+	f.denied(bills.GetTransaction(f.other, &appv1.GetLedgerTransactionRequest{TransactionId: created.GetTransaction().GetId()}))
+	f.ok(f.members.RemoveMember(f.owner, &appv1.RemoveMemberRequest{MemberId: pending.MemberId}))
+	f.checkFamily(f.user, 0)
+	f.denied(bills.GetTransaction(f.user, &appv1.GetLedgerTransactionRequest{TransactionId: created.GetTransaction().GetId()}))
+	f.denied(bills.ListTransactions(f.user, req))
+	f.ok(f.family.DissolveFamily(f.owner, &appv1.DissolveLedgerFamilyRequest{FamilyId: f.familyID}))
+	var active int64
+	f.ok(nil, db.Model(&models.LedgerFamilyMember{}).Where("family_id = ? AND status = ?", f.familyID, memberActive).Count(&active).Error)
+	if active != 0 {
+		t.Fatalf("解散后仍残留 %d 名有效成员", active)
+	}
 }
 
 // newFamilyTest 为每个场景分配独立租户和用户，通过实际仓储创建家庭。
 func newFamilyTest(t *testing.T, db *gorm.DB) *familyTest {
+	t.Helper()
+	return newFamilyTestWithDataScope(t, db, kitgorm.DataScopeUnknown)
+}
+
+// newFamilyTestWithDataScope 按指定角色数据范围签发用户身份，复现移动端默认角色的访问路径。
+func newFamilyTestWithDataScope(t *testing.T, db *gorm.DB, dataScope int32) *familyTest {
 	t.Helper()
 	clients := map[string]*kitgorm.Client{kitgorm.DefaultClientName: {DB: db}}
 	provider, err := data.NewData(clients)
@@ -305,11 +384,12 @@ func newFamilyTest(t *testing.T, db *gorm.DB) *familyTest {
 		members:  NewLedgerFamilyMemberCase(base, provider, families, members),
 	}
 	tenantID := time.Now().UnixMicro()
+	f.tenantID, f.ownerID = tenantID, tenantID+1
 	user := func(tenant, id int64, userName, nickName string) context.Context {
 		if err = db.Table("base_user").Create(map[string]any{"id": id, "tenant_id": tenant, "user_name": userName, "nick_name": nickName}).Error; err != nil {
 			t.Fatal(err)
 		}
-		claims := (&authdata.UserTokenPayload{TenantId: tenant, UserId: id, UserName: userName}).MakeAuthClaims()
+		claims := (&authdata.UserTokenPayload{TenantId: tenant, UserId: id, UserName: userName, DataScope: dataScope}).MakeAuthClaims()
 		return engine.ContextWithAuthClaims(t.Context(), claims)
 	}
 	f.owner = user(tenantID, tenantID+1, "owner", "创建者")
@@ -408,6 +488,28 @@ func openFamilyTestDB(t *testing.T) *gorm.DB {
 	}
 	prepareFamilyTestDB(t, db, &models.LedgerFamily{}, &models.LedgerFamilyMember{})
 	return db
+}
+
+// openFamilyScopeTestDB 通过真实客户端安装租户、数据权限和审计回调，复现移动端默认角色的访问路径。
+func openFamilyScopeTestDB(t *testing.T) *gorm.DB {
+	t.Helper()
+	driver.Opens["ledger-family-sqlite"] = sqlite.Open
+	modelList := data.Models()
+	client, cleanup, err := kitgorm.NewGormClient(&configv1.Data_Database{Driver: "ledger-family-sqlite", Source: filepath.Join(t.TempDir(), "ledger.db")}, kitgorm.WithMigrateModels(modelList...))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(cleanup)
+	for _, item := range modelList {
+		// SQLite 自增主键必须声明为 INTEGER，其他列沿用真实业务模型。
+		stmt := &gorm.Statement{DB: client.DB}
+		if err = stmt.Parse(item); err != nil {
+			t.Fatal(err)
+		}
+		stmt.Schema.FieldsByName["ID"].DataType = schema.Int
+	}
+	prepareFamilyTestDB(t, client.DB, modelList...)
+	return client.DB
 }
 
 // prepareFamilyTestDB 创建家庭测试所需的表，并在测试结束后释放连接。

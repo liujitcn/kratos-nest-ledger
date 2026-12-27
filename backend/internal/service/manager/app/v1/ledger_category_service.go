@@ -7,17 +7,17 @@ import (
 	"github.com/go-kratos/kratos/v3/log"
 	"github.com/liujitcn/kratos-core/errorsx"
 	appv1 "github.com/liujitcn/kratos-nest-ledger/backend/api/gen/go/manager/app/v1"
-	bizapp "github.com/liujitcn/kratos-nest-ledger/backend/internal/biz/manager/app"
+	"github.com/liujitcn/kratos-nest-ledger/backend/internal/biz/manager/app"
 )
 
 // LedgerCategoryService 移动端记账类目服务。
 type LedgerCategoryService struct {
 	appv1.UnimplementedLedgerCategoryServiceServer
-	ledgerCategoryCase *bizapp.LedgerCategoryCase
+	ledgerCategoryCase *app.LedgerCategoryCase
 }
 
 // NewLedgerCategoryService 创建移动端记账类目服务。
-func NewLedgerCategoryService(ledgerCategoryCase *bizapp.LedgerCategoryCase) *LedgerCategoryService {
+func NewLedgerCategoryService(ledgerCategoryCase *app.LedgerCategoryCase) *LedgerCategoryService {
 	return &LedgerCategoryService{ledgerCategoryCase: ledgerCategoryCase}
 }
 

@@ -40,6 +40,13 @@ function amountChange(item: LedgerTransactionHistoryItem) {
   return before && after && before !== after ? before + ' → ' + after : after || before
 }
 
+/** 修改原因仅用户编辑时填写；删除记录不展示原因，兼容历史数据中保存的固定文案。 */
+function changeReason(item: LedgerTransactionHistoryItem) {
+  return item.action === LedgerTransactionHistoryAction.LEDGER_TRANSACTION_HISTORY_ACTION_DELETE
+    ? ''
+    : item.change_reason
+}
+
 /** 首次展开时读取历史，翻页失败时保留已有记录和游标。 */
 async function loadHistory() {
   if (loading.value) return
@@ -82,7 +89,7 @@ function toggleHistory() {
         {{ item.changed_at }}</text
       >
       <text class="hint-text">{{ amountChange(item) }}</text>
-      <text v-if="item.change_reason" class="hint-text">{{ item.change_reason }}</text>
+      <text v-if="changeReason(item)" class="hint-text">{{ changeReason(item) }}</text>
     </view>
     <LedgerSkeletonRows v-if="loading && !rows.length" :rows="2" />
     <text v-else-if="loading" class="hint-text">{{ t('core.status.loading') }}</text>

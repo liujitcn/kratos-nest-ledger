@@ -59,15 +59,19 @@ const busy = computed(() => loading.value || submitting.value || scanning.value)
 const managementTitle = computed(() =>
   isOwner.value ? t('module.ledger.family.manage') : t('module.ledger.family.members'),
 )
+/** 未设置昵称的成员按用户编号展示，占位文案由各语言词条决定。 */
+function memberName(member: LedgerFamilyMemberItem) {
+  return member.display_name || t('module.ledger.family.unnamed_member', { id: member.user_id })
+}
 const memberOptions = computed(() => {
   const counts = new Map<string, number>()
   for (const member of familyMembers.value) {
-    counts.set(member.display_name, (counts.get(member.display_name) ?? 0) + 1)
+    counts.set(memberName(member), (counts.get(memberName(member)) ?? 0) + 1)
   }
   return [
     { id: '', name: t('module.ledger.family.all_members') },
     ...familyMembers.value.map((member) => {
-      let name = member.display_name
+      let name = memberName(member)
       if (member.is_current_user) name = t('module.ledger.family.me')
       else if ((counts.get(name) ?? 0) > 1) name += ' #' + member.id
       return { id: String(member.id), name }
@@ -272,7 +276,10 @@ async function previewFamily(token: string) {
     const preview = await defLedgerFamilyService.PreviewFamily({ token })
     const result = await uni.showModal({
       title: t('module.ledger.family.apply'),
-      content: t('module.ledger.family.preview', { name: preview.name, owner: preview.owner_name }),
+      content: t('module.ledger.family.preview', {
+        name: preview.name,
+        owner: preview.owner_name || t('module.ledger.family.unnamed_nickname'),
+      }),
       confirmText: t('module.ledger.family.apply'),
       cancelText: t('common.action.cancel'),
       confirmColor: themeStore.colors.primary,
@@ -291,7 +298,7 @@ async function previewFamily(token: string) {
 /** 审批时绑定所见申请版本，避免误处理撤回后重新发起的申请。 */
 function reviewApplication(member: LedgerFamilyMemberItem, approve: boolean) {
   if (!isOwner.value) return
-  const user = member.display_name
+  const user = memberName(member)
   void confirmChange(
     approve ? t('module.ledger.family.approve') : t('module.ledger.family.reject'),
     approve
@@ -327,7 +334,7 @@ function removeMember(member: LedgerFamilyMemberItem) {
   if (!isOwner.value || member.is_current_user || member.role !== MEMBER_ROLE) return
   void confirmChange(
     t('module.ledger.family.remove'),
-    t('module.ledger.family.remove_confirm', { user: member.display_name }),
+    t('module.ledger.family.remove_confirm', { user: memberName(member) }),
     () => defLedgerFamilyMemberService.RemoveMember({ member_id: member.id }),
   )
 }
@@ -494,7 +501,7 @@ function showActionError(error: unknown) {
           <text class="panel-title-text">{{ t('module.ledger.family.applications') }}</text>
         </view>
         <view v-for="item in applications" :key="item.id" class="member-row">
-          <text class="member-name">{{ item.display_name }}</text>
+          <text class="member-name">{{ memberName(item) }}</text>
           <button
             class="member-action danger"
             hover-class="none"
@@ -567,7 +574,7 @@ function showActionError(error: unknown) {
           </button>
         </view>
         <view v-for="member in familyMembers" :key="member.id" class="member-row">
-          <text class="member-name">{{ member.display_name }}</text>
+          <text class="member-name">{{ memberName(member) }}</text>
           <text v-if="member.is_current_user" class="ledger-note">{{
             t('module.ledger.family.me')
           }}</text>

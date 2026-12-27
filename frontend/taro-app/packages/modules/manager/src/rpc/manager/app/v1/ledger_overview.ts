@@ -61,7 +61,7 @@ export interface LedgerOverviewEntry {
   amount: number;
   /** 发生时间 */
   occurred_at: string;
-  /** 归属人 */
+  /** 归属人昵称；本人的流水留空，由客户端结合 editable 显示 */
   owner_name: string;
   /** 是否可编辑 */
   editable: boolean;

@@ -47,7 +47,7 @@ message LedgerOverviewEntry {
   string category_icon = 4; // 类目图标
   int64 amount = 5; // 金额，单位分
   string occurred_at = 6; // 发生时间
-  string owner_name = 7; // 归属人
+  string owner_name = 7; // 归属人昵称；本人的流水留空，由客户端结合 editable 显示
   bool editable = 8; // 是否可编辑
   bool has_attachment = 9; // 是否有附件
 }

@@ -120,7 +120,7 @@ type LedgerFamilyMemberItem struct {
 	state              protoimpl.MessageState `protogen:"open.v1"`
 	Id                 int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`                                                           // 关系 ID
 	UserId             int64                  `protobuf:"varint,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`                                     // 用户 ID
-	DisplayName        string                 `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`                       // 显示名
+	DisplayName        string                 `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`                       // 昵称；未设置昵称时为空
 	Role               int32                  `protobuf:"varint,4,opt,name=role,proto3" json:"role,omitempty"`                                                       // 角色
 	Status             int32                  `protobuf:"varint,5,opt,name=status,proto3" json:"status,omitempty"`                                                   // 状态
 	VisibleFrom        string                 `protobuf:"bytes,6,opt,name=visible_from,json=visibleFrom,proto3" json:"visible_from,omitempty"`                       // 可见起始
