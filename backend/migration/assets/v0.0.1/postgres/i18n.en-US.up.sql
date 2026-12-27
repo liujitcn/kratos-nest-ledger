@@ -46,6 +46,9 @@ INSERT INTO "base_i18n" ("target_key", "target_id", "locale", "name") VALUES ('b
 INSERT INTO "base_i18n" ("target_key", "target_id", "locale", "name") VALUES ('base_dict_item.label', 16404, 'en-US', 'Skipped') ON CONFLICT DO NOTHING;
 INSERT INTO "base_i18n" ("target_key", "target_id", "locale", "name") VALUES ('base_dict_item.label', 16405, 'en-US', 'Failed') ON CONFLICT DO NOTHING;
 
+-- base_job.name 定时任务名称
+INSERT INTO "base_i18n" ("target_key", "target_id", "locale", "name") VALUES ('base_job.name', 99000001, 'en-US', 'Generate Recurring Expense Records') ON CONFLICT DO NOTHING;
+
 -- base_menu.meta.title 菜单及页面标题
 INSERT INTO "base_i18n" ("target_key", "target_id", "locale", "name") VALUES ('base_menu.meta.title', 40000000, 'en-US', 'Ledger Management') ON CONFLICT DO NOTHING;
 INSERT INTO "base_i18n" ("target_key", "target_id", "locale", "name") VALUES ('base_menu.meta.title', 40000200, 'en-US', 'Transactions') ON CONFLICT DO NOTHING;

@@ -347,6 +347,18 @@
   "legacy.error.3e8c2a0be1a9cfe6": {
     "other": "固定費のルールの設定が無効です"
   },
+  "legacy.error.c1f608c604182e38": {
+    "other": "固定費の繰り返し周期が無効です"
+  },
+  "legacy.error.08cfa1e469c8655d": {
+    "other": "固定費の期日に行う処理が無効です"
+  },
+  "legacy.error.56b79150438382ed": {
+    "other": "固定費の次回期日が無効です"
+  },
+  "legacy.error.aa9418979cb876b0": {
+    "other": "固定費の金額が無効です"
+  },
   "legacy.error.d7bc8366f1e821be": {
     "other": "自分の固定費のルールのみ変更できます"
   },

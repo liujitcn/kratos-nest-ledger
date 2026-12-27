@@ -1,5 +1,7 @@
 {
   "manager.ledger.title": "米罐記帳資料",
+  "manager.ledger.job.error.fixed_occurrence_scan_failed": "掃描到期固定支出規則失敗，已產生 {Count} 筆紀錄",
+  "manager.ledger.job.result.fixed_occurrences_generated": "已產生 {Count} 筆固定支出發生紀錄",
   "manager.ledger.field.category_name": "類目名稱",
   "manager.ledger.field.channel_name": "支付渠道名稱",
   "manager.ledger.field.direction": "收支方向",

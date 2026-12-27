@@ -18,7 +18,10 @@ import (
 	authdata "github.com/liujitcn/kratos-kit/auth/data"
 	kitgorm "github.com/liujitcn/kratos-kit/database/gorm"
 	"github.com/liujitcn/kratos-kit/database/gorm/driver"
+	adminv1 "github.com/liujitcn/kratos-nest-ledger/backend/api/gen/go/manager/admin/v1"
 	appv1 "github.com/liujitcn/kratos-nest-ledger/backend/api/gen/go/manager/app/v1"
+	commonv1 "github.com/liujitcn/kratos-nest-ledger/backend/api/gen/go/manager/common/v1"
+	"github.com/liujitcn/kratos-nest-ledger/backend/internal/biz/manager/admin"
 	"github.com/liujitcn/kratos-nest-ledger/backend/internal/data/gen/data"
 	"github.com/liujitcn/kratos-nest-ledger/backend/internal/data/gen/models"
 	"gorm.io/driver/mysql"
@@ -242,6 +245,13 @@ func TestLedgerFamilyManagement(t *testing.T) {
 	if err != nil || state.Name != rename.Family.Name || state.MemberCount != 2 {
 		t.Fatalf("改名后家庭信息错误：%v，%v", state, err)
 	}
+	adminFamilies := admin.NewLedgerFamilyCase(f.family.BaseCase, f.family.familyRepo, f.family.memberRepo)
+	var detail *adminv1.LedgerFamily
+	detail, err = adminFamilies.GetLedgerFamily(f.owner, f.familyID)
+	if err != nil || detail.Name != state.Name || detail.MemberCount != 2 || detail.Status != commonv1.LedgerFamilyStatus_LEDGER_FAMILY_STATUS_ACTIVE {
+		t.Fatalf("改名后管理端与移动端家庭信息不一致：%v，%v", detail, err)
+	}
+	f.denied(adminFamilies.GetLedgerFamily(f.foreign, f.familyID))
 	var relation models.LedgerFamilyMember
 	f.ok(nil, db.First(&relation, member.MemberId).Error)
 	f.ok(nil, db.Create(&models.LedgerCategory{ID: 10, TenantID: relation.TenantID, Name: "餐饮"}).Error)
@@ -261,6 +271,10 @@ func TestLedgerFamilyManagement(t *testing.T) {
 		t.Fatalf("家庭流水应显示归属人昵称而不是固定文案：%q", page.Items[0].OwnerName)
 	}
 	f.ok(f.family.DissolveFamily(f.owner, dissolve))
+	detail, err = adminFamilies.GetLedgerFamily(f.owner, f.familyID)
+	if err != nil || detail.Status != commonv1.LedgerFamilyStatus_LEDGER_FAMILY_STATUS_ARCHIVED || detail.MemberCount != 0 {
+		t.Fatalf("解散后管理端应显示已归档且无有效成员：%v，%v", detail, err)
+	}
 	var archived models.LedgerFamily
 	f.ok(nil, db.First(&archived, f.familyID).Error)
 	if archived.Status != ledgerStatusArchived || archived.InviteExpiresAt != nil {
@@ -527,14 +541,16 @@ func prepareFamilyTestDB(t *testing.T, db *gorm.DB, tables ...any) {
 	if err = db.AutoMigrate(tables...); err != nil {
 		t.Fatal(err)
 	}
-	type testUser struct {
-		ID        int64 `gorm:"primaryKey;autoIncrement:false"`
-		TenantID  int64
-		UserName  string `gorm:"size:50"`
-		NickName  string `gorm:"size:128"`
-		DeletedAt int64  `gorm:"not null;default:0"`
-	}
-	if err = db.Table("base_user").AutoMigrate(&testUser{}); err != nil {
+	if err = db.Table("base_user").AutoMigrate(&testLedgerUser{}); err != nil {
 		t.Fatal(err)
 	}
+}
+
+// testLedgerUser 只保留家庭成员和管理端流水查询需要的用户字段。
+type testLedgerUser struct {
+	ID        int64 `gorm:"primaryKey;autoIncrement:false"`
+	TenantID  int64
+	UserName  string `gorm:"size:50"`
+	NickName  string `gorm:"size:128"`
+	DeletedAt int64  `gorm:"not null;default:0"`
 }

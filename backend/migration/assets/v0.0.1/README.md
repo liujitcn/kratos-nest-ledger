@@ -8,7 +8,7 @@
 
 | 数据库 | 文件 | 作用 |
 | --- | --- | --- |
-| MySQL、PostgreSQL | `*/default_data.up.sql` | 初始化记账枚举字典、字典项、管理端与移动端菜单权限、系统记账类目和系统支付渠道；只含幂等 `INSERT`。 |
+| MySQL、PostgreSQL | `*/default_data.up.sql` | 通过幂等 `INSERT` 初始化记账枚举字典、字典项、固定支出定时任务、管理端与移动端菜单权限、系统记账类目和系统支付渠道。 |
 | MySQL、PostgreSQL | `*/default_data_update.up.sql` | 维护 `kratos-admin` 底座存量库的管理端与移动端基础配置、配置与菜单译文、移动端底栏菜单、默认角色菜单权限，并清理底座废弃菜单；只含 `UPDATE` 和用于清理的 `DELETE`，不含 `INSERT`。 |
 | MySQL、PostgreSQL | `*/i18n.en-US.up.sql` | 初始化 `en-US` 的 `base_i18n` 翻译数据。 |
 | MySQL、PostgreSQL | `*/i18n.ja-JP.up.sql` | 初始化 `ja-JP` 的 `base_i18n` 翻译数据。 |
@@ -18,16 +18,17 @@
 
 所有脚本统一采用「按块组织、块间空一行、块内无注释与空行、每条 SQL 独占一行」的排版，块首以 `-- <表名|target_key> 中文说明` 标注，块按名称字典序排列；`default_data.up.sql` 与 `default_data_update.up.sql` 按表名分块且块内按固定 ID 升序，`i18n.<locale>.up.sql` 按 `target_key` 分块且块内按 `target_id` 升序。中文主语言文案直接维护在默认数据脚本和更新脚本中，不单独创建 `i18n.zh-CN.up.sql`。两套方言的同名文件块头、块顺序和语句顺序一致。
 
-`default_data.up.sql` 按 `base_dict`、`base_dict_item`、`base_menu`、`ledger_category`、`ledger_payment_channel` 顺序写入，全部为幂等 `INSERT`：MySQL 使用 `INSERT IGNORE INTO`，PostgreSQL 使用 `INSERT INTO ... ON CONFLICT DO NOTHING`。MySQL 的 `default_data_update.up.sql` 与三个 `i18n.<locale>.up.sql` 保留 `SET NAMES utf8mb4;` 预处理语句，`default_data.up.sql` 直接以数据块开头；PostgreSQL 脚本不使用 `SET NAMES`，标识符使用双引号。
+`default_data.up.sql` 依次写入 `base_dict`、`base_dict_item`、`base_job`、`base_menu`、`ledger_category`、`ledger_payment_channel`。MySQL 使用 `INSERT IGNORE INTO`，PostgreSQL 使用 `INSERT INTO ... ON CONFLICT DO NOTHING`。MySQL 的 `default_data_update.up.sql` 与三个 `i18n.<locale>.up.sql` 保留 `SET NAMES utf8mb4;` 预处理语句，`default_data.up.sql` 直接以数据块开头。PostgreSQL 脚本不使用 `SET NAMES`，标识符使用双引号。
 
 ## SQL 内容概览
 
 ### `default_data.up.sql`
 
-包含新环境所需的默认种子数据，共 94 条幂等 `INSERT`（MySQL 为 `INSERT IGNORE`，PostgreSQL 为 `INSERT ... ON CONFLICT DO NOTHING`），按表名分块涉及：
+新环境通过 95 条幂等 `INSERT` 写入以下默认数据。
 
 - `base_dict`：11 条记账枚举字典（ID `1530`–`1620`，间隔 10，另有 `1640`），包括数据归属类型、收支方向、图标类型、交易历史操作类型、固定支出处理方式、账本状态、固定支出周期、家庭状态、家庭成员角色、家庭成员状态和固定支出发生状态。
 - `base_dict_item`：33 条字典项（ID `15301`–`16405`）。家庭成员状态 `ledger_family_member_status`（字典 `1620`，字典项 `16201`–`16207`）同时记录成员状态和加入家庭的申请状态：`1` 有效、`2` 已退出、`3` 已撤销、`4` 待审批、`5` 已拒绝、`6` 已撤回、`7` 已过期。
+- `base_job` 预置 1 条固定支出发生记录生成任务（ID `99000001`，调用目标 `manager.app.LedgerFixedOccurrence`）。新环境默认每 5 分钟扫描一次到期规则，已执行 `v0.0.1` 迁移的环境不会自动启用该任务。
 - `base_menu`：25 条管理端与移动端菜单及按钮权限（ID `40000000`–`99102300`），管理端为「记账管理」分支，移动端在底座菜单下补充账单操作、统计、记一笔、家庭、记账类目、支付渠道、固定支出和预算入口。
 - `ledger_category`：18 条系统记账类目（ID `20001`–`20018`，租户 `1`、归属类型 `1`），其中支出类目 12 条（`20001`–`20012`）、收入类目 6 条（`20013`–`20018`）。
 - `ledger_payment_channel`：7 条系统支付渠道（ID `21001`–`21007`，租户 `1`、归属类型 `1`），依次为微信、支付宝、现金、抖音、京东、美团、云闪付。
@@ -45,13 +46,14 @@ PostgreSQL 版本与 MySQL 版本逐条对应：标识符改为双引号，`CURR
 
 ### `i18n.<locale>.up.sql`
 
-三个语言脚本均写入 `base_i18n`，每个语言 69 条幂等 `INSERT`（MySQL 为 `INSERT IGNORE`，PostgreSQL 为 `INSERT INTO ... ON CONFLICT DO NOTHING`），按 `target_key` 字典序分块、块内按 `target_id` 升序，覆盖以下目标：
+三个语言脚本各用 70 条幂等 `INSERT` 写入 `base_i18n`，按 `target_key` 字典序分块、块内按 `target_id` 升序。
 
 - `base_dict.name`：11 条记账枚举字典名称；
 - `base_dict_item.label`：33 条字典项标签；
+- `base_job.name` 包含 1 条固定支出定时任务名称译文。
 - `base_menu.meta.title`：25 条管理端与移动端菜单及按钮标题。
 
-三个语言的 `target_id` 与 `default_data.up.sql` 中的 `base_dict`、`base_dict_item`、`base_menu` 固定 ID 一一对应。`base_config` 的配置记录和译文由底座预置，因此 `base_config.value` 的四种语言译文在 `default_data_update.up.sql` 中更新，不在三个 i18n 脚本中重复插入。新增或调整字典、菜单时，必须同步维护三种语言脚本的对应译文。系统类目和支付渠道的名称不提供译文，各语言直接使用 `default_data.up.sql` 中的名称。
+三种语言的 `target_id` 与 `default_data.up.sql` 中的 `base_dict`、`base_dict_item`、`base_job`、`base_menu` 固定 ID 一一对应。`base_config` 的配置记录和译文由底座预置，因此 `base_config.value` 的四种语言译文在 `default_data_update.up.sql` 中更新，不在三个 i18n 脚本中重复插入。新增或调整字典、定时任务、菜单时，必须同步维护三种语言脚本的对应译文。系统类目和支付渠道的名称不提供译文，各语言直接使用 `default_data.up.sql` 中的名称。
 
 ## 菜单与固定编号
 

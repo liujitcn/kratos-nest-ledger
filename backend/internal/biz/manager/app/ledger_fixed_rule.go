@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/liujitcn/kratos-core/biz"
@@ -9,7 +10,19 @@ import (
 	appv1 "github.com/liujitcn/kratos-nest-ledger/backend/api/gen/go/manager/app/v1"
 	"github.com/liujitcn/kratos-nest-ledger/backend/internal/data/gen/data"
 	"github.com/liujitcn/kratos-nest-ledger/backend/internal/data/gen/models"
+	"github.com/liujitcn/kratos-nest-ledger/backend/internal/data/gen/query"
 	"gorm.io/gen"
+	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
+)
+
+const (
+	ledgerFixedDaily   = int32(appv1.LedgerFixedRuleFrequency_LEDGER_FIXED_RULE_FREQUENCY_DAILY)
+	ledgerFixedWeekly  = int32(appv1.LedgerFixedRuleFrequency_LEDGER_FIXED_RULE_FREQUENCY_WEEKLY)
+	ledgerFixedMonthly = int32(appv1.LedgerFixedRuleFrequency_LEDGER_FIXED_RULE_FREQUENCY_MONTHLY)
+	ledgerFixedYearly  = int32(appv1.LedgerFixedRuleFrequency_LEDGER_FIXED_RULE_FREQUENCY_YEARLY)
+	ledgerFixedConfirm = int32(appv1.LedgerFixedRuleAction_LEDGER_FIXED_RULE_ACTION_CONFIRM)
+	ledgerFixedAuto    = int32(appv1.LedgerFixedRuleAction_LEDGER_FIXED_RULE_ACTION_AUTO)
 )
 
 // LedgerFixedRuleCase 负责固定支出规则业务。
@@ -95,11 +108,8 @@ func (c *LedgerFixedRuleCase) CreateRule(ctx context.Context, req *appv1.CreateL
 	}
 	ctx = ledgerServiceContext(ctx, authInfo)
 	dataValue := req.GetRule()
-	if dataValue == nil || dataValue.GetName() == "" || dataValue.GetAmount() <= 0 {
-		return nil, errorsx.InvalidArgument("固定支出规则参数无效")
-	}
 	var next time.Time
-	next, err = parseLedgerDateTime(dataValue.GetNextOccurrenceOn())
+	next, err = parseFixedRuleData(dataValue)
 	if err != nil {
 		return nil, err
 	}
@@ -115,46 +125,46 @@ func (c *LedgerFixedRuleCase) CreateRule(ctx context.Context, req *appv1.CreateL
 	return &appv1.CreateLedgerFixedRuleResponse{Rule: ledgerFixedRuleItem(item, categoryName, channelName)}, nil
 }
 
-// UpdateRule 更新固定支出规则。
+// UpdateRule 与到期扫描串行更新规则，保留锁内读取的启停状态。
 func (c *LedgerFixedRuleCase) UpdateRule(ctx context.Context, req *appv1.UpdateLedgerFixedRuleRequest) (*appv1.UpdateLedgerFixedRuleResponse, error) {
 	authInfo, err := c.GetAuthInfo(ctx)
 	if err != nil {
 		return nil, err
 	}
 	ctx = ledgerServiceContext(ctx, authInfo)
-	var item *models.LedgerFixedRule
-	item, err = c.repo.FindByID(ctx, req.GetRuleId())
-	if err != nil {
-		return nil, err
-	}
-	if item.TenantID != authInfo.TenantId || item.UserID != authInfo.UserId {
-		return nil, errorsx.PermissionDenied("只能修改自己的固定支出规则")
-	}
-	dataValue := req.GetRule()
-	if dataValue == nil || dataValue.GetName() == "" || dataValue.GetAmount() <= 0 {
-		return nil, errorsx.InvalidArgument("固定支出规则参数无效")
-	}
+	form := req.GetRule()
 	var next time.Time
-	next, err = parseLedgerDateTime(dataValue.GetNextOccurrenceOn())
+	next, err = parseFixedRuleData(form)
 	if err != nil {
 		return nil, err
 	}
+	var item *models.LedgerFixedRule
 	var categoryName, channelName string
-	categoryName, channelName, err = c.ruleLabels(ctx, item, dataValue.GetCategoryId(), dataValue.GetPaymentChannelId())
+	err = c.tx.Transaction(ctx, func(ctx context.Context) error {
+		item, err = c.lockOwnedRule(ctx, req.GetRuleId(), authInfo.TenantId, authInfo.UserId)
+		if err != nil {
+			return err
+		}
+		categoryName, channelName, err = c.ruleLabels(ctx, item, form.GetCategoryId(), form.GetPaymentChannelId())
+		if err != nil {
+			return err
+		}
+		item.Name = form.GetName()
+		item.Amount = form.GetAmount()
+		item.CategoryID = form.GetCategoryId()
+		item.PaymentChannelID = form.GetPaymentChannelId()
+		item.Frequency = int32(form.GetFrequency())
+		item.RuleText = form.GetRuleText()
+		item.NextOccurrenceOn = next
+		item.Action = int32(form.GetAction())
+		item.UpdatedBy = authInfo.UserId
+		item.UpdatedAt = timeNow()
+		r := c.repo.Query(ctx).LedgerFixedRule
+		_, err = r.WithContext(ctx).Where(r.ID.Eq(item.ID)).Select(r.Name, r.Amount, r.CategoryID, r.PaymentChannelID,
+			r.Frequency, r.RuleText, r.NextOccurrenceOn, r.Action, r.UpdatedBy, r.UpdatedAt).Updates(item)
+		return err
+	})
 	if err != nil {
-		return nil, err
-	}
-	item.Name = dataValue.GetName()
-	item.Amount = dataValue.GetAmount()
-	item.CategoryID = dataValue.GetCategoryId()
-	item.PaymentChannelID = dataValue.GetPaymentChannelId()
-	item.Frequency = int32(dataValue.GetFrequency())
-	item.RuleText = dataValue.GetRuleText()
-	item.NextOccurrenceOn = next
-	item.Action = int32(dataValue.GetAction())
-	item.UpdatedBy = authInfo.UserId
-	item.UpdatedAt = timeNow()
-	if err = c.repo.UpdateByID(ctx, item); err != nil {
 		return nil, err
 	}
 	return &appv1.UpdateLedgerFixedRuleResponse{Rule: ledgerFixedRuleItem(item, categoryName, channelName)}, nil
@@ -188,32 +198,59 @@ func (c *LedgerFixedRuleCase) DeleteRule(ctx context.Context, id int64) error {
 	})
 }
 
-// SetRuleStatus 启用或暂停固定支出规则。
+// SetRuleStatus 暂停保留原计划，恢复时跳到今天或之后的首个计划日。
 func (c *LedgerFixedRuleCase) SetRuleStatus(ctx context.Context, req *appv1.SetLedgerFixedRuleStatusRequest) (*appv1.SetLedgerFixedRuleStatusResponse, error) {
 	authInfo, err := c.GetAuthInfo(ctx)
 	if err != nil {
 		return nil, err
 	}
 	ctx = ledgerServiceContext(ctx, authInfo)
-	var item *models.LedgerFixedRule
-	item, err = c.repo.FindByID(ctx, req.GetRuleId())
+	err = c.tx.Transaction(ctx, func(ctx context.Context) error {
+		var item *models.LedgerFixedRule
+		item, err = c.lockOwnedRule(ctx, req.GetRuleId(), authInfo.TenantId, authInfo.UserId)
+		if err != nil {
+			return err
+		}
+		if (item.Enabled == ledgerStatusActive) == req.GetEnabled() {
+			return nil
+		}
+		now := timeNow()
+		item.Enabled = ledgerStatusArchived
+		if req.GetEnabled() {
+			if err = validateFixedRuleSchedule(item.Frequency, item.Action, item.NextOccurrenceOn); err != nil {
+				return err
+			}
+			today := fixedRuleDate(now)
+			if fixedRuleDate(item.NextOccurrenceOn).Before(today) {
+				var anchor time.Time
+				anchor, err = fixedRuleAnchor(ctx, c.repo.Query(ctx), item)
+				if err != nil {
+					return err
+				}
+				item.NextOccurrenceOn = fixedRuleOnOrAfter(anchor, item.Frequency, today)
+			}
+			item.Enabled = ledgerStatusActive
+		}
+		r := c.repo.Query(ctx).LedgerFixedRule
+		_, err = r.WithContext(ctx).Where(r.ID.Eq(item.ID)).UpdateSimple(r.Enabled.Value(item.Enabled),
+			r.NextOccurrenceOn.Value(item.NextOccurrenceOn), r.UpdatedBy.Value(authInfo.UserId), r.UpdatedAt.Value(now))
+		return err
+	})
 	if err != nil {
 		return nil, err
 	}
-	if item.TenantID != authInfo.TenantId || item.UserID != authInfo.UserId {
+	return &appv1.SetLedgerFixedRuleStatusResponse{RuleId: req.GetRuleId(), Enabled: req.GetEnabled()}, nil
+}
+
+// lockOwnedRule 在事务内锁定当前租户和用户的未删除规则。
+func (c *LedgerFixedRuleCase) lockOwnedRule(ctx context.Context, id, tenantID, userID int64) (*models.LedgerFixedRule, error) {
+	r := c.repo.Query(ctx).LedgerFixedRule
+	item, err := r.WithContext(ctx).Where(r.ID.Eq(id), r.TenantID.Eq(tenantID), r.UserID.Eq(userID)).
+		Clauses(clause.Locking{Strength: clause.LockingStrengthUpdate}).First()
+	if errors.Is(err, gorm.ErrRecordNotFound) {
 		return nil, errorsx.PermissionDenied("只能修改自己的固定支出规则")
 	}
-	if req.GetEnabled() {
-		item.Enabled = ledgerStatusActive
-	} else {
-		item.Enabled = ledgerStatusArchived
-	}
-	item.UpdatedBy = authInfo.UserId
-	item.UpdatedAt = timeNow()
-	if err = c.repo.UpdateByID(ctx, item); err != nil {
-		return nil, err
-	}
-	return &appv1.SetLedgerFixedRuleStatusResponse{RuleId: item.ID, Enabled: item.Enabled == ledgerStatusActive}, nil
+	return item, err
 }
 
 // ruleLabels 允许原规则继续展示已删除的引用，新增或改选时只接受当前用户可用的选项。
@@ -251,6 +288,95 @@ func (c *LedgerFixedRuleCase) ruleLabels(ctx context.Context, item *models.Ledge
 		return "", "", errorsx.InvalidArgument("支付渠道不可用")
 	}
 	return category.Name, channel.Name, nil
+}
+
+// parseFixedRuleData 校验写入参数，将客户端时间归到本地日历日。
+func parseFixedRuleData(form *appv1.LedgerFixedRuleData) (time.Time, error) {
+	if form.GetName() == "" || form.GetAmount() <= 0 {
+		return time.Time{}, errorsx.InvalidArgument("固定支出规则参数无效")
+	}
+	next, err := parseLedgerDateTime(form.GetNextOccurrenceOn())
+	if err != nil {
+		return time.Time{}, err
+	}
+	next = fixedRuleDate(next.Local())
+	return next, validateFixedRuleSchedule(int32(form.GetFrequency()), int32(form.GetAction()), next)
+}
+
+// validateFixedRuleSchedule 拒绝不支持的周期、动作和空日期，扫描存量数据时同样校验。
+func validateFixedRuleSchedule(frequency, action int32, next time.Time) error {
+	switch frequency {
+	case ledgerFixedDaily, ledgerFixedWeekly, ledgerFixedMonthly, ledgerFixedYearly:
+	default:
+		return errorsx.InvalidArgument("固定支出周期无效")
+	}
+	if action != ledgerFixedConfirm && action != ledgerFixedAuto {
+		return errorsx.InvalidArgument("固定支出到期处理方式无效")
+	}
+	if next.Year() <= 1 {
+		return errorsx.InvalidArgument("固定支出下次日期无效")
+	}
+	return nil
+}
+
+// fixedRuleDate 按数据库 DATE 的年月日构造本地零点，不因驱动返回 UTC 而跨日。
+func fixedRuleDate(value time.Time) time.Time {
+	year, month, day := value.Date()
+	return time.Date(year, month, day, 0, 0, 0, 0, time.Local)
+}
+
+// fixedRuleAnchor 仅在短月可能截断原日期时，沿连续发生记录找回原日号。
+func fixedRuleAnchor(ctx context.Context, q *query.Query, rule *models.LedgerFixedRule) (time.Time, error) {
+	next := fixedRuleDate(rule.NextOccurrenceOn)
+	limit := 1
+	switch {
+	case rule.Frequency == ledgerFixedYearly && next.Month() == time.February && next.Day() == 28:
+		// 整百非闰年会让相邻闰年相隔八年。
+		limit = 7
+	case rule.Frequency == ledgerFixedMonthly && next.Day() < 31 && next.AddDate(0, 0, 1).Day() == 1:
+	default:
+		return next, nil
+	}
+	o := q.LedgerFixedOccurrence
+	items, err := o.WithContext(ctx).Select(o.OccurrenceOn).Where(o.TenantID.Eq(rule.TenantID), o.RuleID.Eq(rule.ID),
+		o.UserID.Eq(rule.UserID), o.OccurrenceOn.Lt(next)).Order(o.OccurrenceOn.Desc()).Limit(limit).Find()
+	if err != nil {
+		return time.Time{}, err
+	}
+	for _, item := range items {
+		previous := fixedRuleDate(item.OccurrenceOn)
+		if !fixedRuleOnOrAfter(previous, rule.Frequency, previous.AddDate(0, 0, 1)).Equal(next) {
+			break
+		}
+		next = previous
+	}
+	return next, nil
+}
+
+// fixedRuleOnOrAfter 从指定本地日期起找首个计划日，短月取月末，不用固定小时数跨天。
+func fixedRuleOnOrAfter(anchor time.Time, frequency int32, from time.Time) time.Time {
+	switch frequency {
+	case ledgerFixedDaily:
+		return from
+	case ledgerFixedWeekly:
+		return from.AddDate(0, 0, int(anchor.Weekday()-from.Weekday()+7)%7)
+	}
+	year, month, _ := from.Date()
+	if frequency == ledgerFixedYearly {
+		month = anchor.Month()
+	}
+	for {
+		last := time.Date(year, month+1, 0, 0, 0, 0, 0, time.Local)
+		date := time.Date(year, month, min(anchor.Day(), last.Day()), 0, 0, 0, 0, time.Local)
+		if !date.Before(from) {
+			return date
+		}
+		if frequency == ledgerFixedYearly {
+			year++
+		} else {
+			month++
+		}
+	}
 }
 
 // ledgerFixedRuleItem 使用已加载的类目和渠道组装规则信息。

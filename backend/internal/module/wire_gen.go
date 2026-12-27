@@ -8,6 +8,7 @@ package module
 
 import (
 	"github.com/liujitcn/kratos-core/biz"
+	"github.com/liujitcn/kratos-core/job"
 	"github.com/liujitcn/kratos-kit/database/gorm"
 	"github.com/liujitcn/kratos-nest-ledger/backend/internal/biz/manager/admin"
 	"github.com/liujitcn/kratos-nest-ledger/backend/internal/biz/manager/app"
@@ -16,6 +17,8 @@ import (
 	v1_4 "github.com/liujitcn/kratos-nest-ledger/backend/internal/server/manager/app/v1"
 	v1 "github.com/liujitcn/kratos-nest-ledger/backend/internal/service/manager/admin/v1"
 	v1_3 "github.com/liujitcn/kratos-nest-ledger/backend/internal/service/manager/app/v1"
+	"github.com/liujitcn/kratos-nest-ledger/backend/internal/task"
+	app2 "github.com/liujitcn/kratos-nest-ledger/backend/internal/task/manager/app"
 )
 
 // Injectors from wire.go:
@@ -95,5 +98,23 @@ func BuildModules(baseCase *biz.BaseCase, databases map[string]*gorm.Client) (Pr
 	}
 	projectModules := NewModules(services, v1Services)
 	return projectModules, func() {
+	}, nil
+}
+
+// BuildTasks 通过最小依赖集合装配当前项目的定时任务。
+func BuildTasks(baseCase *biz.BaseCase, databases map[string]*gorm.Client) (job.Tasks, func(), error) {
+	dataData, err := data.NewData(databases)
+	if err != nil {
+		return nil, nil, err
+	}
+	transaction := data.NewTransaction(dataData)
+	ledgerFixedOccurrenceRepository := data.NewLedgerFixedOccurrenceRepository(dataData)
+	ledgerFixedRuleRepository := data.NewLedgerFixedRuleRepository(dataData)
+	ledgerTransactionRepository := data.NewLedgerTransactionRepository(dataData)
+	ledgerTransactionHistoryRepository := data.NewLedgerTransactionHistoryRepository(dataData)
+	ledgerFixedOccurrenceCase := app.NewLedgerFixedOccurrenceCase(baseCase, transaction, ledgerFixedOccurrenceRepository, ledgerFixedRuleRepository, ledgerTransactionRepository, ledgerTransactionHistoryRepository)
+	ledgerFixedOccurrenceTask := app2.NewLedgerFixedOccurrenceTask(ledgerFixedOccurrenceCase)
+	tasks := task.NewTask(ledgerFixedOccurrenceTask)
+	return tasks, func() {
 	}, nil
 }

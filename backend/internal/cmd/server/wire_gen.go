@@ -267,9 +267,22 @@ func NewApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		cleanup()
 		return nil, nil, err
 	}
-	tasks := kratosnestledger.ProvideTasks(adminTasks)
+	tasks, cleanup10, err := kratosnestledger.ProvideTasks(adminTasks, baseCase, v2)
+	if err != nil {
+		cleanup9()
+		cleanup8()
+		cleanup7()
+		cleanup6()
+		cleanup5()
+		cleanup4()
+		cleanup3()
+		cleanup2()
+		cleanup()
+		return nil, nil, err
+	}
 	jobRegistry, err := job.NewRegistry(tasks)
 	if err != nil {
+		cleanup10()
 		cleanup9()
 		cleanup8()
 		cleanup7()
@@ -283,6 +296,7 @@ func NewApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	}
 	executionLocker, err := job.NewExecutionLocker(data_Redis)
 	if err != nil {
+		cleanup10()
 		cleanup9()
 		cleanup8()
 		cleanup7()
@@ -298,6 +312,7 @@ func NewApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	jobJob := job.NewJob(scheduler)
 	redactPolicyResolver, err := kit.NewRedactPolicyResolver(v2)
 	if err != nil {
+		cleanup10()
 		cleanup9()
 		cleanup8()
 		cleanup7()
@@ -310,20 +325,7 @@ func NewApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		return nil, nil, err
 	}
 	lifecycle := projectaccess.NewLifecycle()
-	adminModules, cleanup10, err := backend.NewModules(structuredModels, dispatcher, migrationMigration, configv1Bootstrap, v2, baseCase, engine, authenticator, userToken, jobJob, sseSSE, i18nI18n, openapiOpenAPI, redactPolicyResolver, rateLimitPolicyResolver, v3, lifecycle, mqttServer)
-	if err != nil {
-		cleanup9()
-		cleanup8()
-		cleanup7()
-		cleanup6()
-		cleanup5()
-		cleanup4()
-		cleanup3()
-		cleanup2()
-		cleanup()
-		return nil, nil, err
-	}
-	modules, cleanup11, err := kratosnestledger.ProvideModules(adminModules, baseCase, v2)
+	adminModules, cleanup11, err := backend.NewModules(structuredModels, dispatcher, migrationMigration, configv1Bootstrap, v2, baseCase, engine, authenticator, userToken, jobJob, sseSSE, i18nI18n, openapiOpenAPI, redactPolicyResolver, rateLimitPolicyResolver, v3, lifecycle, mqttServer)
 	if err != nil {
 		cleanup10()
 		cleanup9()
@@ -337,8 +339,24 @@ func NewApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		cleanup()
 		return nil, nil, err
 	}
-	mcpServer, cleanup12, err := mcp.NewServer(ctx, modules, redactPolicyResolver)
+	modules, cleanup12, err := kratosnestledger.ProvideModules(adminModules, baseCase, v2)
 	if err != nil {
+		cleanup11()
+		cleanup10()
+		cleanup9()
+		cleanup8()
+		cleanup7()
+		cleanup6()
+		cleanup5()
+		cleanup4()
+		cleanup3()
+		cleanup2()
+		cleanup()
+		return nil, nil, err
+	}
+	mcpServer, cleanup13, err := mcp.NewServer(ctx, modules, redactPolicyResolver)
+	if err != nil {
+		cleanup12()
 		cleanup11()
 		cleanup10()
 		cleanup9()
@@ -354,6 +372,7 @@ func NewApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	}
 	transportServer, err := server.NewHTTPServer(ctx, appInfo, httpMiddlewares, modules, authenticator, userToken, registry, mcpServer, sseServer, redactPolicyResolver)
 	if err != nil {
+		cleanup13()
 		cleanup12()
 		cleanup11()
 		cleanup10()
@@ -371,6 +390,7 @@ func NewApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	grpcMiddlewares := server.NewGRPCMiddleware(ctx, authenticator, engine, userToken, authentication_Jwt, cacheCache, i18nI18n, rateLimitPolicyResolver)
 	grpcServer, err := server.NewGRPCServer(ctx, grpcMiddlewares, modules, redactPolicyResolver)
 	if err != nil {
+		cleanup13()
 		cleanup12()
 		cleanup11()
 		cleanup10()
@@ -387,6 +407,7 @@ func NewApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	}
 	logStoreAdapter, err := core.NewLogStoreAdapter(v2)
 	if err != nil {
+		cleanup13()
 		cleanup12()
 		cleanup11()
 		cleanup10()
@@ -401,9 +422,10 @@ func NewApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		cleanup()
 		return nil, nil, err
 	}
-	logPipeline, cleanup13 := biz2.NewLogPipeline(queueQueue, logStoreAdapter)
-	adminConsumers, cleanup14, err := backend.NewQueueConsumers(v2, baseCase, sseSSE)
+	logPipeline, cleanup14 := biz2.NewLogPipeline(queueQueue, logStoreAdapter)
+	adminConsumers, cleanup15, err := backend.NewQueueConsumers(v2, baseCase, sseSSE)
 	if err != nil {
+		cleanup14()
 		cleanup13()
 		cleanup12()
 		cleanup11()
@@ -422,6 +444,7 @@ func NewApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	consumers := kratosnestledger.ProvideConsumers(adminConsumers)
 	queueServer, err := queue2.NewServer(queueQueue, jobStoreAdapter, logPipeline, consumers)
 	if err != nil {
+		cleanup15()
 		cleanup14()
 		cleanup13()
 		cleanup12()
@@ -441,6 +464,7 @@ func NewApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	jobServer := job.NewServer(scheduler)
 	app := kratoscore.NewApp(ctx, syncResult, transportServer, grpcServer, mcpServer, sseServer, queueServer, jobServer, mqttServer)
 	return app, func() {
+		cleanup15()
 		cleanup14()
 		cleanup13()
 		cleanup12()

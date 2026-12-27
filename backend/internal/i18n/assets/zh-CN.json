@@ -347,6 +347,18 @@
   "legacy.error.3e8c2a0be1a9cfe6": {
     "other": "固定支出规则参数无效"
   },
+  "legacy.error.c1f608c604182e38": {
+    "other": "固定支出周期无效"
+  },
+  "legacy.error.08cfa1e469c8655d": {
+    "other": "固定支出到期处理方式无效"
+  },
+  "legacy.error.56b79150438382ed": {
+    "other": "固定支出下次日期无效"
+  },
+  "legacy.error.aa9418979cb876b0": {
+    "other": "固定支出金额无效"
+  },
   "legacy.error.d7bc8366f1e821be": {
     "other": "只能修改自己的固定支出规则"
   },

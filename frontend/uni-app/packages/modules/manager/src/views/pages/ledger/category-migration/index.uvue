@@ -223,7 +223,7 @@ async function loadDetail() {
     </view>
     <view v-else-if="completed" class="panel migration-panel">
       <text class="field-label">{{
-        t('module.ledger.migration.saved', { count: completed.success_count })
+        t('module.ledger.migration.saved', { count: completed.success_count ?? 0 })
       }}</text>
       <button v-if="!detail" class="btn-secondary" :disabled="loadingDetail" @tap="loadDetail">
         {{ t(loadingDetail ? 'core.status.loading' : 'module.ledger.migration.details') }}
@@ -231,8 +231,8 @@ async function loadDetail() {
       <view v-else class="migration-list">
         <text class="hint-text">{{
           t('module.ledger.migration.summary', {
-            total: detail.total_count,
-            failed: detail.failed_count,
+            total: detail.total_count ?? 0,
+            failed: detail.failed_count ?? 0,
           })
         }}</text>
         <view v-for="item in detail.items" :key="item.transaction_id" class="migration-item">

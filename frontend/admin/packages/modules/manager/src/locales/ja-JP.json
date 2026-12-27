@@ -1,5 +1,7 @@
 {
   "manager.ledger.title": "米缶家計簿データ",
+  "manager.ledger.job.error.fixed_occurrence_scan_failed": "期日を迎えた固定費の確認に失敗しました。{Count}件の記録を作成済みです",
+  "manager.ledger.job.result.fixed_occurrences_generated": "固定費の発生記録を{Count}件作成しました",
   "manager.ledger.field.category_name": "カテゴリ名",
   "manager.ledger.field.channel_name": "決済チャネル名",
   "manager.ledger.field.direction": "収支方向",

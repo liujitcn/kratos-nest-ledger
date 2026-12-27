@@ -1,5 +1,7 @@
 {
   "manager.ledger.title": "Mikan Ledger Data",
+  "manager.ledger.job.error.fixed_occurrence_scan_failed": "Recurring expense scan failed ({Count} records generated)",
+  "manager.ledger.job.result.fixed_occurrences_generated": "Recurring expense records generated ({Count})",
   "manager.ledger.field.category_name": "Category name",
   "manager.ledger.field.channel_name": "Payment channel name",
   "manager.ledger.field.direction": "Direction",

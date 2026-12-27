@@ -52,9 +52,16 @@ func ProvideModules(adminModules backend.AdminModules, baseCase *biz.BaseCase, d
 	return modules, cleanup, nil
 }
 
-// ProvideTasks 将 Admin 定时任务转换为 Core 任务集合。
-func ProvideTasks(adminTasks backend.AdminTasks) job.Tasks {
-	return job.Tasks(adminTasks)
+// ProvideTasks 装配当前项目的定时任务，并合并 Admin 的任务执行器。
+func ProvideTasks(adminTasks backend.AdminTasks, baseCase *biz.BaseCase, databases map[string]*gorm.Client) (job.Tasks, func(), error) {
+	projectTasks, cleanup, err := projectModule.BuildTasks(baseCase, databases)
+	if err != nil {
+		return nil, nil, err
+	}
+	tasks := make(job.Tasks, 0, len(adminTasks)+len(projectTasks))
+	tasks = append(tasks, job.Tasks(adminTasks)...)
+	tasks = append(tasks, projectTasks...)
+	return tasks, cleanup, nil
 }
 
 // ProvideStreams 将 Admin SSE 流转换为 Core 流集合。

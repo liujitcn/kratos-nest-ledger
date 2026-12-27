@@ -347,6 +347,18 @@
   "legacy.error.3e8c2a0be1a9cfe6": {
     "other": "Invalid recurring expense rule parameters."
   },
+  "legacy.error.c1f608c604182e38": {
+    "other": "Invalid recurring expense frequency."
+  },
+  "legacy.error.08cfa1e469c8655d": {
+    "other": "Invalid action for a recurring expense when due."
+  },
+  "legacy.error.56b79150438382ed": {
+    "other": "Invalid next due date for the recurring expense."
+  },
+  "legacy.error.aa9418979cb876b0": {
+    "other": "Invalid recurring expense amount."
+  },
   "legacy.error.d7bc8366f1e821be": {
     "other": "You can only edit your own recurring expense rules."
   },

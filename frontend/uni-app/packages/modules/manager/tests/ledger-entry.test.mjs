@@ -14,9 +14,11 @@ const { outputText } = ts.transpileModule(compileScript(descriptor, { id: 'entry
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 })
 
-/** 加载真实记账表单，模拟选图、文件服务和交易读写。 */
+/** 加载真实记账表单，模拟选图、文件服务、交易读写和删除确认。 */
 async function openEntry(transaction) {
   const requests = []
+  const modals = []
+  const events = []
   const notices = []
   const uploads = []
   const date = '2026-12-01'
@@ -34,6 +36,7 @@ async function openEntry(transaction) {
         GetTransaction: () => transaction,
         CreateTransaction: (request) => requests.push(request.transaction.attachment_paths),
         UpdateTransaction: (request) => requests.push(request.transaction.attachment_paths),
+        DeleteTransaction: (request) => requests.push(request),
       },
     },
     '../rpc/manager/app/v1/ledger_transaction': {
@@ -49,11 +52,48 @@ async function openEntry(transaction) {
   const exports = {}
   compileFunction(outputText, ['exports', 'require', 'uni'])(exports, (name) => modules[name], {
     showToast: ({ title }) => notices.push(title),
+    showModal: (options) => modals.push(options),
   })
-  const entry = exports.default.setup({ transaction }, { expose() {}, emit() {} })
+  const entry = exports.default.setup(
+    { transaction },
+    { expose() {}, emit: (name) => events.push(name) },
+  )
   await entry.loadEntry()
-  return { entry, uploads, requests, notices }
+  return { entry, uploads, requests, notices, modals, events }
 }
+
+test('H5 账本页将底栏和编辑层限制在系统确认框之下', () => {
+  const frame = readFileSync(
+    new URL('../src/components/LedgerPageFrame.uvue', import.meta.url),
+    'utf8',
+  )
+  const page = parse(frame).descriptor.styles[0].content.match(/\.ledger-page\s*\{([^}]*)\}/)[1]
+  assert.match(page, /position:\s*relative;/)
+  assert.match(page, /#ifdef H5[^#]*z-index:\s*0;[^#]*#endif/)
+})
+
+test('删除账目取消后保留输入，再次确认才删除并刷新', async () => {
+  const { entry, requests, modals, events } = await openEntry({
+    id: 42,
+    direction: 1,
+    category_id: 1,
+    amount: 1200,
+  })
+  entry.entryAmount.value = '35.60'
+  entry.onEntryDateChange('2026-11-30')
+  entry.deleteEntry()
+  assert.deepEqual(requests, [])
+  await modals.shift().success({ confirm: false, cancel: true })
+  assert.deepEqual(requests, [])
+  assert.deepEqual(events, [])
+  assert.equal(entry.entryAmount.value, '35.60')
+  assert.equal(entry.entryDate.value, '2026-11-30')
+
+  entry.deleteEntry()
+  await modals.shift().success({ confirm: true, cancel: false })
+  assert.deepEqual(requests, [{ transaction_id: 42 }])
+  assert.deepEqual(events, ['saved'])
+})
 
 test('记一笔可多选和追加，上传期间不能保存，再记一笔不沿用凭据', async () => {
   const { entry, uploads, requests } = await openEntry()

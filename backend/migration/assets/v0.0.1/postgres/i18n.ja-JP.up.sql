@@ -46,6 +46,9 @@ INSERT INTO "base_i18n" ("target_key", "target_id", "locale", "name") VALUES ('b
 INSERT INTO "base_i18n" ("target_key", "target_id", "locale", "name") VALUES ('base_dict_item.label', 16404, 'ja-JP', 'スキップ') ON CONFLICT DO NOTHING;
 INSERT INTO "base_i18n" ("target_key", "target_id", "locale", "name") VALUES ('base_dict_item.label', 16405, 'ja-JP', '失敗') ON CONFLICT DO NOTHING;
 
+-- base_job.name 定时任务名称
+INSERT INTO "base_i18n" ("target_key", "target_id", "locale", "name") VALUES ('base_job.name', 99000001, 'ja-JP', '固定費の発生記録を生成') ON CONFLICT DO NOTHING;
+
 -- base_menu.meta.title 菜单及页面标题
 INSERT INTO "base_i18n" ("target_key", "target_id", "locale", "name") VALUES ('base_menu.meta.title', 40000000, 'ja-JP', '家計簿管理') ON CONFLICT DO NOTHING;
 INSERT INTO "base_i18n" ("target_key", "target_id", "locale", "name") VALUES ('base_menu.meta.title', 40000200, 'ja-JP', '取引履歴') ON CONFLICT DO NOTHING;

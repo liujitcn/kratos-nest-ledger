@@ -10,7 +10,7 @@ import (
 	"testing"
 
 	_ "github.com/liujitcn/kratos-nest-ledger/backend/api/gen/go/manager/admin/v1"
-	_ "github.com/liujitcn/kratos-nest-ledger/backend/api/gen/go/manager/app/v1"
+	appv1 "github.com/liujitcn/kratos-nest-ledger/backend/api/gen/go/manager/app/v1"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	"google.golang.org/protobuf/reflect/protoregistry"
 )
@@ -49,6 +49,11 @@ func TestLedgerMenuOperations(t *testing.T) {
 	for op := range contracts {
 		if !covered[op] {
 			t.Errorf("菜单缺少接口 %s", op)
+		}
+	}
+	for _, op := range []string{appv1.OperationLedgerFamilyServiceRenameFamily, appv1.OperationLedgerFamilyServiceDissolveFamily} {
+		if !slices.Contains(mysql["99040100"], op) {
+			t.Errorf("家庭管理按钮缺少接口 %s", op)
 		}
 	}
 	for id, service := range map[string]string{"40000500": "LedgerCategory", "40000600": "LedgerPaymentChannel"} {

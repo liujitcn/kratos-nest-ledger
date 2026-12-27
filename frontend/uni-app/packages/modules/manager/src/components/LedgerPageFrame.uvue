@@ -54,6 +54,10 @@ const themeStore = useThemeStore()
   --radius: 12px;
   --violet: #5f4fe0;
   position: relative;
+  /* #ifdef H5 */
+  /* 将底栏与编辑层限制在页内，避免盖住 uni.showModal 的系统对话页。 */
+  z-index: 0;
+  /* #endif */
   display: flex;
   flex-direction: column;
   height: 100vh;

@@ -1,5 +1,7 @@
 {
   "manager.ledger.title": "米罐记账系统数据",
+  "manager.ledger.job.error.fixed_occurrence_scan_failed": "扫描到期固定支出规则失败，已生成 {Count} 条记录",
+  "manager.ledger.job.result.fixed_occurrences_generated": "已生成 {Count} 条固定支出发生记录",
   "manager.ledger.field.category_name": "类目名称",
   "manager.ledger.field.channel_name": "渠道名称",
   "manager.ledger.field.direction": "收支方向",
