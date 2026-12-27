@@ -1,6 +1,6 @@
 # 米罐记账管理系统后端
 
-后端模块为 `github.com/liujitcn/kratos-nest-ledger/backend`，依赖 `kratos-admin/backend` 和 `kratos-admin/backend/api` 的 `v0.1.44`。后端服务入口、业务代码、Proto 和生成文件属于同一 Go 模块。
+后端模块为 `github.com/liujitcn/kratos-nest-ledger/backend`，依赖 `kratos-admin/backend` 和 `kratos-admin/backend/api` 的 `v0.1.45`。后端服务入口、业务代码、Proto 和生成文件属于同一 Go 模块。
 
 ## 结构
 
