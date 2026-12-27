@@ -30,6 +30,7 @@ require (
 	github.com/liujitcn/kratos-kit/redact v0.0.21
 	github.com/liujitcn/kratos-kit/registry/consul v0.0.14
 	github.com/liujitcn/kratos-kit/translator v0.0.14
+	github.com/liujitcn/kratos-kit/transport/cron v0.0.23
 	github.com/liujitcn/kratos-kit/transport/mcp v0.0.23
 	github.com/mark3labs/mcp-go v1.8.0
 	google.golang.org/genproto/googleapis/api v0.0.0-20261202194610-22e8acf14972
@@ -270,7 +271,6 @@ require (
 	github.com/liujitcn/kratos-kit/tracer v0.0.25 // indirect
 	github.com/liujitcn/kratos-kit/tracing v0.0.17 // indirect
 	github.com/liujitcn/kratos-kit/transport v0.0.33 // indirect
-	github.com/liujitcn/kratos-kit/transport/cron v0.0.23 // indirect
 	github.com/liujitcn/kratos-kit/transport/hptimer v0.0.13 // indirect
 	github.com/liujitcn/kratos-kit/transport/keepalive v0.0.21 // indirect
 	github.com/liujitcn/kratos-kit/transport/mqtt v0.0.4 // indirect

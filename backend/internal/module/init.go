@@ -7,8 +7,7 @@ import (
 	"github.com/liujitcn/kratos-nest-ledger/backend/internal/data"
 	"github.com/liujitcn/kratos-nest-ledger/backend/internal/server"
 	"github.com/liujitcn/kratos-nest-ledger/backend/internal/service"
-	"github.com/liujitcn/kratos-nest-ledger/backend/internal/task"
 )
 
 // ProviderSet 装配当前项目业务依赖与协议模块。
-var ProviderSet = wire.NewSet(biz.ProviderSet, config.ProviderSet, data.ProviderSet, server.ProviderSet, service.ProviderSet, task.ProviderSet, NewModules)
+var ProviderSet = wire.NewSet(biz.ProviderSet, config.ProviderSet, data.ProviderSet, server.ProviderSet, service.ProviderSet, NewModules)
