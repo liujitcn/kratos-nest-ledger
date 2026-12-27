@@ -12,7 +12,6 @@
   "module.ledger.bills.remaining": "剩餘 {amount}",
   "module.ledger.bills.over": "超支 {amount}",
   "module.ledger.bills.daily": "每日可用 {amount}",
-  "module.ledger.bills.reset": "重設",
   "module.ledger.bills.all": "全部",
   "module.ledger.bills.all_categories": "全部類目",
   "module.ledger.bills.all_channels": "全部管道",

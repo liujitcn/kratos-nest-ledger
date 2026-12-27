@@ -51,9 +51,6 @@ const directions = [
 const direction = ref(LedgerTransactionDirection.LEDGER_TRANSACTION_DIRECTION_UNSPECIFIED)
 const categoryId = ref<number>()
 const channelId = ref<number>()
-const hasFilters = computed(
-  () => !!direction.value || categoryId.value !== undefined || channelId.value !== undefined,
-)
 const directionItems = computed(() =>
   direction.value
     ? transactions.value.filter((item) => item.direction === direction.value)
@@ -208,9 +205,6 @@ function resetFilters() {
               />
             </view>
           </picker>
-          <button v-if="hasFilters" class="bills-link" @tap="resetFilters">
-            {{ t('module.ledger.bills.reset') }}
-          </button>
         </view>
       </view>
       <LedgerTransactionList
@@ -314,10 +308,6 @@ function resetFilters() {
   flex-grow: 1;
   flex-shrink: 0;
   gap: 6px;
-}
-.bills-pickers .bills-link {
-  margin: 0;
-  flex-shrink: 0;
 }
 .bills-choice {
   justify-content: center;

@@ -12,7 +12,6 @@
   "module.ledger.bills.remaining": "残り {amount}",
   "module.ledger.bills.over": "予算超過 {amount}",
   "module.ledger.bills.daily": "1日あたり {amount}",
-  "module.ledger.bills.reset": "リセット",
   "module.ledger.bills.all": "すべて",
   "module.ledger.bills.all_categories": "カテゴリ",
   "module.ledger.bills.all_channels": "支払方法",

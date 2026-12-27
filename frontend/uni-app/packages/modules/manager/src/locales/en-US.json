@@ -12,7 +12,6 @@
   "module.ledger.bills.remaining": "{amount} left",
   "module.ledger.bills.over": "{amount} over budget",
   "module.ledger.bills.daily": "{amount} per day",
-  "module.ledger.bills.reset": "Reset",
   "module.ledger.bills.all": "All",
   "module.ledger.bills.all_categories": "Categories",
   "module.ledger.bills.all_channels": "Channels",
