@@ -1,0 +1,782 @@
+<script setup lang="ts">
+import { onHide, onShow } from '@dcloudio/uni-app'
+import { t } from '@liujitcn/kratos-uni-app-core'
+import { useThemeStore } from '@liujitcn/kratos-uni-app-core/stores'
+import { computed, ref } from 'vue'
+import { defLedgerFamilyService } from '../../../../api/manager/app/v1/ledger_family'
+import { defLedgerFamilyMemberService } from '../../../../api/manager/app/v1/ledger_family_member'
+import { defLedgerOverviewService } from '../../../../api/manager/app/v1/ledger_overview'
+import LedgerEntrySheet from '../../../../components/LedgerEntrySheet.uvue'
+import LedgerIcon from '../../../../components/LedgerIcon.uvue'
+import LedgerPageFrame from '../../../../components/LedgerPageFrame.uvue'
+import LedgerSheet from '../../../../components/LedgerSheet.uvue'
+import LedgerSkeletonRows from '../../../../components/LedgerSkeletonRows.uvue'
+import LedgerTransactionList from '../../../../components/LedgerTransactionList.uvue'
+import type { GetLedgerFamilyResponse } from '../../../../rpc/manager/app/v1/ledger_family'
+import type { LedgerFamilyMemberItem } from '../../../../rpc/manager/app/v1/ledger_family_member'
+import {
+  LedgerOverviewScope,
+  type GetLedgerOverviewResponse,
+} from '../../../../rpc/manager/app/v1/ledger_overview'
+import {
+  LedgerTransactionScope,
+  type LedgerTransactionListItem,
+} from '../../../../rpc/manager/app/v1/ledger_transaction'
+import { LedgerFamilyMemberRole, LedgerFamilyStatus } from '../../../../rpc/manager/common/v1/common'
+import { localDateKey, money, type PickerChangeEvent } from '../../../../utils/ledger'
+import { listMonthlyTransactions } from '../../../../utils/ledger-data'
+import LedgerTabBar from '../components/LedgerTabBar.uvue'
+import FamilyInviteSheet from './components/FamilyInviteSheet.uvue'
+// #ifdef H5
+import FamilyCamera from './components/FamilyCamera.uvue'
+// #endif
+
+const OWNER_ROLE = LedgerFamilyMemberRole.LEDGER_FAMILY_MEMBER_ROLE_OWNER
+const MEMBER_ROLE = LedgerFamilyMemberRole.LEDGER_FAMILY_MEMBER_ROLE_MEMBER
+const themeStore = useThemeStore()
+const today = ref(localDateKey())
+const errorMessage = ref('')
+const loading = ref(true)
+const submitting = ref(false)
+const scanning = ref(false)
+const sheet = ref<'' | 'create' | 'manage' | 'rename' | 'invite' | 'camera'>('')
+const selectedTransaction = ref<LedgerTransactionListItem>()
+const familyOverview = ref<GetLedgerOverviewResponse>()
+const familyTransactions = ref<LedgerTransactionListItem[]>([])
+const family = ref<GetLedgerFamilyResponse>()
+const familyMembers = ref<LedgerFamilyMemberItem[]>([])
+const selectedMemberId = ref('')
+const applications = ref<LedgerFamilyMemberItem[]>([])
+const joined = computed(() => Number(family.value?.family_id) > 0)
+const isOwner = computed(
+  () =>
+    joined.value &&
+    family.value?.role === OWNER_ROLE &&
+    family.value.status === LedgerFamilyStatus.LEDGER_FAMILY_STATUS_ACTIVE,
+)
+const pending = computed(() => !joined.value && Number(family.value?.application_id) > 0)
+const busy = computed(() => loading.value || submitting.value || scanning.value)
+const managementTitle = computed(() =>
+  isOwner.value ? t('module.ledger.family.manage') : t('module.ledger.family.members'),
+)
+const memberOptions = computed(() => {
+  const counts = new Map<string, number>()
+  for (const member of familyMembers.value) {
+    counts.set(member.display_name, (counts.get(member.display_name) ?? 0) + 1)
+  }
+  return [
+    { id: '', name: t('module.ledger.family.all_members') },
+    ...familyMembers.value.map((member) => {
+      let name = member.display_name
+      if (member.is_current_user) name = t('module.ledger.family.me')
+      else if ((counts.get(name) ?? 0) > 1) name += ' #' + member.id
+      return { id: String(member.id), name }
+    }),
+  ]
+})
+const memberIndex = computed(() =>
+  Math.max(
+    0,
+    memberOptions.value.findIndex((option) => option.id === selectedMemberId.value),
+  ),
+)
+const visibleTransactions = computed(() =>
+  selectedMemberId.value
+    ? familyTransactions.value.filter(
+        (item) => String(item.family_member_id) === selectedMemberId.value,
+      )
+    : familyTransactions.value,
+)
+let requestSeq = 0
+
+onShow(() => {
+  today.value = localDateKey()
+  if (!scanning.value) void loadFamily()
+})
+onHide(() => {
+  if (sheet.value && sheet.value !== 'create') closeSheet()
+})
+
+/** 先读取家庭或待审申请，只有已加入的用户才加载成员和家庭流水。 */
+async function loadFamily() {
+  const seq = ++requestSeq
+  const month = today.value.slice(0, 7)
+  errorMessage.value = ''
+  loading.value = true
+  if (familyOverview.value && familyOverview.value.month !== month) clearFamilyData()
+  try {
+    const info = await defLedgerFamilyService.GetFamily({})
+    if (seq !== requestSeq) return
+    const current = family.value
+    if (
+      current &&
+      (current.family_id !== info.family_id ||
+        current.role !== info.role ||
+        current.status !== info.status)
+    ) {
+      clearFamilyData()
+      closeSheet()
+    }
+    family.value = info
+    if (!joined.value) {
+      selectedMemberId.value = ''
+      if (pending.value || sheet.value !== 'create') closeSheet()
+      return
+    }
+    if (sheet.value === 'create') closeSheet()
+    const [members, overview, records] = await Promise.all([
+      defLedgerFamilyMemberService.ListMembers({}),
+      defLedgerOverviewService.GetOverview({
+        scope: LedgerOverviewScope.LEDGER_OVERVIEW_SCOPE_FAMILY,
+        month,
+      }),
+      listMonthlyTransactions(month, LedgerTransactionScope.LEDGER_TRANSACTION_SCOPE_FAMILY),
+    ])
+    if (seq !== requestSeq) return
+    familyMembers.value = members.items ?? []
+    applications.value = isOwner.value ? members.applications ?? [] : []
+    familyOverview.value = overview
+    const names = new Map(memberOptions.value.map((option) => [option.id, option.name]))
+    if (!names.has(selectedMemberId.value)) selectedMemberId.value = ''
+    familyTransactions.value = records.map((item) => ({
+      ...item,
+      owner_name: names.get(String(item.family_member_id)) ?? item.owner_name,
+    }))
+  } catch (error) {
+    if (seq !== requestSeq) return
+    // 关系或权限未能重新确认时，不继续展示旧家庭的明细。
+    clearFamilyData()
+    family.value = undefined
+    if (sheet.value !== 'create') closeSheet()
+    errorMessage.value =
+      error instanceof Error ? error.message : t('module.ledger.family.load_failed')
+  } finally {
+    if (seq === requestSeq) loading.value = false
+  }
+}
+
+/** 家庭、权限或月份变化时一起清除账目与成员筛选。 */
+function clearFamilyData() {
+  familyMembers.value = []
+  applications.value = []
+  familyOverview.value = undefined
+  familyTransactions.value = []
+  selectedMemberId.value = ''
+}
+
+/** 关闭弹窗，销毁表单、二维码、相机和详情组件。 */
+function closeSheet() {
+  sheet.value = ''
+  selectedTransaction.value = undefined
+}
+
+/** 账目变更成功后关闭弹窗并刷新家庭账本。 */
+function refreshAfterSave() {
+  closeSheet()
+  void loadFamily()
+}
+
+/** 按成员关系筛选已获授权的流水和每日小计，保留全家月度汇总。 */
+function changeMember(event: PickerChangeEvent) {
+  selectedMemberId.value = memberOptions.value[Number(event.detail.value)].id
+}
+
+/** 仅允许当前家庭创建者打开改名面板。 */
+function editName() {
+  if (busy.value || !isOwner.value || !family.value) return
+  sheet.value = 'rename'
+}
+
+/** 直接读取表单提交值，避免 H5 输入事件节流导致保存旧名称。 */
+async function saveFamilyName(value: string) {
+  if (busy.value || pending.value) return
+  const info = family.value
+  const rename = sheet.value === 'rename'
+  if (!info || (rename ? !isOwner.value : joined.value)) return
+  const name = value.trim()
+  if (!name) {
+    uni.showToast({ title: t('module.ledger.family.name_required'), icon: 'none' })
+    return
+  }
+  if (rename && name === info.name) {
+    closeSheet()
+    return
+  }
+  submitting.value = true
+  try {
+    if (rename) {
+      await defLedgerFamilyService.RenameFamily({
+        family_id: info.family_id,
+        family: { name },
+      })
+    } else {
+      await defLedgerFamilyService.CreateFamily({ family: { name } })
+    }
+    closeSheet()
+    await loadFamily()
+  } catch (error) {
+    showActionError(error)
+  } finally {
+    submitting.value = false
+  }
+}
+
+/** App 和微信只允许使用相机；H5 打开本地实时扫码面板。 */
+function scanFamily() {
+  if (busy.value || joined.value || pending.value) return
+  // #ifdef H5
+  sheet.value = 'camera'
+  // #endif
+  // #ifndef H5
+  if (typeof uni.scanCode !== 'function') {
+    cameraUnavailable()
+    return
+  }
+  scanning.value = true
+  uni.scanCode({
+    onlyFromCamera: true,
+    scanType: ['qrCode'],
+    success: ({ result }) => {
+      scanning.value = false
+      void previewFamily(result)
+    },
+    fail: (error) => {
+      scanning.value = false
+      if (!/cancel/i.test(error.errMsg)) cameraUnavailable()
+    },
+  })
+  // #endif
+}
+
+/** 无相机能力或未授权时明确提示，不退回到手工输入。 */
+function cameraUnavailable() {
+  closeSheet()
+  uni.showModal({
+    title: t('module.ledger.family.scan'),
+    content: t('module.ledger.family.camera_unavailable'),
+    showCancel: false,
+    confirmText: t('common.action.confirm'),
+  })
+}
+
+/** 仅预览格式正确的邀请；用户确认共享范围后才使用同一令牌申请。 */
+async function previewFamily(token: string) {
+  closeSheet()
+  if (busy.value || joined.value || pending.value) return
+  if (!/^ledger-family:[1-9]\d*:[A-Za-z0-9_-]{43}$/.test(token)) {
+    uni.showToast({ title: t('module.ledger.family.invalid_qr'), icon: 'none' })
+    return
+  }
+  scanning.value = true
+  try {
+    const preview = await defLedgerFamilyService.PreviewFamily({ token })
+    const result = await uni.showModal({
+      title: t('module.ledger.family.apply'),
+      content: t('module.ledger.family.preview', { name: preview.name, owner: preview.owner_name }),
+      confirmText: t('module.ledger.family.apply'),
+      cancelText: t('common.action.cancel'),
+      confirmColor: themeStore.colors.primary,
+      cancelColor: themeStore.colors.textMuted,
+    })
+    if (!result.confirm) return
+    await defLedgerFamilyMemberService.ApplyFamily({ token })
+    await loadFamily()
+  } catch (error) {
+    showActionError(error)
+  } finally {
+    scanning.value = false
+  }
+}
+
+/** 审批时绑定所见申请版本，避免误处理撤回后重新发起的申请。 */
+function reviewApplication(member: LedgerFamilyMemberItem, approve: boolean) {
+  if (!isOwner.value) return
+  const user = member.display_name
+  void confirmChange(
+    approve ? t('module.ledger.family.approve') : t('module.ledger.family.reject'),
+    approve
+      ? t('module.ledger.family.approve_confirm', { user })
+      : t('module.ledger.family.reject_confirm', { user }),
+    () =>
+      defLedgerFamilyMemberService.ReviewApplication({
+        member_id: member.id,
+        application_version: member.application_version,
+        approve,
+      }),
+    !approve,
+  )
+}
+
+/** 按当前待审申请的关系 ID 和版本撤回。 */
+function withdrawApplication() {
+  const info = family.value
+  if (!info || !pending.value) return
+  void confirmChange(
+    t('module.ledger.family.withdraw'),
+    t('module.ledger.family.withdraw_confirm', { name: info.pending_family_name }),
+    () =>
+      defLedgerFamilyMemberService.WithdrawApplication({
+        member_id: info.application_id,
+        application_version: info.application_version,
+      }),
+  )
+}
+
+/** 仅创建者可移除其他普通成员。 */
+function removeMember(member: LedgerFamilyMemberItem) {
+  if (!isOwner.value || member.is_current_user || member.role !== MEMBER_ROLE) return
+  void confirmChange(
+    t('module.ledger.family.remove'),
+    t('module.ledger.family.remove_confirm', { user: member.display_name }),
+    () => defLedgerFamilyMemberService.RemoveMember({ member_id: member.id }),
+  )
+}
+
+/** 普通成员主动退出当前家庭。 */
+function leaveFamily() {
+  if (!joined.value || family.value?.role !== MEMBER_ROLE) return
+  void confirmChange(
+    t('module.ledger.family.leave'),
+    t('module.ledger.family.leave_confirm', { name: family.value.name }),
+    () => defLedgerFamilyMemberService.LeaveFamily({}),
+  )
+}
+
+/** 仅解散弹窗中明确确认的家庭，避免操作到其他设备上新建的家庭。 */
+function dissolveFamily() {
+  const info = family.value
+  if (!info || !isOwner.value) return
+  void confirmChange(
+    t('module.ledger.family.dissolve'),
+    t('module.ledger.family.dissolve_confirm', { name: info.name }),
+    () => defLedgerFamilyService.DissolveFamily({ family_id: info.family_id }),
+  )
+}
+
+/** 确认后串行提交家庭变更，申请失效等失败也需刷新当前状态。 */
+async function confirmChange(
+  title: string,
+  content: string,
+  submit: () => Promise<unknown>,
+  danger = true,
+) {
+  if (busy.value) return
+  submitting.value = true
+  try {
+    const result = await uni.showModal({
+      title,
+      content,
+      confirmText: t('common.action.confirm'),
+      cancelText: t('common.action.cancel'),
+      confirmColor: danger ? themeStore.colors.danger : themeStore.colors.primary,
+      cancelColor: themeStore.colors.textMuted,
+    })
+    if (!result.confirm) return
+    await submit()
+  } catch (error) {
+    showActionError(error)
+  } finally {
+    submitting.value = false
+  }
+  await loadFamily()
+}
+
+/** 请求层已提示网络及业务错误，避免覆盖二维码过期等具体原因。 */
+function showActionError(error: unknown) {
+  if (error && typeof error === 'object' && ('statusCode' in error || 'errMsg' in error)) return
+  uni.showToast({
+    title: error instanceof Error ? error.message : t('module.ledger.family.action_failed'),
+    icon: 'none',
+  })
+}
+</script>
+
+<template>
+  <LedgerPageFrame
+    :title="joined && family?.name ? family.name : t('module.ledger.family.title')"
+    :error-message="errorMessage"
+  >
+    <template #nav-action>
+      <button
+        v-if="isOwner"
+        class="family-invite"
+        hover-class="family-invite--pressed"
+        :aria-label="t('module.ledger.family.invite')"
+        :disabled="busy"
+        @tap="sheet = 'invite'"
+      >
+        <uni-icons type="personadd" size="23" :color="themeStore.colors.primary" aria-hidden="true" />
+      </button>
+    </template>
+    <button v-if="errorMessage" class="btn-secondary" hover-class="none" @tap="loadFamily">
+      {{ t('module.ledger.family.refresh') }}
+    </button>
+    <template v-if="loading && (!family || (joined && !familyOverview))">
+      <view class="hero" aria-hidden="true">
+        <view class="skeleton skeleton-label" />
+        <view class="skeleton skeleton-amount" />
+        <view class="hero-foot">
+          <view v-for="col in 2" :key="col" class="hero-foot-col">
+            <view class="skeleton skeleton-label" />
+            <view class="skeleton skeleton-number" />
+          </view>
+        </view>
+      </view>
+      <view class="section-title family-placeholder-title" aria-hidden="true">
+        <view class="skeleton skeleton-label" />
+        <view class="skeleton skeleton-label" />
+      </view>
+      <view class="skeleton-heading" aria-hidden="true">
+        <view class="skeleton skeleton-label" />
+        <view class="skeleton skeleton-label" />
+      </view>
+      <view class="panel"><LedgerSkeletonRows icon :row-height="62" /></view>
+    </template>
+    <view v-else-if="family && !joined" class="panel family-empty">
+      <LedgerIcon name="users" :size="34" color="#039e8c" />
+      <template v-if="pending">
+        <text class="family-empty-title">{{ family.pending_family_name }}</text>
+        <text class="family-empty-text">{{ t('module.ledger.family.pending') }}</text>
+        <button class="btn-primary" hover-class="none" :disabled="busy" @tap="loadFamily">
+          {{ t('module.ledger.family.refresh') }}
+        </button>
+        <button
+          class="btn-secondary"
+          hover-class="none"
+          :disabled="busy"
+          @tap="withdrawApplication"
+        >
+          {{ t('module.ledger.family.withdraw') }}
+        </button>
+      </template>
+      <template v-else>
+        <text class="family-empty-title">{{ t('module.ledger.family.empty') }}</text>
+        <button class="btn-primary" hover-class="none" :disabled="busy" @tap="sheet = 'create'">
+          {{ t('module.ledger.family.create') }}
+        </button>
+        <button class="btn-secondary" hover-class="none" :disabled="busy" @tap="scanFamily">
+          {{ t('module.ledger.family.scan') }}
+        </button>
+      </template>
+    </view>
+    <template v-else-if="family && joined">
+      <view v-if="familyOverview" class="hero">
+        <view class="hero-label">
+          <text class="hero-label-text">{{ t('module.ledger.family.expense') }}</text>
+          <view
+            class="filter-button manage-link"
+            role="button"
+            :aria-label="managementTitle"
+            @tap="!busy && (sheet = 'manage')"
+          >
+            <text class="hero-label-b">{{
+              t('module.ledger.family.count', { count: family.member_count })
+            }}</text>
+            <LedgerIcon name="chevron" :size="12" color="#039e8c" />
+          </view>
+        </view>
+        <text class="hero-amount">{{ money(familyOverview.expense) }}</text>
+        <view class="hero-foot">
+          <view class="hero-foot-col">
+            <text class="hero-foot-span">{{ t('module.ledger.family.income') }}</text>
+            <text class="hero-foot-strong hero-foot-strong--primary">{{
+              money(familyOverview.income)
+            }}</text>
+          </view>
+          <view class="hero-foot-col">
+            <text class="hero-foot-span">{{ t('module.ledger.family.balance') }}</text>
+            <text class="hero-foot-strong">{{ money(familyOverview.balance) }}</text>
+          </view>
+        </view>
+      </view>
+      <view v-if="isOwner && applications.length" class="panel family-panel">
+        <view class="panel-title family-panel-title">
+          <text class="panel-title-text">{{ t('module.ledger.family.applications') }}</text>
+        </view>
+        <view v-for="item in applications" :key="item.id" class="member-row">
+          <text class="member-name">{{ item.display_name }}</text>
+          <button
+            class="member-action danger"
+            hover-class="none"
+            :disabled="busy"
+            @tap="reviewApplication(item, false)"
+          >
+            {{ t('module.ledger.family.reject') }}
+          </button>
+          <button
+            class="member-action"
+            hover-class="none"
+            :disabled="busy"
+            @tap="reviewApplication(item, true)"
+          >
+            {{ t('module.ledger.family.approve') }}
+          </button>
+        </view>
+      </view>
+      <template v-if="familyOverview">
+        <view class="section-title">
+          <text class="section-title-text">{{ t('module.ledger.family.records') }}</text>
+          <picker
+            class="member-picker"
+            :range="memberOptions"
+            range-key="name"
+            :value="memberIndex"
+            :disabled="busy"
+            @change="changeMember"
+          >
+            <view class="member-choice">
+              <text class="scope-button-text">{{ memberOptions[memberIndex].name }}</text>
+              <uni-icons type="down" size="12" color="#039e8c" aria-hidden="true" />
+            </view>
+          </picker>
+        </view>
+        <LedgerTransactionList
+          show-owner
+          :items="visibleTransactions"
+          :today="today"
+          @select="selectedTransaction = $event"
+        />
+      </template>
+    </template>
+    <template #overlay>
+      <LedgerTabBar view-key="LEDGER_FAMILY" @saved="loadFamily" />
+      <!-- H5 的系统确认框层级低于底部面板，确认期间暂时收起面板。 -->
+      <LedgerSheet
+        v-if="sheet === 'manage' && family && joined && !submitting"
+        :title="managementTitle"
+        @close="closeSheet"
+      >
+        <view class="member-row">
+          <text class="member-name">{{ family.name }}</text>
+          <button
+            v-if="isOwner"
+            class="member-action"
+            hover-class="none"
+            :disabled="busy"
+            @tap="editName"
+          >
+            {{ t('module.ledger.family.rename') }}
+          </button>
+        </view>
+        <view class="panel-title family-panel-title">
+          <text class="panel-title-text">{{
+            t('module.ledger.family.count', { count: family.member_count })
+          }}</text>
+          <button class="member-action" hover-class="none" :disabled="busy" @tap="loadFamily">
+            {{ t('module.ledger.family.refresh') }}
+          </button>
+        </view>
+        <view v-for="member in familyMembers" :key="member.id" class="member-row">
+          <text class="member-name">{{ member.display_name }}</text>
+          <text v-if="member.is_current_user" class="ledger-note">{{
+            t('module.ledger.family.me')
+          }}</text>
+          <text v-if="member.role === OWNER_ROLE" class="ledger-note">{{
+            t('module.ledger.family.owner')
+          }}</text>
+          <button
+            v-if="isOwner && !member.is_current_user && member.role === MEMBER_ROLE"
+            class="member-action danger"
+            hover-class="none"
+            :disabled="busy"
+            @tap="removeMember(member)"
+          >
+            {{ t('module.ledger.family.remove') }}
+          </button>
+        </view>
+        <button
+          v-if="isOwner"
+          class="btn-danger"
+          hover-class="none"
+          :disabled="busy"
+          @tap="dissolveFamily"
+        >
+          {{ t('module.ledger.family.dissolve') }}
+        </button>
+        <button
+          v-else-if="family.role === MEMBER_ROLE"
+          class="btn-danger"
+          hover-class="none"
+          :disabled="busy"
+          @tap="leaveFamily"
+        >
+          {{ t('module.ledger.family.leave') }}
+        </button>
+      </LedgerSheet>
+      <LedgerSheet
+        v-if="sheet === 'create' || (sheet === 'rename' && isOwner)"
+        :title="
+          sheet === 'create' ? t('module.ledger.family.create') : t('module.ledger.family.rename')
+        "
+        @close="closeSheet"
+      >
+        <view v-if="sheet === 'create'" class="hint">
+          <text class="hint-text">{{ t('module.ledger.family.create_hint') }}</text>
+        </view>
+        <form @submit="saveFamilyName($event.detail.value.name)">
+          <view class="field">
+            <text class="field-label">{{ t('module.ledger.family.name') }}</text>
+            <input
+              name="name"
+              :value="sheet === 'rename' ? family?.name : ''"
+              class="field-input"
+              :maxlength="128"
+              :placeholder="t('module.ledger.family.name_example')"
+            />
+          </view>
+          <button v-if="errorMessage" class="btn-secondary" @tap="loadFamily">
+            {{ t('module.ledger.family.refresh') }}
+          </button>
+          <button v-else class="btn-primary" hover-class="none" :disabled="busy" form-type="submit">
+            {{ sheet === 'create' ? t('module.ledger.family.create') : t('common.action.save') }}
+          </button>
+        </form>
+      </LedgerSheet>
+      <FamilyInviteSheet v-if="isOwner && sheet === 'invite'" @close="closeSheet" />
+      <!-- #ifdef H5 -->
+      <FamilyCamera
+        v-if="sheet === 'camera'"
+        @scan="previewFamily"
+        @unavailable="cameraUnavailable"
+        @close="closeSheet"
+      />
+      <!-- #endif -->
+      <LedgerEntrySheet
+        v-if="selectedTransaction"
+        :transaction="selectedTransaction"
+        @close="closeSheet"
+        @saved="refreshAfterSave"
+      />
+    </template>
+  </LedgerPageFrame>
+</template>
+
+<style lang="scss" scoped>
+@use '../../../../styles/ledger-shared';
+@use '../../../../styles/ledger-skeleton';
+
+.hero .skeleton-label {
+  height: 13px;
+}
+
+.family-placeholder-title {
+  min-height: 32px;
+}
+
+.family-invite {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: 0 0 0 auto;
+  padding: 0;
+  background: transparent;
+  /* #ifdef MP-WEIXIN */
+  margin-left: 0;
+  /* #endif */
+}
+
+.family-invite::after {
+  border: 0;
+}
+
+.family-invite--pressed {
+  opacity: 0.6;
+}
+
+.manage-link {
+  margin: -12px -8px;
+  padding: 12px 8px;
+}
+
+.member-picker {
+  min-width: 0;
+  max-width: 60%;
+}
+
+.member-choice {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid #cce8e3;
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.member-choice .scope-button-text {
+  font-size: 12px;
+}
+
+.family-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 26px 20px;
+  border-radius: 7px;
+  background: #ffffff;
+  text-align: center;
+}
+
+.family-empty-title {
+  margin: 10px 0 5px;
+  color: #102232;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.family-empty-text {
+  margin: 0 auto 8px;
+  color: #5a7083;
+  font-size: 14px;
+  line-height: 1.8;
+  text-align: center;
+}
+
+.family-panel {
+  margin-top: 12px;
+  padding: 10px 15px;
+}
+
+.family-panel-title {
+  padding: 0;
+}
+
+.member-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  border-top: 1px solid #e3eaf2;
+}
+
+.member-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: #102232;
+  font-size: 13px;
+}
+
+.member-action {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0 4px;
+  background: transparent;
+  color: #039e8c;
+  font-size: 13px;
+  line-height: 44px;
+}
+
+.member-action::after {
+  border: 0;
+}
+
+.danger {
+  color: #e0324f;
+}
+</style>

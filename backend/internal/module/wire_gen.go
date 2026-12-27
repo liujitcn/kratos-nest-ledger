@@ -9,16 +9,90 @@ package module
 import (
 	"github.com/liujitcn/kratos-core/biz"
 	"github.com/liujitcn/kratos-kit/database/gorm"
-	"github.com/liujitcn/kratos-nest-ledger/backend/internal/server/manager/admin/v1"
-	v1_2 "github.com/liujitcn/kratos-nest-ledger/backend/internal/server/manager/app/v1"
+	"github.com/liujitcn/kratos-nest-ledger/backend/internal/biz/manager/admin"
+	"github.com/liujitcn/kratos-nest-ledger/backend/internal/biz/manager/app"
+	"github.com/liujitcn/kratos-nest-ledger/backend/internal/data/gen/data"
+	v1_2 "github.com/liujitcn/kratos-nest-ledger/backend/internal/server/manager/admin/v1"
+	v1_4 "github.com/liujitcn/kratos-nest-ledger/backend/internal/server/manager/app/v1"
+	v1 "github.com/liujitcn/kratos-nest-ledger/backend/internal/service/manager/admin/v1"
+	v1_3 "github.com/liujitcn/kratos-nest-ledger/backend/internal/service/manager/app/v1"
 )
 
 // Injectors from wire.go:
 
 // BuildModules 通过内部 Wire 装配当前项目的协议模块。
 func BuildModules(baseCase *biz.BaseCase, databases map[string]*gorm.Client) (ProjectModules, func(), error) {
-	services := &v1.Services{}
-	v1Services := &v1_2.Services{}
+	dataData, err := data.NewData(databases)
+	if err != nil {
+		return nil, nil, err
+	}
+	transaction := data.NewTransaction(dataData)
+	ledgerCategoryRepository := data.NewLedgerCategoryRepository(dataData)
+	ledgerCategoryCase := admin.NewLedgerCategoryCase(baseCase, transaction, ledgerCategoryRepository)
+	ledgerCategoryService := v1.NewLedgerCategoryService(ledgerCategoryCase)
+	ledgerPaymentChannelRepository := data.NewLedgerPaymentChannelRepository(dataData)
+	ledgerPaymentChannelCase := admin.NewLedgerPaymentChannelCase(baseCase, transaction, ledgerPaymentChannelRepository)
+	ledgerPaymentChannelService := v1.NewLedgerPaymentChannelService(ledgerPaymentChannelCase)
+	ledgerTransactionRepository := data.NewLedgerTransactionRepository(dataData)
+	ledgerTransactionCase := admin.NewLedgerTransactionCase(baseCase, ledgerTransactionRepository, ledgerCategoryRepository, ledgerPaymentChannelRepository)
+	ledgerTransactionService := v1.NewLedgerTransactionService(ledgerTransactionCase)
+	ledgerFamilyRepository := data.NewLedgerFamilyRepository(dataData)
+	ledgerFamilyMemberRepository := data.NewLedgerFamilyMemberRepository(dataData)
+	ledgerFamilyCase := admin.NewLedgerFamilyCase(baseCase, ledgerFamilyRepository, ledgerFamilyMemberRepository)
+	ledgerFamilyService := v1.NewLedgerFamilyService(ledgerFamilyCase)
+	ledgerFamilyMemberCase := admin.NewLedgerFamilyMemberCase(baseCase, ledgerFamilyMemberRepository)
+	ledgerFamilyMemberService := v1.NewLedgerFamilyMemberService(ledgerFamilyMemberCase)
+	services := &v1_2.Services{
+		LedgerCategory:       ledgerCategoryService,
+		LedgerPaymentChannel: ledgerPaymentChannelService,
+		LedgerTransaction:    ledgerTransactionService,
+		LedgerFamily:         ledgerFamilyService,
+		LedgerFamilyMember:   ledgerFamilyMemberService,
+	}
+	appLedgerCategoryCase := app.NewLedgerCategoryCase(baseCase, ledgerCategoryRepository)
+	v1LedgerCategoryService := v1_3.NewLedgerCategoryService(appLedgerCategoryCase)
+	appLedgerPaymentChannelCase := app.NewLedgerPaymentChannelCase(baseCase, ledgerPaymentChannelRepository)
+	v1LedgerPaymentChannelService := v1_3.NewLedgerPaymentChannelService(appLedgerPaymentChannelCase)
+	ledgerTransactionHistoryRepository := data.NewLedgerTransactionHistoryRepository(dataData)
+	appLedgerTransactionCase := app.NewLedgerTransactionCase(baseCase, transaction, ledgerTransactionRepository, ledgerCategoryRepository, ledgerPaymentChannelRepository, ledgerTransactionHistoryRepository, ledgerFamilyRepository, ledgerFamilyMemberRepository)
+	v1LedgerTransactionService := v1_3.NewLedgerTransactionService(appLedgerTransactionCase)
+	ledgerTransactionHistoryCase := app.NewLedgerTransactionHistoryCase(baseCase, ledgerTransactionHistoryRepository, ledgerTransactionRepository)
+	ledgerTransactionHistoryService := v1_3.NewLedgerTransactionHistoryService(ledgerTransactionHistoryCase)
+	ledgerBudgetRepository := data.NewLedgerBudgetRepository(dataData)
+	ledgerOverviewCase := app.NewLedgerOverviewCase(baseCase, ledgerTransactionRepository, ledgerCategoryRepository, ledgerBudgetRepository, ledgerFamilyRepository, ledgerFamilyMemberRepository)
+	ledgerOverviewService := v1_3.NewLedgerOverviewService(ledgerOverviewCase)
+	ledgerStatisticsCase := app.NewLedgerStatisticsCase(baseCase, ledgerTransactionRepository, ledgerCategoryRepository, ledgerFamilyRepository, ledgerFamilyMemberRepository)
+	ledgerStatisticsService := v1_3.NewLedgerStatisticsService(ledgerStatisticsCase)
+	ledgerBudgetCase := app.NewLedgerBudgetCase(baseCase, ledgerBudgetRepository, ledgerTransactionRepository)
+	ledgerBudgetService := v1_3.NewLedgerBudgetService(ledgerBudgetCase)
+	appLedgerFamilyCase := app.NewLedgerFamilyCase(baseCase, transaction, ledgerFamilyRepository, ledgerFamilyMemberRepository)
+	v1LedgerFamilyService := v1_3.NewLedgerFamilyService(appLedgerFamilyCase)
+	appLedgerFamilyMemberCase := app.NewLedgerFamilyMemberCase(baseCase, transaction, ledgerFamilyRepository, ledgerFamilyMemberRepository)
+	v1LedgerFamilyMemberService := v1_3.NewLedgerFamilyMemberService(appLedgerFamilyMemberCase)
+	ledgerCategoryMigrationRepository := data.NewLedgerCategoryMigrationRepository(dataData)
+	ledgerCategoryMigrationItemRepository := data.NewLedgerCategoryMigrationItemRepository(dataData)
+	ledgerCategoryMigrationCase := app.NewLedgerCategoryMigrationCase(baseCase, transaction, ledgerCategoryMigrationRepository, ledgerCategoryMigrationItemRepository, ledgerCategoryRepository, ledgerTransactionRepository)
+	ledgerCategoryMigrationService := v1_3.NewLedgerCategoryMigrationService(ledgerCategoryMigrationCase)
+	ledgerFixedRuleRepository := data.NewLedgerFixedRuleRepository(dataData)
+	ledgerFixedRuleCase := app.NewLedgerFixedRuleCase(baseCase, transaction, ledgerFixedRuleRepository, ledgerCategoryRepository, ledgerPaymentChannelRepository)
+	ledgerFixedRuleService := v1_3.NewLedgerFixedRuleService(ledgerFixedRuleCase)
+	ledgerFixedOccurrenceRepository := data.NewLedgerFixedOccurrenceRepository(dataData)
+	ledgerFixedOccurrenceCase := app.NewLedgerFixedOccurrenceCase(baseCase, transaction, ledgerFixedOccurrenceRepository, ledgerFixedRuleRepository, ledgerTransactionRepository, ledgerTransactionHistoryRepository)
+	ledgerFixedOccurrenceService := v1_3.NewLedgerFixedOccurrenceService(ledgerFixedOccurrenceCase)
+	v1Services := &v1_4.Services{
+		LedgerCategory:           v1LedgerCategoryService,
+		LedgerPaymentChannel:     v1LedgerPaymentChannelService,
+		LedgerTransaction:        v1LedgerTransactionService,
+		LedgerTransactionHistory: ledgerTransactionHistoryService,
+		LedgerOverview:           ledgerOverviewService,
+		LedgerStatistics:         ledgerStatisticsService,
+		LedgerBudget:             ledgerBudgetService,
+		LedgerFamily:             v1LedgerFamilyService,
+		LedgerFamilyMember:       v1LedgerFamilyMemberService,
+		LedgerCategoryMigration:  ledgerCategoryMigrationService,
+		LedgerFixedRule:          ledgerFixedRuleService,
+		LedgerFixedOccurrence:    ledgerFixedOccurrenceService,
+	}
 	projectModules := NewModules(services, v1Services)
 	return projectModules, func() {
 	}, nil

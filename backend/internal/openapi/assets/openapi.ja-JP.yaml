@@ -1,7 +1,2727 @@
+# Generated with protoc-gen-openapi
+# https://github.com/google/gnostic/tree/master/cmd/protoc-gen-openapi
+
 openapi: 3.0.3
 info:
-  title: kratos-nest-ledger
-  version: 1.0.0
-paths: {}
-components: {}
-tags: []
+    title: ""
+    version: 0.0.1
+paths:
+    /api/v1/admin/ledger/category:
+        get:
+            tags:
+                - LedgerCategoryService
+            description: システムの費目をページ単位で取得します。
+            operationId: LedgerCategoryService_PageLedgerCategory
+            parameters:
+                - name: name
+                  in: query
+                  schema:
+                    type: string
+                - name: direction
+                  in: query
+                  schema:
+                    enum:
+                        - LEDGER_DIRECTION_UNSPECIFIED
+                        - LEDGER_DIRECTION_EXPENSE
+                        - LEDGER_DIRECTION_INCOME
+                    type: string
+                    format: enum
+                - name: status
+                  in: query
+                  schema:
+                    enum:
+                        - STATUS_UNSPECIFIED
+                        - STATUS_ACTIVE
+                        - STATUS_ARCHIVED
+                    type: string
+                    format: enum
+                - name: page_num
+                  in: query
+                  schema:
+                    type: string
+                - name: page_size
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.admin.v1.PageLedgerCategoryResponse'
+        post:
+            tags:
+                - LedgerCategoryService
+            description: システムの費目を作成します。
+            operationId: LedgerCategoryService_CreateLedgerCategory
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.admin.v1.LedgerCategory'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.admin.v1.LedgerCategory'
+    /api/v1/admin/ledger/category/{category.id}:
+        put:
+            tags:
+                - LedgerCategoryService
+            description: システムの費目を更新します。
+            operationId: LedgerCategoryService_UpdateLedgerCategory
+            parameters:
+                - name: category.id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.admin.v1.LedgerCategory'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.admin.v1.LedgerCategory'
+    /api/v1/admin/ledger/category/{id}:
+        get:
+            tags:
+                - LedgerCategoryService
+            description: システムの費目の詳細を取得します。
+            operationId: LedgerCategoryService_GetLedgerCategory
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.admin.v1.LedgerCategory'
+        delete:
+            tags:
+                - LedgerCategoryService
+            description: システムの費目を削除します。
+            operationId: LedgerCategoryService_DeleteLedgerCategory
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /api/v1/admin/ledger/category/{id}/status:
+        put:
+            tags:
+                - LedgerCategoryService
+            description: システムの費目の状態を設定します。
+            operationId: LedgerCategoryService_SetLedgerCategoryStatus
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.admin.v1.SetLedgerCategoryStatusRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.admin.v1.LedgerCategory'
+    /api/v1/admin/ledger/families:
+        get:
+            tags:
+                - LedgerFamilyService
+            description: 家族帳簿をページ単位で取得します。
+            operationId: LedgerFamilyService_PageLedgerFamily
+            parameters:
+                - name: name
+                  in: query
+                  schema:
+                    type: string
+                - name: status
+                  in: query
+                  schema:
+                    enum:
+                        - LEDGER_FAMILY_STATUS_UNSPECIFIED
+                        - LEDGER_FAMILY_STATUS_ACTIVE
+                        - LEDGER_FAMILY_STATUS_ARCHIVED
+                    type: string
+                    format: enum
+                - name: created_by
+                  in: query
+                  schema:
+                    type: string
+                - name: page_num
+                  in: query
+                  schema:
+                    type: string
+                - name: page_size
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.admin.v1.PageLedgerFamilyResponse'
+    /api/v1/admin/ledger/families/{id}:
+        get:
+            tags:
+                - LedgerFamilyService
+            description: 家族帳簿の詳細を取得します。
+            operationId: LedgerFamilyService_GetLedgerFamily
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.admin.v1.LedgerFamily'
+    /api/v1/admin/ledger/family-members:
+        get:
+            tags:
+                - LedgerFamilyMemberService
+            description: 家族のメンバー情報をページ単位で取得します。
+            operationId: LedgerFamilyMemberService_PageLedgerFamilyMember
+            parameters:
+                - name: family_id
+                  in: query
+                  schema:
+                    type: string
+                - name: user_id
+                  in: query
+                  schema:
+                    type: string
+                - name: role
+                  in: query
+                  schema:
+                    enum:
+                        - LEDGER_FAMILY_MEMBER_ROLE_UNSPECIFIED
+                        - LEDGER_FAMILY_MEMBER_ROLE_OWNER
+                        - LEDGER_FAMILY_MEMBER_ROLE_MEMBER
+                    type: string
+                    format: enum
+                - name: status
+                  in: query
+                  schema:
+                    enum:
+                        - LEDGER_FAMILY_MEMBER_STATUS_UNSPECIFIED
+                        - LEDGER_FAMILY_MEMBER_STATUS_ACTIVE
+                        - LEDGER_FAMILY_MEMBER_STATUS_LEFT
+                        - LEDGER_FAMILY_MEMBER_STATUS_REVOKED
+                        - LEDGER_FAMILY_MEMBER_STATUS_PENDING
+                        - LEDGER_FAMILY_MEMBER_STATUS_REJECTED
+                        - LEDGER_FAMILY_MEMBER_STATUS_WITHDRAWN
+                        - LEDGER_FAMILY_MEMBER_STATUS_EXPIRED
+                    type: string
+                    format: enum
+                - name: page_num
+                  in: query
+                  schema:
+                    type: string
+                - name: page_size
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.admin.v1.PageLedgerFamilyMemberResponse'
+    /api/v1/admin/ledger/payment-channel:
+        get:
+            tags:
+                - LedgerPaymentChannelService
+            description: システムの支払い方法をページ単位で取得します。
+            operationId: LedgerPaymentChannelService_PageLedgerPaymentChannel
+            parameters:
+                - name: name
+                  in: query
+                  schema:
+                    type: string
+                - name: status
+                  in: query
+                  schema:
+                    enum:
+                        - STATUS_UNSPECIFIED
+                        - STATUS_ACTIVE
+                        - STATUS_ARCHIVED
+                    type: string
+                    format: enum
+                - name: page_num
+                  in: query
+                  schema:
+                    type: string
+                - name: page_size
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.admin.v1.PageLedgerPaymentChannelResponse'
+        post:
+            tags:
+                - LedgerPaymentChannelService
+            description: システムの支払い方法を作成します。
+            operationId: LedgerPaymentChannelService_CreateLedgerPaymentChannel
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.admin.v1.LedgerPaymentChannel'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.admin.v1.LedgerPaymentChannel'
+    /api/v1/admin/ledger/payment-channel/{id}:
+        get:
+            tags:
+                - LedgerPaymentChannelService
+            description: システムの支払い方法の詳細を取得します。
+            operationId: LedgerPaymentChannelService_GetLedgerPaymentChannel
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.admin.v1.LedgerPaymentChannel'
+        delete:
+            tags:
+                - LedgerPaymentChannelService
+            description: システムの支払い方法を削除します。
+            operationId: LedgerPaymentChannelService_DeleteLedgerPaymentChannel
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /api/v1/admin/ledger/payment-channel/{id}/status:
+        put:
+            tags:
+                - LedgerPaymentChannelService
+            description: システムの支払い方法の状態を設定します。
+            operationId: LedgerPaymentChannelService_SetLedgerPaymentChannelStatus
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.admin.v1.SetLedgerPaymentChannelStatusRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.admin.v1.LedgerPaymentChannel'
+    /api/v1/admin/ledger/payment-channel/{payment_channel.id}:
+        put:
+            tags:
+                - LedgerPaymentChannelService
+            description: システムの支払い方法を更新します。
+            operationId: LedgerPaymentChannelService_UpdateLedgerPaymentChannel
+            parameters:
+                - name: payment_channel.id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.admin.v1.LedgerPaymentChannel'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.admin.v1.LedgerPaymentChannel'
+    /api/v1/admin/ledger/transactions:
+        get:
+            tags:
+                - LedgerTransactionService
+            description: 取引履歴をページ単位で取得します。
+            operationId: LedgerTransactionService_PageLedgerTransaction
+            parameters:
+                - name: month
+                  in: query
+                  schema:
+                    type: string
+                - name: direction
+                  in: query
+                  schema:
+                    enum:
+                        - LEDGER_DIRECTION_UNSPECIFIED
+                        - LEDGER_DIRECTION_EXPENSE
+                        - LEDGER_DIRECTION_INCOME
+                    type: string
+                    format: enum
+                - name: category_id
+                  in: query
+                  schema:
+                    type: string
+                - name: payment_channel_id
+                  in: query
+                  schema:
+                    type: string
+                - name: created_by
+                  in: query
+                  schema:
+                    type: string
+                - name: created_at
+                  in: query
+                  schema:
+                    type: array
+                    items:
+                        type: string
+                - name: user_name
+                  in: query
+                  schema:
+                    type: string
+                - name: page_num
+                  in: query
+                  schema:
+                    type: string
+                - name: page_size
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.admin.v1.PageLedgerTransactionResponse'
+    /api/v1/admin/ledger/transactions/{id}:
+        get:
+            tags:
+                - LedgerTransactionService
+            description: 取引履歴の詳細を取得します。
+            operationId: LedgerTransactionService_GetLedgerTransaction
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.admin.v1.LedgerTransaction'
+    /api/v1/app/ledger/budget:
+        get:
+            tags:
+                - LedgerBudgetService
+            description: 予算を取得します。
+            operationId: LedgerBudgetService_GetBudget
+            parameters:
+                - name: scope
+                  in: query
+                  schema:
+                    enum:
+                        - LEDGER_BUDGET_SCOPE_UNSPECIFIED
+                        - LEDGER_BUDGET_SCOPE_PERSONAL
+                        - LEDGER_BUDGET_SCOPE_FAMILY
+                    type: string
+                    format: enum
+                - name: month
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.GetLedgerBudgetResponse'
+        put:
+            tags:
+                - LedgerBudgetService
+            description: 予算を保存します。
+            operationId: LedgerBudgetService_UpsertBudget
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.app.v1.LedgerBudgetData'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.UpsertLedgerBudgetResponse'
+    /api/v1/app/ledger/categories:
+        get:
+            tags:
+                - LedgerCategoryService
+            description: 利用可能な費目を取得します。
+            operationId: LedgerCategoryService_ListCategories
+            parameters:
+                - name: direction
+                  in: query
+                  schema:
+                    enum:
+                        - LEDGER_CATEGORY_DIRECTION_UNSPECIFIED
+                        - LEDGER_CATEGORY_DIRECTION_EXPENSE
+                        - LEDGER_CATEGORY_DIRECTION_INCOME
+                    type: string
+                    format: enum
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.ListLedgerCategoriesResponse'
+        post:
+            tags:
+                - LedgerCategoryService
+            description: 独自の費目を作成します。
+            operationId: LedgerCategoryService_CreateCategory
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.app.v1.LedgerCategoryCreateData'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.CreateLedgerCategoryResponse'
+    /api/v1/app/ledger/categories/{category_id}:
+        put:
+            tags:
+                - LedgerCategoryService
+            description: 独自の費目を更新します。
+            operationId: LedgerCategoryService_UpdateCategory
+            parameters:
+                - name: category_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.app.v1.LedgerCategoryCreateData'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.UpdateLedgerCategoryResponse'
+        delete:
+            tags:
+                - LedgerCategoryService
+            description: 独自の費目を削除します。
+            operationId: LedgerCategoryService_DeleteCategory
+            parameters:
+                - name: category_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.DeleteLedgerCategoryResponse'
+    /api/v1/app/ledger/category-migrations:
+        post:
+            tags:
+                - LedgerCategoryMigrationService
+            description: 費目の移行バッチを作成します。
+            operationId: LedgerCategoryMigrationService_CreateMigration
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.app.v1.LedgerCategoryMigrationData'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.CreateLedgerCategoryMigrationResponse'
+    /api/v1/app/ledger/category-migrations/{migration_id}:
+        get:
+            tags:
+                - LedgerCategoryMigrationService
+            description: 費目の移行バッチを取得します。
+            operationId: LedgerCategoryMigrationService_GetMigration
+            parameters:
+                - name: migration_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.GetLedgerCategoryMigrationResponse'
+    /api/v1/app/ledger/family:
+        get:
+            tags:
+                - LedgerFamilyService
+            description: 現在のユーザーが所属する家族を取得します。
+            operationId: LedgerFamilyService_GetFamily
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.GetLedgerFamilyResponse'
+        post:
+            tags:
+                - LedgerFamilyService
+            description: 家族を作成します。
+            operationId: LedgerFamilyService_CreateFamily
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.app.v1.LedgerFamilyData'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.CreateLedgerFamilyResponse'
+    /api/v1/app/ledger/family/apply:
+        post:
+            tags:
+                - LedgerFamilyMemberService
+            description: 家族への参加を申請します。
+            operationId: LedgerFamilyMemberService_ApplyFamily
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.app.v1.ApplyFamilyRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.ApplyFamilyResponse'
+    /api/v1/app/ledger/family/members:
+        get:
+            tags:
+                - LedgerFamilyMemberService
+            description: 家族メンバーの一覧を取得します。
+            operationId: LedgerFamilyMemberService_ListMembers
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.ListLedgerFamilyMembersResponse'
+    /api/v1/app/ledger/family/members/me:
+        delete:
+            tags:
+                - LedgerFamilyMemberService
+            description: 現在のユーザーが家族から退出します。
+            operationId: LedgerFamilyMemberService_LeaveFamily
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.LeaveLedgerFamilyResponse'
+    /api/v1/app/ledger/family/preview:
+        post:
+            tags:
+                - LedgerFamilyService
+            description: 招待先の家族をプレビューします。
+            operationId: LedgerFamilyService_PreviewFamily
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.app.v1.PreviewFamilyRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.PreviewFamilyResponse'
+    /api/v1/app/ledger/family/qr:
+        post:
+            tags:
+                - LedgerFamilyService
+            description: 家族の招待用 QR コードを取得します。
+            operationId: LedgerFamilyService_GetInviteQr
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.app.v1.GetInviteQrRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.GetInviteQrResponse'
+    /api/v1/app/ledger/family/remove:
+        post:
+            tags:
+                - LedgerFamilyMemberService
+            description: 家族からメンバーを削除します。
+            operationId: LedgerFamilyMemberService_RemoveMember
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.app.v1.RemoveMemberRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.RemoveMemberResponse'
+    /api/v1/app/ledger/family/review:
+        post:
+            tags:
+                - LedgerFamilyMemberService
+            description: 家族への参加申請を審査します。
+            operationId: LedgerFamilyMemberService_ReviewApplication
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.app.v1.ReviewApplicationRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.ReviewApplicationResponse'
+    /api/v1/app/ledger/family/withdraw:
+        post:
+            tags:
+                - LedgerFamilyMemberService
+            description: 家族への参加申請を取り消します。
+            operationId: LedgerFamilyMemberService_WithdrawApplication
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.app.v1.WithdrawApplicationRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.WithdrawApplicationResponse'
+    /api/v1/app/ledger/family/{family_id}:
+        put:
+            tags:
+                - LedgerFamilyService
+            description: 家族名を変更します。
+            operationId: LedgerFamilyService_RenameFamily
+            parameters:
+                - name: family_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.app.v1.LedgerFamilyData'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.RenameLedgerFamilyResponse'
+        delete:
+            tags:
+                - LedgerFamilyService
+            description: 家族を解散します。
+            operationId: LedgerFamilyService_DissolveFamily
+            parameters:
+                - name: family_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.DissolveLedgerFamilyResponse'
+    /api/v1/app/ledger/fixed-occurrences:
+        get:
+            tags:
+                - LedgerFixedOccurrenceService
+            description: 固定費の発生記録を取得します。
+            operationId: LedgerFixedOccurrenceService_ListOccurrences
+            parameters:
+                - name: status
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: start_date
+                  in: query
+                  schema:
+                    type: string
+                - name: end_date
+                  in: query
+                  schema:
+                    type: string
+                - name: page_size
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: page_token
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.ListLedgerFixedOccurrencesResponse'
+    /api/v1/app/ledger/fixed-occurrences/{occurrence_id}/confirm:
+        post:
+            tags:
+                - LedgerFixedOccurrenceService
+            description: 固定費の発生を確認し、取引を記録します。
+            operationId: LedgerFixedOccurrenceService_ConfirmOccurrence
+            parameters:
+                - name: occurrence_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.app.v1.ConfirmLedgerFixedOccurrenceRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.ConfirmLedgerFixedOccurrenceResponse'
+    /api/v1/app/ledger/fixed-occurrences/{occurrence_id}/skip:
+        post:
+            tags:
+                - LedgerFixedOccurrenceService
+            description: 今回の固定費の記録をスキップします。
+            operationId: LedgerFixedOccurrenceService_SkipOccurrence
+            parameters:
+                - name: occurrence_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.app.v1.SkipLedgerFixedOccurrenceRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.SkipLedgerFixedOccurrenceResponse'
+    /api/v1/app/ledger/fixed-rules:
+        get:
+            tags:
+                - LedgerFixedRuleService
+            description: 固定費のルール一覧を取得します。
+            operationId: LedgerFixedRuleService_ListRules
+            parameters:
+                - name: include_disabled
+                  in: query
+                  schema:
+                    type: boolean
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.ListLedgerFixedRulesResponse'
+        post:
+            tags:
+                - LedgerFixedRuleService
+            description: 固定費のルールを作成します。
+            operationId: LedgerFixedRuleService_CreateRule
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.app.v1.LedgerFixedRuleData'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.CreateLedgerFixedRuleResponse'
+    /api/v1/app/ledger/fixed-rules/{rule_id}:
+        get:
+            tags:
+                - LedgerFixedRuleService
+            description: 固定費ルールの詳細を取得します。
+            operationId: LedgerFixedRuleService_GetRule
+            parameters:
+                - name: rule_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.GetLedgerFixedRuleResponse'
+        put:
+            tags:
+                - LedgerFixedRuleService
+            description: 固定費のルールを更新します。
+            operationId: LedgerFixedRuleService_UpdateRule
+            parameters:
+                - name: rule_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.app.v1.LedgerFixedRuleData'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.UpdateLedgerFixedRuleResponse'
+        delete:
+            tags:
+                - LedgerFixedRuleService
+            description: 固定費のルールを削除します。
+            operationId: LedgerFixedRuleService_DeleteRule
+            parameters:
+                - name: rule_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.DeleteLedgerFixedRuleResponse'
+    /api/v1/app/ledger/fixed-rules/{rule_id}/status:
+        put:
+            tags:
+                - LedgerFixedRuleService
+            description: 固定費ルールを有効化または一時停止します。
+            operationId: LedgerFixedRuleService_SetRuleStatus
+            parameters:
+                - name: rule_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.app.v1.SetLedgerFixedRuleStatusRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.SetLedgerFixedRuleStatusResponse'
+    /api/v1/app/ledger/overview:
+        get:
+            tags:
+                - LedgerOverviewService
+            description: 帳簿の月間概要を取得します。
+            operationId: LedgerOverviewService_GetOverview
+            parameters:
+                - name: scope
+                  in: query
+                  schema:
+                    enum:
+                        - LEDGER_OVERVIEW_SCOPE_UNSPECIFIED
+                        - LEDGER_OVERVIEW_SCOPE_PERSONAL
+                        - LEDGER_OVERVIEW_SCOPE_FAMILY
+                    type: string
+                    format: enum
+                - name: month
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.GetLedgerOverviewResponse'
+    /api/v1/app/ledger/payment-channels:
+        get:
+            tags:
+                - LedgerPaymentChannelService
+            description: 利用可能な支払い方法を取得します。
+            operationId: LedgerPaymentChannelService_ListPaymentChannels
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.ListLedgerPaymentChannelsResponse'
+        post:
+            tags:
+                - LedgerPaymentChannelService
+            description: 独自の支払い方法を作成します。
+            operationId: LedgerPaymentChannelService_CreatePaymentChannel
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.app.v1.LedgerPaymentChannelData'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.CreateLedgerPaymentChannelResponse'
+    /api/v1/app/ledger/payment-channels/{payment_channel_id}:
+        put:
+            tags:
+                - LedgerPaymentChannelService
+            description: 独自の支払い方法を更新します。
+            operationId: LedgerPaymentChannelService_UpdatePaymentChannel
+            parameters:
+                - name: payment_channel_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.app.v1.LedgerPaymentChannelData'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.UpdateLedgerPaymentChannelResponse'
+        delete:
+            tags:
+                - LedgerPaymentChannelService
+            description: 独自の支払い方法を削除します。
+            operationId: LedgerPaymentChannelService_DeletePaymentChannel
+            parameters:
+                - name: payment_channel_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.DeleteLedgerPaymentChannelResponse'
+    /api/v1/app/ledger/statistics:
+        get:
+            tags:
+                - LedgerStatisticsService
+            description: 帳簿の統計を取得します。
+            operationId: LedgerStatisticsService_GetStatistics
+            parameters:
+                - name: scope
+                  in: query
+                  schema:
+                    enum:
+                        - LEDGER_STATISTICS_SCOPE_UNSPECIFIED
+                        - LEDGER_STATISTICS_SCOPE_PERSONAL
+                        - LEDGER_STATISTICS_SCOPE_FAMILY
+                    type: string
+                    format: enum
+                - name: month
+                  in: query
+                  schema:
+                    type: string
+                - name: start_date
+                  in: query
+                  schema:
+                    type: string
+                - name: end_date
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.GetLedgerStatisticsResponse'
+    /api/v1/app/ledger/transactions:
+        get:
+            tags:
+                - LedgerTransactionService
+            description: 取引一覧を取得します。
+            operationId: LedgerTransactionService_ListTransactions
+            parameters:
+                - name: scope
+                  in: query
+                  schema:
+                    enum:
+                        - LEDGER_TRANSACTION_SCOPE_UNSPECIFIED
+                        - LEDGER_TRANSACTION_SCOPE_PERSONAL
+                        - LEDGER_TRANSACTION_SCOPE_FAMILY
+                    type: string
+                    format: enum
+                - name: month
+                  in: query
+                  schema:
+                    type: string
+                - name: start_date
+                  in: query
+                  schema:
+                    type: string
+                - name: end_date
+                  in: query
+                  schema:
+                    type: string
+                - name: direction
+                  in: query
+                  schema:
+                    enum:
+                        - LEDGER_TRANSACTION_DIRECTION_UNSPECIFIED
+                        - LEDGER_TRANSACTION_DIRECTION_EXPENSE
+                        - LEDGER_TRANSACTION_DIRECTION_INCOME
+                    type: string
+                    format: enum
+                - name: category_id
+                  in: query
+                  schema:
+                    type: string
+                - name: page_size
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: page_token
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.ListLedgerTransactionsResponse'
+        post:
+            tags:
+                - LedgerTransactionService
+            description: 取引を作成します。
+            operationId: LedgerTransactionService_CreateTransaction
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.app.v1.LedgerTransactionData'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.CreateLedgerTransactionResponse'
+    /api/v1/app/ledger/transactions/{transaction_id}:
+        get:
+            tags:
+                - LedgerTransactionService
+            description: 取引の詳細を取得します。
+            operationId: LedgerTransactionService_GetTransaction
+            parameters:
+                - name: transaction_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.GetLedgerTransactionResponse'
+        put:
+            tags:
+                - LedgerTransactionService
+            description: 取引を更新します。
+            operationId: LedgerTransactionService_UpdateTransaction
+            parameters:
+                - name: transaction_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: change_reason
+                  in: query
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.app.v1.LedgerTransactionData'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.UpdateLedgerTransactionResponse'
+        delete:
+            tags:
+                - LedgerTransactionService
+            description: 取引を削除します。
+            operationId: LedgerTransactionService_DeleteTransaction
+            parameters:
+                - name: transaction_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.DeleteLedgerTransactionResponse'
+    /api/v1/app/ledger/transactions/{transaction_id}/histories:
+        get:
+            tags:
+                - LedgerTransactionHistoryService
+            description: 取引の変更履歴を取得します。
+            operationId: LedgerTransactionHistoryService_ListHistories
+            parameters:
+                - name: transaction_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: page_size
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: page_token
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.ListLedgerTransactionHistoriesResponse'
+components:
+    schemas:
+        manager.admin.v1.LedgerCategory:
+            type: object
+            properties:
+                id:
+                    type: string
+                    description: 費目ID
+                owner_type:
+                    enum:
+                        - OWNER_TYPE_UNSPECIFIED
+                        - OWNER_TYPE_SYSTEM
+                        - OWNER_TYPE_USER
+                    type: string
+                    description: データの所有者種別（OwnerType）
+                    format: enum
+                direction:
+                    enum:
+                        - LEDGER_DIRECTION_UNSPECIFIED
+                        - LEDGER_DIRECTION_EXPENSE
+                        - LEDGER_DIRECTION_INCOME
+                    type: string
+                    description: 収支区分（LedgerDirection）
+                    format: enum
+                name:
+                    type: string
+                    description: カテゴリ名
+                icon_type:
+                    enum:
+                        - ICON_TYPE_UNSPECIFIED
+                        - ICON_TYPE_ICON
+                        - ICON_TYPE_IMAGE
+                    type: string
+                    description: アイコン種別（IconType）
+                    format: enum
+                icon:
+                    type: string
+                    description: アイコンキーまたは画像パス
+                sort_order:
+                    type: integer
+                    description: 表示順
+                    format: int32
+                status:
+                    enum:
+                        - STATUS_UNSPECIFIED
+                        - STATUS_ACTIVE
+                        - STATUS_ARCHIVED
+                    type: string
+                    description: ステータス：enum【Status】
+                    format: enum
+                created_at:
+                    type: string
+                    description: 作成日時
+                updated_at:
+                    type: string
+                    description: 更新日時
+                deleted_at:
+                    type: string
+                    description: 削除時刻
+            description: システムの費目。
+        manager.admin.v1.LedgerFamily:
+            type: object
+            properties:
+                id:
+                    type: string
+                    description: 家族ID
+                tenant_id:
+                    type: string
+                    description: テナント ID
+                name:
+                    type: string
+                    description: 家庭名
+                status:
+                    enum:
+                        - LEDGER_FAMILY_STATUS_UNSPECIFIED
+                        - LEDGER_FAMILY_STATUS_ACTIVE
+                        - LEDGER_FAMILY_STATUS_ARCHIVED
+                    type: string
+                    description: 家族の状態（LedgerFamilyStatus）
+                    format: enum
+                member_count:
+                    type: integer
+                    description: 有効なメンバー数
+                    format: int32
+                created_by:
+                    type: string
+                    description: 作成者ID
+                created_at:
+                    type: string
+                    description: 作成日時
+                updated_at:
+                    type: string
+                    description: 更新日時
+            description: 管理者向け家族帳簿。
+        manager.admin.v1.LedgerFamilyMember:
+            type: object
+            properties:
+                id:
+                    type: string
+                    description: メンバーシップID
+                tenant_id:
+                    type: string
+                    description: テナント ID
+                family_id:
+                    type: string
+                    description: 家族ID
+                user_id:
+                    type: string
+                    description: ユーザー ID
+                role:
+                    enum:
+                        - LEDGER_FAMILY_MEMBER_ROLE_UNSPECIFIED
+                        - LEDGER_FAMILY_MEMBER_ROLE_OWNER
+                        - LEDGER_FAMILY_MEMBER_ROLE_MEMBER
+                    type: string
+                    description: メンバーの役割（LedgerFamilyMemberRole）
+                    format: enum
+                status:
+                    enum:
+                        - LEDGER_FAMILY_MEMBER_STATUS_UNSPECIFIED
+                        - LEDGER_FAMILY_MEMBER_STATUS_ACTIVE
+                        - LEDGER_FAMILY_MEMBER_STATUS_LEFT
+                        - LEDGER_FAMILY_MEMBER_STATUS_REVOKED
+                        - LEDGER_FAMILY_MEMBER_STATUS_PENDING
+                        - LEDGER_FAMILY_MEMBER_STATUS_REJECTED
+                        - LEDGER_FAMILY_MEMBER_STATUS_WITHDRAWN
+                        - LEDGER_FAMILY_MEMBER_STATUS_EXPIRED
+                    type: string
+                    description: メンバーの状態（LedgerFamilyMemberStatus）
+                    format: enum
+                visible_from:
+                    type: string
+                    description: 表示開始日
+                visible_until:
+                    type: string
+                    description: 表示終了日
+                joined_at:
+                    type: string
+                    description: 参加日時
+                left_at:
+                    type: string
+                    description: 退出日時
+                user_name:
+                    type: string
+                    description: ユーザー名
+            description: 管理者向け家族メンバー情報。
+        manager.admin.v1.LedgerPaymentChannel:
+            type: object
+            properties:
+                id:
+                    type: string
+                    description: 支払い方法ID
+                owner_type:
+                    enum:
+                        - OWNER_TYPE_UNSPECIFIED
+                        - OWNER_TYPE_SYSTEM
+                        - OWNER_TYPE_USER
+                    type: string
+                    description: データの所有者種別（OwnerType）
+                    format: enum
+                name:
+                    type: string
+                    description: 決済チャネル名
+                icon_type:
+                    enum:
+                        - ICON_TYPE_UNSPECIFIED
+                        - ICON_TYPE_ICON
+                        - ICON_TYPE_IMAGE
+                    type: string
+                    description: アイコン種別（IconType）
+                    format: enum
+                icon:
+                    type: string
+                    description: アイコンキーまたは画像パス
+                sort_order:
+                    type: integer
+                    description: 表示順
+                    format: int32
+                status:
+                    enum:
+                        - STATUS_UNSPECIFIED
+                        - STATUS_ACTIVE
+                        - STATUS_ARCHIVED
+                    type: string
+                    description: ステータス：enum【Status】
+                    format: enum
+                created_at:
+                    type: string
+                    description: 作成日時
+                updated_at:
+                    type: string
+                    description: 更新日時
+                deleted_at:
+                    type: string
+                    description: 削除時刻
+            description: システムの支払い方法。
+        manager.admin.v1.LedgerTransaction:
+            type: object
+            properties:
+                id:
+                    type: string
+                    description: 取引ID
+                tenant_id:
+                    type: string
+                    description: テナント ID
+                created_by:
+                    type: string
+                    description: 取引の所有者ID
+                updated_by:
+                    type: string
+                    description: 最終更新者ID
+                direction:
+                    enum:
+                        - LEDGER_DIRECTION_UNSPECIFIED
+                        - LEDGER_DIRECTION_EXPENSE
+                        - LEDGER_DIRECTION_INCOME
+                    type: string
+                    description: 収支区分（LedgerDirection）
+                    format: enum
+                category_id:
+                    type: string
+                    description: 費目ID
+                category_name:
+                    type: string
+                    description: カテゴリ名
+                category_icon:
+                    type: string
+                    description: 費目アイコン
+                payment_channel_id:
+                    type: string
+                    description: 支払い方法ID
+                payment_channel_name:
+                    type: string
+                    description: 支払方法名
+                amount:
+                    type: string
+                    description: 金額（単位は分）
+                attachment_paths:
+                    type: array
+                    items:
+                        type: string
+                    description: 添付ファイルのパス一覧
+                created_at:
+                    type: string
+                    description: 取引日
+                updated_at:
+                    type: string
+                    description: 更新日時
+                user_name:
+                    type: string
+                    description: ユーザー名
+            description: 管理者向け取引履歴。
+        manager.admin.v1.PageLedgerCategoryResponse:
+            type: object
+            properties:
+                categories:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/manager.admin.v1.LedgerCategory'
+                    description: 費目一覧
+                total:
+                    type: integer
+                    description: 合計件数
+                    format: int32
+            description: システムの費目一覧のページレスポンス。
+        manager.admin.v1.PageLedgerFamilyMemberResponse:
+            type: object
+            properties:
+                members:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/manager.admin.v1.LedgerFamilyMember'
+                    description: 家族メンバーの一覧
+                total:
+                    type: integer
+                    description: 合計件数
+                    format: int32
+            description: 管理者向け家族メンバー一覧のページレスポンス。
+        manager.admin.v1.PageLedgerFamilyResponse:
+            type: object
+            properties:
+                families:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/manager.admin.v1.LedgerFamily'
+                    description: 家族一覧
+                total:
+                    type: integer
+                    description: 合計件数
+                    format: int32
+            description: 管理者向け家族一覧のページレスポンス。
+        manager.admin.v1.PageLedgerPaymentChannelResponse:
+            type: object
+            properties:
+                payment_channels:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/manager.admin.v1.LedgerPaymentChannel'
+                    description: 支払い方法一覧
+                total:
+                    type: integer
+                    description: 合計件数
+                    format: int32
+            description: システムの支払い方法一覧のページレスポンス。
+        manager.admin.v1.PageLedgerTransactionResponse:
+            type: object
+            properties:
+                transactions:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/manager.admin.v1.LedgerTransaction'
+                    description: 取引一覧
+                total:
+                    type: integer
+                    description: 合計件数
+                    format: int32
+            description: 管理者向け取引一覧のページレスポンス。
+        manager.admin.v1.SetLedgerCategoryStatusRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                    description: 費目ID
+                status:
+                    enum:
+                        - STATUS_UNSPECIFIED
+                        - STATUS_ACTIVE
+                        - STATUS_ARCHIVED
+                    type: string
+                    description: ステータス：enum【Status】
+                    format: enum
+            description: システムの費目の状態変更リクエスト。
+        manager.admin.v1.SetLedgerPaymentChannelStatusRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                    description: 支払い方法ID
+                status:
+                    enum:
+                        - STATUS_UNSPECIFIED
+                        - STATUS_ACTIVE
+                        - STATUS_ARCHIVED
+                    type: string
+                    description: ステータス：enum【Status】
+                    format: enum
+            description: システムの支払い方法の状態変更リクエスト。
+        manager.app.v1.ApplyFamilyRequest:
+            type: object
+            properties:
+                token:
+                    type: string
+                    description: 招待トークン
+            description: 家族への参加申請リクエスト。
+        manager.app.v1.ApplyFamilyResponse:
+            type: object
+            properties: {}
+            description: 家族への参加申請レスポンス。
+        manager.app.v1.ConfirmLedgerFixedOccurrenceRequest:
+            type: object
+            properties:
+                occurrence_id:
+                    type: string
+                request_id:
+                    type: string
+            description: 确认リクエスト。
+        manager.app.v1.ConfirmLedgerFixedOccurrenceResponse:
+            type: object
+            properties:
+                occurrence_id:
+                    type: string
+                status:
+                    type: integer
+                    format: int32
+                transaction_id:
+                    type: string
+                amount:
+                    type: string
+            description: 确认レスポンス。
+        manager.app.v1.CreateLedgerCategoryMigrationResponse:
+            type: object
+            properties:
+                migration_id:
+                    type: string
+                status:
+                    type: integer
+                    format: int32
+                total_count:
+                    type: integer
+                    format: int32
+                success_count:
+                    type: integer
+                    format: int32
+                failed_count:
+                    type: integer
+                    format: int32
+            description: 作成マイグレーションレスポンス。
+        manager.app.v1.CreateLedgerCategoryResponse:
+            type: object
+            properties:
+                category:
+                    $ref: '#/components/schemas/manager.app.v1.LedgerCategoryItem'
+            description: 費目作成のレスポンス。
+        manager.app.v1.CreateLedgerFamilyResponse:
+            type: object
+            properties:
+                family_id:
+                    type: string
+                name:
+                    type: string
+                status:
+                    type: integer
+                    format: int32
+            description: 家族作成レスポンス。
+        manager.app.v1.CreateLedgerFixedRuleResponse:
+            type: object
+            properties:
+                rule:
+                    $ref: '#/components/schemas/manager.app.v1.LedgerFixedRuleItem'
+            description: 作成ルールレスポンス。
+        manager.app.v1.CreateLedgerPaymentChannelResponse:
+            type: object
+            properties:
+                payment_channel:
+                    $ref: '#/components/schemas/manager.app.v1.LedgerPaymentChannelItem'
+            description: 支払い方法作成のレスポンス。
+        manager.app.v1.CreateLedgerTransactionResponse:
+            type: object
+            properties:
+                transaction:
+                    $ref: '#/components/schemas/manager.app.v1.LedgerTransactionListItem'
+            description: 取引作成のレスポンス。
+        manager.app.v1.DeleteLedgerCategoryResponse:
+            type: object
+            properties: {}
+            description: 費目削除のレスポンス。
+        manager.app.v1.DeleteLedgerFixedRuleResponse:
+            type: object
+            properties: {}
+            description: 固定費ルール削除のレスポンス。
+        manager.app.v1.DeleteLedgerPaymentChannelResponse:
+            type: object
+            properties: {}
+            description: 支払い方法削除のレスポンス。
+        manager.app.v1.DeleteLedgerTransactionResponse:
+            type: object
+            properties:
+                transaction_id:
+                    type: string
+                deleted:
+                    type: boolean
+            description: 取引削除のレスポンス。
+        manager.app.v1.DissolveLedgerFamilyResponse:
+            type: object
+            properties: {}
+            description: 家族の解散結果。
+        manager.app.v1.GetInviteQrRequest:
+            type: object
+            properties:
+                refresh:
+                    type: boolean
+                    description: 招待用 QR コードを更新するかどうか
+            description: 家族の招待用 QR コードの取得リクエスト。
+        manager.app.v1.GetInviteQrResponse:
+            type: object
+            properties:
+                token:
+                    type: string
+                    description: 招待トークン
+                expires_at:
+                    type: string
+                    description: 有効期限
+                valid_seconds:
+                    type: integer
+                    description: 有効期限までの残り秒数
+                    format: int32
+            description: 家族の招待用 QR コードの取得レスポンス。
+        manager.app.v1.GetLedgerBudgetResponse:
+            type: object
+            properties:
+                scope:
+                    enum:
+                        - LEDGER_BUDGET_SCOPE_UNSPECIFIED
+                        - LEDGER_BUDGET_SCOPE_PERSONAL
+                        - LEDGER_BUDGET_SCOPE_FAMILY
+                    type: string
+                    format: enum
+                month:
+                    type: string
+                amount:
+                    type: string
+                used:
+                    type: string
+                remaining:
+                    type: string
+                daily_available:
+                    type: string
+                configured:
+                    type: boolean
+            description: 予算照会のレスポンス。
+        manager.app.v1.GetLedgerCategoryMigrationResponse:
+            type: object
+            properties:
+                migration_id:
+                    type: string
+                source_category_id:
+                    type: string
+                target_category_id:
+                    type: string
+                mode:
+                    type: integer
+                    format: int32
+                status:
+                    type: integer
+                    format: int32
+                total_count:
+                    type: integer
+                    format: int32
+                success_count:
+                    type: integer
+                    format: int32
+                failed_count:
+                    type: integer
+                    format: int32
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/manager.app.v1.LedgerCategoryMigrationItemResult'
+            description: 検索マイグレーションレスポンス。
+        manager.app.v1.GetLedgerFamilyResponse:
+            type: object
+            properties:
+                family_id:
+                    type: string
+                name:
+                    type: string
+                status:
+                    type: integer
+                    format: int32
+                member_count:
+                    type: integer
+                    format: int32
+                role:
+                    type: integer
+                    description: 家族内での現在のユーザーの役割
+                    format: int32
+                application_id:
+                    type: string
+                    description: 参加申請に紐づくメンバーシップ ID
+                pending_family_name:
+                    type: string
+                    description: 参加申請が承認待ちの家族名
+                application_version:
+                    type: string
+                    description: 参加申請のバージョン番号
+            description: 家族情報の取得レスポンス。
+        manager.app.v1.GetLedgerFixedRuleResponse:
+            type: object
+            properties:
+                rule:
+                    $ref: '#/components/schemas/manager.app.v1.LedgerFixedRuleItem'
+            description: 検索ルールレスポンス。
+        manager.app.v1.GetLedgerOverviewResponse:
+            type: object
+            properties:
+                scope:
+                    enum:
+                        - LEDGER_OVERVIEW_SCOPE_UNSPECIFIED
+                        - LEDGER_OVERVIEW_SCOPE_PERSONAL
+                        - LEDGER_OVERVIEW_SCOPE_FAMILY
+                    type: string
+                    format: enum
+                month:
+                    type: string
+                expense:
+                    type: string
+                income:
+                    type: string
+                balance:
+                    type: string
+                budget:
+                    type: string
+                budget_used:
+                    type: string
+                budget_remaining:
+                    type: string
+                daily_available:
+                    type: string
+                entries:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/manager.app.v1.LedgerOverviewEntry'
+            description: 帳簿概要のレスポンス。
+        manager.app.v1.GetLedgerStatisticsResponse:
+            type: object
+            properties:
+                scope:
+                    enum:
+                        - LEDGER_STATISTICS_SCOPE_UNSPECIFIED
+                        - LEDGER_STATISTICS_SCOPE_PERSONAL
+                        - LEDGER_STATISTICS_SCOPE_FAMILY
+                    type: string
+                    format: enum
+                month:
+                    type: string
+                expense:
+                    type: string
+                income:
+                    type: string
+                balance:
+                    type: string
+                categories:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/manager.app.v1.LedgerStatisticsCategory'
+                daily:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/manager.app.v1.LedgerStatisticsDaily'
+                    description: 個人帳簿の日別収支（取引のある日のみ）
+                channels:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/manager.app.v1.LedgerStatisticsChannel'
+                    description: 個人帳簿の支払方法別支出
+                top_expenses:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/manager.app.v1.LedgerStatisticsTopExpense'
+                    description: 個人帳簿の支出額上位5件
+            description: 帳簿統計の取得レスポンス。
+        manager.app.v1.GetLedgerTransactionResponse:
+            type: object
+            properties:
+                id:
+                    type: string
+                direction:
+                    enum:
+                        - LEDGER_TRANSACTION_DIRECTION_UNSPECIFIED
+                        - LEDGER_TRANSACTION_DIRECTION_EXPENSE
+                        - LEDGER_TRANSACTION_DIRECTION_INCOME
+                    type: string
+                    format: enum
+                category_id:
+                    type: string
+                category_name:
+                    type: string
+                category_icon:
+                    type: string
+                payment_channel_id:
+                    type: string
+                payment_channel_name:
+                    type: string
+                amount:
+                    type: string
+                occurred_at:
+                    type: string
+                attachment_paths:
+                    type: array
+                    items:
+                        type: string
+                owner_name:
+                    type: string
+                editable:
+                    type: boolean
+                created_at:
+                    type: string
+                updated_at:
+                    type: string
+            description: 取引詳細のレスポンス。
+        manager.app.v1.LeaveLedgerFamilyResponse:
+            type: object
+            properties:
+                family_id:
+                    type: string
+                left:
+                    type: boolean
+            description: 家族からの退出レスポンス。
+        manager.app.v1.LedgerBudgetData:
+            type: object
+            properties:
+                scope:
+                    enum:
+                        - LEDGER_BUDGET_SCOPE_UNSPECIFIED
+                        - LEDGER_BUDGET_SCOPE_PERSONAL
+                        - LEDGER_BUDGET_SCOPE_FAMILY
+                    type: string
+                    format: enum
+                month:
+                    type: string
+                amount:
+                    type: string
+            description: 予算の入力データ。
+        manager.app.v1.LedgerCategoryCreateData:
+            type: object
+            properties:
+                direction:
+                    enum:
+                        - LEDGER_CATEGORY_DIRECTION_UNSPECIFIED
+                        - LEDGER_CATEGORY_DIRECTION_EXPENSE
+                        - LEDGER_CATEGORY_DIRECTION_INCOME
+                    type: string
+                    format: enum
+                name:
+                    type: string
+                icon_type:
+                    type: integer
+                    format: int32
+                icon:
+                    type: string
+                sort_order:
+                    type: integer
+                    format: int32
+            description: 新しい費目のデータ。
+        manager.app.v1.LedgerCategoryItem:
+            type: object
+            properties:
+                id:
+                    type: string
+                owner_type:
+                    type: integer
+                    format: int32
+                direction:
+                    enum:
+                        - LEDGER_CATEGORY_DIRECTION_UNSPECIFIED
+                        - LEDGER_CATEGORY_DIRECTION_EXPENSE
+                        - LEDGER_CATEGORY_DIRECTION_INCOME
+                    type: string
+                    format: enum
+                name:
+                    type: string
+                icon_type:
+                    type: integer
+                    format: int32
+                icon:
+                    type: string
+                sort_order:
+                    type: integer
+                    format: int32
+                status:
+                    type: integer
+                    format: int32
+                editable:
+                    type: boolean
+            description: 費目の項目。
+        manager.app.v1.LedgerCategoryMigrationData:
+            type: object
+            properties:
+                source_category_id:
+                    type: string
+                target_category_id:
+                    type: string
+                mode:
+                    enum:
+                        - LEDGER_CATEGORY_MIGRATION_MODE_UNSPECIFIED
+                        - LEDGER_CATEGORY_MIGRATION_MODE_ALL
+                        - LEDGER_CATEGORY_MIGRATION_MODE_SELECTED
+                    type: string
+                    format: enum
+                transaction_ids:
+                    type: array
+                    items:
+                        type: string
+                request_id:
+                    type: string
+            description: 新しい移行バッチのデータ。
+        manager.app.v1.LedgerCategoryMigrationItemResult:
+            type: object
+            properties:
+                transaction_id:
+                    type: string
+                status:
+                    type: integer
+                    format: int32
+                error_message:
+                    type: string
+            description: 取引ごとの移行結果。
+        manager.app.v1.LedgerFamilyData:
+            type: object
+            properties:
+                name:
+                    type: string
+                    description: 家庭名
+            description: 保存する家族データ。
+        manager.app.v1.LedgerFamilyMemberItem:
+            type: object
+            properties:
+                id:
+                    type: string
+                user_id:
+                    type: string
+                display_name:
+                    type: string
+                role:
+                    type: integer
+                    format: int32
+                status:
+                    type: integer
+                    format: int32
+                visible_from:
+                    type: string
+                visible_until:
+                    type: string
+                is_current_user:
+                    type: boolean
+                application_version:
+                    type: string
+                    description: 参加申請のバージョン番号
+            description: メンバー情報。
+        manager.app.v1.LedgerFixedOccurrenceItem:
+            type: object
+            properties:
+                id:
+                    type: string
+                rule_id:
+                    type: string
+                rule_name:
+                    type: string
+                amount:
+                    type: string
+                occurrence_on:
+                    type: string
+                status:
+                    type: integer
+                    format: int32
+                transaction_id:
+                    type: string
+                error_message:
+                    type: string
+            description: 固定費の発生記録。
+        manager.app.v1.LedgerFixedRuleData:
+            type: object
+            properties:
+                name:
+                    type: string
+                amount:
+                    type: string
+                category_id:
+                    type: string
+                payment_channel_id:
+                    type: string
+                frequency:
+                    enum:
+                        - LEDGER_FIXED_RULE_FREQUENCY_UNSPECIFIED
+                        - LEDGER_FIXED_RULE_FREQUENCY_DAILY
+                        - LEDGER_FIXED_RULE_FREQUENCY_WEEKLY
+                        - LEDGER_FIXED_RULE_FREQUENCY_MONTHLY
+                        - LEDGER_FIXED_RULE_FREQUENCY_YEARLY
+                    type: string
+                    format: enum
+                rule_text:
+                    type: string
+                next_occurrence_on:
+                    type: string
+                action:
+                    enum:
+                        - LEDGER_FIXED_RULE_ACTION_UNSPECIFIED
+                        - LEDGER_FIXED_RULE_ACTION_CONFIRM
+                        - LEDGER_FIXED_RULE_ACTION_AUTO
+                    type: string
+                    format: enum
+            description: ルールの入力データ。
+        manager.app.v1.LedgerFixedRuleItem:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                amount:
+                    type: string
+                category_id:
+                    type: string
+                category_name:
+                    type: string
+                payment_channel_id:
+                    type: string
+                payment_channel_name:
+                    type: string
+                frequency:
+                    enum:
+                        - LEDGER_FIXED_RULE_FREQUENCY_UNSPECIFIED
+                        - LEDGER_FIXED_RULE_FREQUENCY_DAILY
+                        - LEDGER_FIXED_RULE_FREQUENCY_WEEKLY
+                        - LEDGER_FIXED_RULE_FREQUENCY_MONTHLY
+                        - LEDGER_FIXED_RULE_FREQUENCY_YEARLY
+                    type: string
+                    format: enum
+                rule_text:
+                    type: string
+                next_occurrence_on:
+                    type: string
+                action:
+                    enum:
+                        - LEDGER_FIXED_RULE_ACTION_UNSPECIFIED
+                        - LEDGER_FIXED_RULE_ACTION_CONFIRM
+                        - LEDGER_FIXED_RULE_ACTION_AUTO
+                    type: string
+                    format: enum
+                enabled:
+                    type: boolean
+            description: 固定費ルールの項目。
+        manager.app.v1.LedgerOverviewEntry:
+            type: object
+            properties:
+                id:
+                    type: string
+                direction:
+                    type: integer
+                    format: int32
+                category_name:
+                    type: string
+                category_icon:
+                    type: string
+                amount:
+                    type: string
+                occurred_at:
+                    type: string
+                owner_name:
+                    type: string
+                editable:
+                    type: boolean
+                has_attachment:
+                    type: boolean
+            description: 帳簿ホームの最近の取引。
+        manager.app.v1.LedgerPaymentChannelData:
+            type: object
+            properties:
+                name:
+                    type: string
+                icon_type:
+                    type: integer
+                    format: int32
+                icon:
+                    type: string
+                sort_order:
+                    type: integer
+                    format: int32
+            description: 支払い方法のデータ。
+        manager.app.v1.LedgerPaymentChannelItem:
+            type: object
+            properties:
+                id:
+                    type: string
+                owner_type:
+                    type: integer
+                    format: int32
+                name:
+                    type: string
+                icon_type:
+                    type: integer
+                    format: int32
+                icon:
+                    type: string
+                sort_order:
+                    type: integer
+                    format: int32
+                status:
+                    type: integer
+                    format: int32
+                editable:
+                    type: boolean
+            description: 支払い方法の項目。
+        manager.app.v1.LedgerStatisticsCategory:
+            type: object
+            properties:
+                category_id:
+                    type: string
+                category_name:
+                    type: string
+                category_icon:
+                    type: string
+                amount:
+                    type: string
+                ratio_basis_points:
+                    type: integer
+                    format: int32
+                transaction_count:
+                    type: integer
+                    format: int32
+            description: カテゴリ別の支出統計。
+        manager.app.v1.LedgerStatisticsChannel:
+            type: object
+            properties:
+                payment_channel_id:
+                    type: string
+                    description: 支払方法 ID
+                payment_channel_name:
+                    type: string
+                    description: 支払方法名
+                amount:
+                    type: string
+                    description: 支出金額（単位：分）
+                transaction_count:
+                    type: integer
+                    description: 取引件数
+                    format: int32
+            description: 支払方法別の支出統計。
+        manager.app.v1.LedgerStatisticsDaily:
+            type: object
+            properties:
+                date:
+                    type: string
+                    description: 日付（YYYY-MM-DD 形式）
+                expense:
+                    type: string
+                    description: 支出（単位：分）
+                income:
+                    type: string
+                    description: 収入（単位：分）
+            description: 日別収支の統計。
+        manager.app.v1.LedgerStatisticsTopExpense:
+            type: object
+            properties:
+                id:
+                    type: string
+                    description: 取引 ID
+                category_id:
+                    type: string
+                    description: カテゴリ ID
+                category_name:
+                    type: string
+                    description: カテゴリ名
+                occurred_at:
+                    type: string
+                    description: 取引日時
+                amount:
+                    type: string
+                    description: 支出金額（単位：分）
+                payment_channel_name:
+                    type: string
+                    description: 支払方法名
+            description: 高額支出の明細。
+        manager.app.v1.LedgerTransactionData:
+            type: object
+            properties:
+                direction:
+                    enum:
+                        - LEDGER_TRANSACTION_DIRECTION_UNSPECIFIED
+                        - LEDGER_TRANSACTION_DIRECTION_EXPENSE
+                        - LEDGER_TRANSACTION_DIRECTION_INCOME
+                    type: string
+                    format: enum
+                category_id:
+                    type: string
+                payment_channel_id:
+                    type: string
+                amount:
+                    type: string
+                occurred_at:
+                    type: string
+                attachment_paths:
+                    type: array
+                    items:
+                        type: string
+            description: 取引の入力データ。
+        manager.app.v1.LedgerTransactionHistoryItem:
+            type: object
+            properties:
+                id:
+                    type: string
+                transaction_id:
+                    type: string
+                action:
+                    type: integer
+                    format: int32
+                before_snapshot:
+                    type: string
+                after_snapshot:
+                    type: string
+                changed_at:
+                    type: string
+                change_reason:
+                    type: string
+            description: 取引履歴の項目。
+        manager.app.v1.LedgerTransactionListItem:
+            type: object
+            properties:
+                id:
+                    type: string
+                direction:
+                    enum:
+                        - LEDGER_TRANSACTION_DIRECTION_UNSPECIFIED
+                        - LEDGER_TRANSACTION_DIRECTION_EXPENSE
+                        - LEDGER_TRANSACTION_DIRECTION_INCOME
+                    type: string
+                    format: enum
+                category_id:
+                    type: string
+                category_name:
+                    type: string
+                category_icon:
+                    type: string
+                payment_channel_id:
+                    type: string
+                payment_channel_name:
+                    type: string
+                amount:
+                    type: string
+                occurred_at:
+                    type: string
+                owner_name:
+                    type: string
+                editable:
+                    type: boolean
+                has_attachment:
+                    type: boolean
+                family_member_id:
+                    type: string
+                    description: 家族の取引を記録したメンバーの所属 ID
+            description: 取引一覧の項目。
+        manager.app.v1.ListLedgerCategoriesResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/manager.app.v1.LedgerCategoryItem'
+            description: 費目一覧のレスポンス。
+        manager.app.v1.ListLedgerFamilyMembersResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/manager.app.v1.LedgerFamilyMemberItem'
+                    description: 家族メンバーの一覧
+                applications:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/manager.app.v1.LedgerFamilyMemberItem'
+                    description: 家族への参加申請の一覧
+            description: メンバー一覧の取得レスポンス。
+        manager.app.v1.ListLedgerFixedOccurrencesResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/manager.app.v1.LedgerFixedOccurrenceItem'
+                next_page_token:
+                    type: string
+            description: 固定費の発生記録一覧のレスポンス。
+        manager.app.v1.ListLedgerFixedRulesResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/manager.app.v1.LedgerFixedRuleItem'
+            description: 検索ルールレスポンス。
+        manager.app.v1.ListLedgerPaymentChannelsResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/manager.app.v1.LedgerPaymentChannelItem'
+            description: 支払い方法一覧のレスポンス。
+        manager.app.v1.ListLedgerTransactionHistoriesResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/manager.app.v1.LedgerTransactionHistoryItem'
+                next_page_token:
+                    type: string
+            description: 取引履歴のレスポンス。
+        manager.app.v1.ListLedgerTransactionsResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/manager.app.v1.LedgerTransactionListItem'
+                next_page_token:
+                    type: string
+                total:
+                    type: integer
+                    format: int32
+            description: 取引一覧のレスポンス。
+        manager.app.v1.PreviewFamilyRequest:
+            type: object
+            properties:
+                token:
+                    type: string
+                    description: 招待トークン
+            description: 招待先の家族のプレビューリクエスト。
+        manager.app.v1.PreviewFamilyResponse:
+            type: object
+            properties:
+                name:
+                    type: string
+                    description: 家庭名
+                owner_name:
+                    type: string
+                    description: 家族の作成者名
+            description: 招待先の家族のプレビューレスポンス。
+        manager.app.v1.RemoveMemberRequest:
+            type: object
+            properties:
+                member_id:
+                    type: string
+                    description: メンバーシップ ID
+            description: 家族メンバーの削除リクエスト。
+        manager.app.v1.RemoveMemberResponse:
+            type: object
+            properties: {}
+            description: 家族メンバーの削除レスポンス。
+        manager.app.v1.RenameLedgerFamilyResponse:
+            type: object
+            properties: {}
+            description: 家族名の変更結果。
+        manager.app.v1.ReviewApplicationRequest:
+            type: object
+            properties:
+                member_id:
+                    type: string
+                    description: メンバーシップ ID
+                application_version:
+                    type: string
+                    description: 参加申請のバージョン番号
+                approve:
+                    type: boolean
+                    description: 参加申請を承認するかどうか
+            description: 家族への参加申請の審査リクエスト。
+        manager.app.v1.ReviewApplicationResponse:
+            type: object
+            properties: {}
+            description: 家族への参加申請の審査レスポンス。
+        manager.app.v1.SetLedgerFixedRuleStatusRequest:
+            type: object
+            properties:
+                rule_id:
+                    type: string
+                enabled:
+                    type: boolean
+            description: 設定ステータスリクエスト。
+        manager.app.v1.SetLedgerFixedRuleStatusResponse:
+            type: object
+            properties:
+                rule_id:
+                    type: string
+                enabled:
+                    type: boolean
+            description: 設定ステータスレスポンス。
+        manager.app.v1.SkipLedgerFixedOccurrenceRequest:
+            type: object
+            properties:
+                occurrence_id:
+                    type: string
+                request_id:
+                    type: string
+            description: スキップのリクエスト。
+        manager.app.v1.SkipLedgerFixedOccurrenceResponse:
+            type: object
+            properties:
+                occurrence_id:
+                    type: string
+                status:
+                    type: integer
+                    format: int32
+            description: スキップのレスポンス。
+        manager.app.v1.UpdateLedgerCategoryResponse:
+            type: object
+            properties:
+                category:
+                    $ref: '#/components/schemas/manager.app.v1.LedgerCategoryItem'
+            description: 費目更新のレスポンス。
+        manager.app.v1.UpdateLedgerFixedRuleResponse:
+            type: object
+            properties:
+                rule:
+                    $ref: '#/components/schemas/manager.app.v1.LedgerFixedRuleItem'
+            description: 更新ルールレスポンス。
+        manager.app.v1.UpdateLedgerPaymentChannelResponse:
+            type: object
+            properties:
+                payment_channel:
+                    $ref: '#/components/schemas/manager.app.v1.LedgerPaymentChannelItem'
+            description: 支払い方法更新のレスポンス。
+        manager.app.v1.UpdateLedgerTransactionResponse:
+            type: object
+            properties:
+                transaction:
+                    $ref: '#/components/schemas/manager.app.v1.LedgerTransactionListItem'
+            description: 取引更新のレスポンス。
+        manager.app.v1.UpsertLedgerBudgetResponse:
+            type: object
+            properties:
+                scope:
+                    enum:
+                        - LEDGER_BUDGET_SCOPE_UNSPECIFIED
+                        - LEDGER_BUDGET_SCOPE_PERSONAL
+                        - LEDGER_BUDGET_SCOPE_FAMILY
+                    type: string
+                    format: enum
+                month:
+                    type: string
+                amount:
+                    type: string
+                used:
+                    type: string
+                remaining:
+                    type: string
+            description: 予算保存のレスポンス。
+        manager.app.v1.WithdrawApplicationRequest:
+            type: object
+            properties:
+                member_id:
+                    type: string
+                    description: メンバーシップ ID
+                application_version:
+                    type: string
+                    description: 参加申請のバージョン番号
+            description: 家族への参加申請の取り消しリクエスト。
+        manager.app.v1.WithdrawApplicationResponse:
+            type: object
+            properties: {}
+            description: 家族への参加申請の取り消しレスポンス。
+tags:
+    - name: LedgerBudgetService
+      description: 月間予算サービス。
+    - name: LedgerCategoryMigrationService
+      description: 費目移行サービス。
+    - name: LedgerCategoryService
+      description: システムの費目管理サービス。
+    - name: LedgerCategoryService
+      description: モバイル向け費目サービス。
+    - name: LedgerFamilyMemberService
+      description: 管理者向け家族メンバー検索サービス。
+    - name: LedgerFamilyMemberService
+      description: 家族メンバーサービス。
+    - name: LedgerFamilyService
+      description: 管理者向け家族帳簿検索サービス。
+    - name: LedgerFamilyService
+      description: 家族の基本情報サービス。
+    - name: LedgerFixedOccurrenceService
+      description: 固定費の発生記録サービス。
+    - name: LedgerFixedRuleService
+      description: 固定費ルールサービス。
+    - name: LedgerOverviewService
+      description: 帳簿概要サービス。
+    - name: LedgerPaymentChannelService
+      description: システムの支払い方法管理サービス。
+    - name: LedgerPaymentChannelService
+      description: モバイル向け支払い方法サービス。
+    - name: LedgerStatisticsService
+      description: 帳簿統計サービス。
+    - name: LedgerTransactionHistoryService
+      description: 取引変更履歴サービス。
+    - name: LedgerTransactionService
+      description: 管理者向け取引履歴検索サービス。
+    - name: LedgerTransactionService
+      description: モバイル向け取引履歴サービス。

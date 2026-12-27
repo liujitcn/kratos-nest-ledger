@@ -1,0 +1,135 @@
+syntax = "proto3";
+
+package manager.common.v1;
+
+// 数据归属类型。
+enum OwnerType {
+  // 未指定数据归属类型。
+  OWNER_TYPE_UNSPECIFIED = 0;
+  // 系统维护数据。
+  OWNER_TYPE_SYSTEM = 1;
+  // 用户自定义数据。
+  OWNER_TYPE_USER = 2;
+}
+
+// 账目收支方向。
+enum LedgerDirection {
+  // 未指定收支方向。
+  LEDGER_DIRECTION_UNSPECIFIED = 0;
+  // 支出。
+  LEDGER_DIRECTION_EXPENSE = 1;
+  // 收入。
+  LEDGER_DIRECTION_INCOME = 2;
+}
+
+// 图标类型。
+enum IconType {
+  // 未指定图标类型。
+  ICON_TYPE_UNSPECIFIED = 0;
+  // 系统图标键。
+  ICON_TYPE_ICON = 1;
+  // 图片存储路径。
+  ICON_TYPE_IMAGE = 2;
+}
+
+// 通用启用状态。
+enum Status {
+  // 未指定状态。
+  STATUS_UNSPECIFIED = 0;
+  // 启用。
+  STATUS_ACTIVE = 1;
+  // 归档。
+  STATUS_ARCHIVED = 2;
+}
+
+// 交易历史操作类型。
+enum LedgerTransactionHistoryAction {
+  // 未指定交易历史操作类型。
+  LEDGER_TRANSACTION_HISTORY_ACTION_UNSPECIFIED = 0;
+  // 创建。
+  LEDGER_TRANSACTION_HISTORY_ACTION_CREATE = 1;
+  // 修改。
+  LEDGER_TRANSACTION_HISTORY_ACTION_UPDATE = 2;
+  // 删除。
+  LEDGER_TRANSACTION_HISTORY_ACTION_DELETE = 3;
+}
+
+// 固定支出到期处理方式。
+enum LedgerFixedRuleAction {
+  // 未指定固定支出处理方式。
+  LEDGER_FIXED_RULE_ACTION_UNSPECIFIED = 0;
+  // 到期提醒确认。
+  LEDGER_FIXED_RULE_ACTION_CONFIRM = 1;
+  // 到期自动记账。
+  LEDGER_FIXED_RULE_ACTION_AUTO = 2;
+}
+
+// 固定支出周期。
+enum LedgerFrequency {
+  // 未指定周期。
+  LEDGER_FREQUENCY_UNSPECIFIED = 0;
+  // 每日。
+  LEDGER_FREQUENCY_DAILY = 1;
+  // 每周。
+  LEDGER_FREQUENCY_WEEKLY = 2;
+  // 每月。
+  LEDGER_FREQUENCY_MONTHLY = 3;
+  // 每年。
+  LEDGER_FREQUENCY_YEARLY = 4;
+}
+
+// 家庭状态。
+enum LedgerFamilyStatus {
+  // 未指定家庭状态。
+  LEDGER_FAMILY_STATUS_UNSPECIFIED = 0;
+  // 正常。
+  LEDGER_FAMILY_STATUS_ACTIVE = 1;
+  // 归档。
+  LEDGER_FAMILY_STATUS_ARCHIVED = 2;
+}
+
+// 家庭成员角色。
+enum LedgerFamilyMemberRole {
+  // 未指定家庭成员角色。
+  LEDGER_FAMILY_MEMBER_ROLE_UNSPECIFIED = 0;
+  // 创建者。
+  LEDGER_FAMILY_MEMBER_ROLE_OWNER = 1;
+  // 成员。
+  LEDGER_FAMILY_MEMBER_ROLE_MEMBER = 2;
+}
+
+// 家庭成员状态。
+enum LedgerFamilyMemberStatus {
+  // 未指定家庭成员状态。
+  LEDGER_FAMILY_MEMBER_STATUS_UNSPECIFIED = 0;
+  // 有效。
+  LEDGER_FAMILY_MEMBER_STATUS_ACTIVE = 1;
+  // 已退出。
+  LEDGER_FAMILY_MEMBER_STATUS_LEFT = 2;
+  // 已撤销。
+  LEDGER_FAMILY_MEMBER_STATUS_REVOKED = 3;
+  // 待审批。
+  LEDGER_FAMILY_MEMBER_STATUS_PENDING = 4;
+  // 已拒绝。
+  LEDGER_FAMILY_MEMBER_STATUS_REJECTED = 5;
+  // 已撤回。
+  LEDGER_FAMILY_MEMBER_STATUS_WITHDRAWN = 6;
+  // 已过期。
+  LEDGER_FAMILY_MEMBER_STATUS_EXPIRED = 7;
+}
+
+// 固定支出发生状态。
+enum LedgerFixedOccurrenceStatus {
+  // 未指定固定支出发生状态。
+  LEDGER_FIXED_OCCURRENCE_STATUS_UNSPECIFIED = 0;
+  // 待确认。
+  LEDGER_FIXED_OCCURRENCE_STATUS_PENDING = 1;
+  // 已确认。
+  LEDGER_FIXED_OCCURRENCE_STATUS_CONFIRMED = 2;
+  // 已自动记账。
+  LEDGER_FIXED_OCCURRENCE_STATUS_AUTO_BOOKED = 3;
+  // 已跳过。
+  LEDGER_FIXED_OCCURRENCE_STATUS_SKIPPED = 4;
+  // 失败。
+  LEDGER_FIXED_OCCURRENCE_STATUS_FAILED = 5;
+}

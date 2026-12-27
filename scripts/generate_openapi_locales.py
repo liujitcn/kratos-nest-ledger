@@ -218,7 +218,8 @@ def build_i18ns(
     for source, target in sorted(catalog.direct.get(target_locale, {}).items()):
         if source in source_values:
             register_i18n(i18ns, source, target)
-    for source in sorted(source_values):
+    # 仅用术语表补缺，避免把已登记的完整译文替换成逐词拼接的结果。
+    for source in sorted(source_values - i18ns.keys()):
         target = target_messages.get(source)
         local = local_translate(source, target_locale) if target_locale in {"en-US", "ja-JP"} else source
         local_is_complete = local != source and (
@@ -293,6 +294,9 @@ def automatic_i18ns(
     generated: dict[str, str] = {}
     untranslated = 0
     for source, target in zip(pending, translated):
+        # 技术标识和简繁同形文案无需改写，不能按机器翻译失败统计。
+        if target == source and (target_locale == "zh-TW" or not contains_cjk(source)):
+            continue
         if not target or target == source:
             untranslated += 1
             continue

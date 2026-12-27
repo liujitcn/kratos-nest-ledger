@@ -1,0 +1,64 @@
+<script setup lang="ts">
+import { OwnerType } from '../rpc/manager/common/v1/common'
+
+defineProps<{
+  modelValue: OwnerType
+  personalLabel: string
+  systemLabel: string
+}>()
+
+const emit = defineEmits<{ 'update:modelValue': [owner: OwnerType] }>()
+</script>
+
+<template>
+  <view class="k-pills owner-tabs">
+    <button
+      v-for="tab in [
+        { owner: OwnerType.OWNER_TYPE_USER, label: personalLabel },
+        { owner: OwnerType.OWNER_TYPE_SYSTEM, label: systemLabel },
+      ]"
+      :key="tab.owner"
+      class="k-pills__item owner-tab"
+      :class="{ 'k-pills__item--on': modelValue === tab.owner }"
+      :aria-pressed="modelValue === tab.owner"
+      hover-class="none"
+      @tap="emit('update:modelValue', tab.owner)"
+    >
+      {{ tab.label }}
+    </button>
+  </view>
+</template>
+
+<style scoped lang="scss">
+.owner-tabs {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: row;
+  margin: 4px 12px 12px;
+}
+
+.owner-tab {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.owner-tab::after {
+  border: 0;
+}
+
+.owner-tab.k-pills__item--on {
+  background: var(--kratos-color-primary);
+}
+</style>

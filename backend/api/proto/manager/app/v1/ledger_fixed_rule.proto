@@ -1,0 +1,114 @@
+syntax = "proto3";
+
+package manager.app.v1;
+
+import "buf/validate/validate.proto";
+import "gnostic/openapi/v3/annotations.proto";
+import "google/api/annotations.proto";
+
+// 固定支出规则服务。
+service LedgerFixedRuleService {
+  // 查询固定支出规则。
+  rpc ListRules(ListLedgerFixedRulesRequest) returns (ListLedgerFixedRulesResponse) {
+    option (google.api.http) = {get: "/api/v1/app/ledger/fixed-rules"};
+  }
+  // 查询固定支出规则详情。
+  rpc GetRule(GetLedgerFixedRuleRequest) returns (GetLedgerFixedRuleResponse) {
+    option (google.api.http) = {get: "/api/v1/app/ledger/fixed-rules/{rule_id}"};
+  }
+  // 创建固定支出规则。
+  rpc CreateRule(CreateLedgerFixedRuleRequest) returns (CreateLedgerFixedRuleResponse) {
+    option (google.api.http) = {post: "/api/v1/app/ledger/fixed-rules" body: "rule"};
+  }
+  // 更新固定支出规则。
+  rpc UpdateRule(UpdateLedgerFixedRuleRequest) returns (UpdateLedgerFixedRuleResponse) {
+    option (google.api.http) = {put: "/api/v1/app/ledger/fixed-rules/{rule_id}" body: "rule"};
+  }
+  // 删除固定支出规则。
+  rpc DeleteRule(DeleteLedgerFixedRuleRequest) returns (DeleteLedgerFixedRuleResponse) {
+    option (google.api.http) = {delete: "/api/v1/app/ledger/fixed-rules/{rule_id}"};
+  }
+  // 设置固定支出规则状态。
+  rpc SetRuleStatus(SetLedgerFixedRuleStatusRequest) returns (SetLedgerFixedRuleStatusResponse) {
+    option (google.api.http) = {put: "/api/v1/app/ledger/fixed-rules/{rule_id}/status" body: "*"};
+  }
+}
+
+// 固定支出周期。
+enum LedgerFixedRuleFrequency {
+  LEDGER_FIXED_RULE_FREQUENCY_UNSPECIFIED = 0;
+  LEDGER_FIXED_RULE_FREQUENCY_DAILY = 1; // 每日
+  LEDGER_FIXED_RULE_FREQUENCY_WEEKLY = 2; // 每周
+  LEDGER_FIXED_RULE_FREQUENCY_MONTHLY = 3; // 每月
+  LEDGER_FIXED_RULE_FREQUENCY_YEARLY = 4; // 每年
+}
+// 固定支出到期处理。
+enum LedgerFixedRuleAction {
+  LEDGER_FIXED_RULE_ACTION_UNSPECIFIED = 0;
+  LEDGER_FIXED_RULE_ACTION_CONFIRM = 1; // 提醒确认
+  LEDGER_FIXED_RULE_ACTION_AUTO = 2; // 自动记账
+}
+// 查询规则请求。
+message ListLedgerFixedRulesRequest { bool include_disabled = 1; }
+// 查询规则响应。
+message ListLedgerFixedRulesResponse { repeated LedgerFixedRuleItem items = 1; }
+// 固定支出规则项。
+message LedgerFixedRuleItem {
+  int64 id = 1; // 规则 ID
+  string name = 2; // 名称
+  int64 amount = 3; // 金额，单位分
+  int64 category_id = 4; // 类目 ID
+  string category_name = 5; // 类目名称
+  int64 payment_channel_id = 6; // 支付渠道 ID
+  string payment_channel_name = 7; // 支付渠道名称
+  LedgerFixedRuleFrequency frequency = 8; // 周期
+  string rule_text = 9; // 规则说明
+  string next_occurrence_on = 10; // 下次日期
+  LedgerFixedRuleAction action = 11; // 到期处理
+  bool enabled = 12; // 是否启用
+}
+// 查询规则请求。
+message GetLedgerFixedRuleRequest { int64 rule_id = 1; }
+// 查询规则响应。
+message GetLedgerFixedRuleResponse { LedgerFixedRuleItem rule = 1; }
+// 创建规则请求。
+message CreateLedgerFixedRuleRequest { LedgerFixedRuleData rule = 1; }
+// 规则写入数据。
+message LedgerFixedRuleData {
+  string name = 1; // 名称
+  int64 amount = 2; // 金额，单位分
+  int64 category_id = 3; // 类目
+  int64 payment_channel_id = 4; // 渠道
+  LedgerFixedRuleFrequency frequency = 5; // 周期
+  string rule_text = 6; // 规则说明
+  string next_occurrence_on = 7; // 下次日期
+  LedgerFixedRuleAction action = 8; // 到期处理
+}
+// 创建规则响应。
+message CreateLedgerFixedRuleResponse { LedgerFixedRuleItem rule = 1; }
+// 更新规则请求。
+message UpdateLedgerFixedRuleRequest {
+  int64 rule_id = 1; // 规则 ID
+  LedgerFixedRuleData rule = 2; // 规则数据
+}
+// 更新规则响应。
+message UpdateLedgerFixedRuleResponse { LedgerFixedRuleItem rule = 1; }
+// 删除固定支出规则请求。
+message DeleteLedgerFixedRuleRequest {
+  int64 rule_id = 1 [
+    (gnostic.openapi.v3.property) = {description: "固定支出规则 ID"},
+    (buf.validate.field).int64 = {gt: 0}
+  ]; // 固定支出规则 ID
+}
+// 删除固定支出规则响应。
+message DeleteLedgerFixedRuleResponse {}
+// 设置状态请求。
+message SetLedgerFixedRuleStatusRequest {
+  int64 rule_id = 1; // 规则 ID
+  bool enabled = 2; // 是否启用
+}
+// 设置状态响应。
+message SetLedgerFixedRuleStatusResponse {
+  int64 rule_id = 1; // 规则 ID
+  bool enabled = 2; // 最新状态
+}

@@ -6,7 +6,7 @@
   },
   "description": "Manager admin business module",
   "devDependencies": {
-    "@liujitcn/kratos-admin-core": "^0.1.38"
+    "@liujitcn/kratos-admin-core": "^0.1.44"
   },
   "exports": {
     ".": {
@@ -28,7 +28,7 @@
   ],
   "name": "@manager/admin-module",
   "peerDependencies": {
-    "@liujitcn/kratos-admin-core": "^0.1.38",
+    "@liujitcn/kratos-admin-core": "^0.1.44",
     "vue": "^3.5.35"
   },
   "private": true,

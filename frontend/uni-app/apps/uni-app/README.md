@@ -25,6 +25,8 @@ apps/uni-app
 
 ## 命令
 
+宿主命令使用绝对路径设置 `UNI_INPUT_DIR`，确保构建产物包含 `static/` 下的导航图标等资源。
+
 在 workspace 根目录执行：
 
 ```bash

@@ -1,0 +1,42 @@
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import { resolveLedgerFallback, resolveLedgerImage, type LedgerIconItem } from '../utils/ledger'
+import { loadLedgerImage } from '../utils/ledger-image'
+import LedgerIcon from './LedgerIcon.uvue'
+
+/** 类目、支付渠道共用展示；图片加载失败时保留业务图标占位。 */
+const props = withDefaults(
+  defineProps<{ item: LedgerIconItem; channel?: boolean; size?: number; color?: string }>(),
+  { channel: false, size: 20, color: '' },
+)
+const fallback = computed(() => resolveLedgerFallback(props.item, props.channel))
+const image = computed(() => resolveLedgerImage(props.item))
+const src = ref('')
+
+watch(
+  image,
+  async (path, _, onCleanup) => {
+    src.value = ''
+    if (!path) return
+    let active = true
+    onCleanup(() => {
+      active = false
+    })
+    const url = await loadLedgerImage(path)
+    if (active) src.value = url
+  },
+  { immediate: true },
+)
+</script>
+
+<template>
+  <image
+    v-if="src"
+    :key="src"
+    :src="src"
+    mode="aspectFill"
+    :style="{ width: `${size}px`, height: `${size}px`, borderRadius: `${size / 5}px` }"
+    @error="src = ''"
+  />
+  <LedgerIcon v-else :name="fallback" :size="size" :color="color" />
+</template>

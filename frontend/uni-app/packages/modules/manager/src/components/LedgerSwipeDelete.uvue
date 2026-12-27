@@ -1,0 +1,125 @@
+<script setup lang="ts">
+import { t } from '@liujitcn/kratos-uni-app-core'
+import { computed, ref } from 'vue'
+
+/** 列表滑动只需要当前触点的屏幕坐标。 */
+type SwipeEvent = { touches: ArrayLike<{ clientX: number; clientY: number }> }
+
+const props = defineProps<{ modelValue: number; itemId: number; disabled?: boolean }>()
+const emit = defineEmits<{ 'update:modelValue': [id: number]; delete: [] }>()
+const width = 56
+const expanded = computed(() => !props.disabled && props.modelValue === props.itemId)
+const dragOffset = ref<number>()
+const offset = computed(() => dragOffset.value ?? (expanded.value ? -width : 0))
+let startX = 0
+let startY = 0
+let tracking = false
+
+/** 触及其他行时收起之前的操作区。 */
+function startSwipe(event: SwipeEvent) {
+  if (props.modelValue && !expanded.value) emit('update:modelValue', 0)
+  tracking = !props.disabled && event.touches.length === 1
+  dragOffset.value = undefined
+  if (!tracking) return
+  startX = event.touches[0].clientX
+  startY = event.touches[0].clientY
+}
+
+/** 锁定初始方向，纵向手势留给页面滚动。 */
+function moveSwipe(event: SwipeEvent) {
+  if (!tracking) return
+  if (props.disabled || event.touches.length !== 1) return cancelSwipe()
+  const dx = event.touches[0].clientX - startX
+  if (dragOffset.value === undefined) {
+    const dy = event.touches[0].clientY - startY
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return
+    if (Math.abs(dy) >= Math.abs(dx)) return cancelSwipe()
+  }
+  dragOffset.value = Math.max(-width, Math.min(0, (expanded.value ? -width : 0) + dx))
+}
+
+/** 松手只展开或收起，必须点按删除按钮才发起确认。 */
+function endSwipe() {
+  if (dragOffset.value !== undefined && !props.disabled) {
+    emit('update:modelValue', dragOffset.value <= -width / 2 ? props.itemId : 0)
+  }
+  cancelSwipe()
+}
+
+/** 多指操作或触摸中断时恢复原来的展开状态。 */
+function cancelSwipe() {
+  tracking = false
+  dragOffset.value = undefined
+}
+</script>
+
+<template>
+  <view
+    class="swipe-row"
+    :class="{ 'swipe-row--moving': dragOffset !== undefined }"
+    @touchstart="startSwipe"
+    @touchmove="moveSwipe"
+    @touchend="endSwipe"
+    @touchcancel="cancelSwipe"
+  >
+    <view class="swipe-content" :style="{ transform: 'translateX(' + offset + 'px)' }">
+      <slot />
+      <view v-if="expanded" class="swipe-cover" @tap.stop="emit('update:modelValue', 0)" />
+    </view>
+    <button
+      v-if="!disabled"
+      class="swipe-delete"
+      hover-class="none"
+      :style="{ width: width + 'px', transform: 'translateX(' + (width + offset) + 'px)' }"
+      :aria-hidden="!expanded"
+      :disabled="!expanded"
+      @tap.stop="expanded && emit('delete')"
+    >
+      {{ t('common.action.delete') }}
+    </button>
+  </view>
+</template>
+
+<style scoped lang="scss">
+.swipe-row {
+  position: relative;
+  overflow: hidden;
+  /* #ifdef H5 */
+  touch-action: pan-y;
+  /* #endif */
+}
+.swipe-content {
+  position: relative;
+}
+.swipe-content,
+.swipe-delete {
+  transition: transform 0.18s ease-out;
+}
+.swipe-row--moving .swipe-content,
+.swipe-row--moving .swipe-delete {
+  transition-duration: 0s;
+}
+.swipe-cover,
+.swipe-delete {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+}
+.swipe-cover {
+  left: 0;
+}
+.swipe-delete,
+.swipe-delete[disabled] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: var(--kratos-color-danger);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+}
+</style>

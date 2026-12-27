@@ -1,0 +1,151 @@
+<script setup lang="ts">
+import { t } from '@liujitcn/kratos-uni-app-core'
+import { useThemeStore } from '@liujitcn/kratos-uni-app-core/stores'
+import { uploadFile } from '@liujitcn/kratos-uni-app-core/utils/file'
+import { computed, onBeforeUnmount, ref } from 'vue'
+import { IconType } from '../rpc/manager/common/v1/common'
+import { LEDGER_CATEGORY_ICON_OPTIONS, resolveLedgerIconKey } from '../utils/ledger'
+import { chooseLedgerImages } from '../utils/ledger-image'
+import LedgerIcon from './LedgerIcon.uvue'
+import LedgerItemIcon from './LedgerItemIcon.uvue'
+
+/** 类目和支付渠道共用的图标字段。 */
+type IconValue = { icon_type: number; icon: string }
+
+const props = defineProps<{ modelValue: IconValue; channel?: boolean; disabled?: boolean }>()
+const emit = defineEmits<{ 'update:modelValue': [value: IconValue]; uploading: [busy: boolean] }>()
+const themeStore = useThemeStore()
+const isImage = computed(() => props.modelValue.icon_type === IconType.ICON_TYPE_IMAGE)
+const selectedKey = computed(() => resolveLedgerIconKey(props.modelValue.icon))
+const uploading = ref(false)
+let builtin = isImage.value ? 'other' : resolveLedgerIconKey(props.modelValue.icon) || 'other'
+let image = isImage.value ? props.modelValue.icon : ''
+let requestSeq = 0
+
+onBeforeUnmount(() => {
+  requestSeq++
+})
+
+/** 保留两个模式各自的选择，切回图标时忽略未完成的图片上传。 */
+function selectIcon(key: string) {
+  if (props.disabled) return
+  requestSeq++
+  uploading.value = false
+  emit('uploading', false)
+  builtin = key
+  emit('update:modelValue', { icon_type: IconType.ICON_TYPE_ICON, icon: key })
+}
+
+/** 切换到图片模式，恢复上次上传的存储路径。 */
+function selectImage() {
+  if (props.disabled || isImage.value) return
+  emit('update:modelValue', { icon_type: IconType.ICON_TYPE_IMAGE, icon: image })
+}
+
+/** 选图或上传失败时保留原图，用户取消不提示错误。 */
+async function uploadImage() {
+  if (props.disabled || uploading.value) return
+  const seq = ++requestSeq
+  uploading.value = true
+  emit('uploading', true)
+  try {
+    const [path] = await chooseLedgerImages(1)
+    if (seq !== requestSeq || !path) return
+    const file = await uploadFile('ledger', path)
+    if (seq !== requestSeq) return
+    if (!file.url) throw new Error(t('core.file.upload_failed'))
+    image = file.url
+    emit('update:modelValue', { icon_type: IconType.ICON_TYPE_IMAGE, icon: image })
+  } catch (error) {
+    if (seq !== requestSeq) return
+    uni.showToast({
+      title: error instanceof Error ? error.message : t('core.file.upload_failed'),
+      icon: 'none',
+    })
+  } finally {
+    if (seq === requestSeq) {
+      uploading.value = false
+      emit('uploading', false)
+    }
+  }
+}
+</script>
+
+<template>
+  <view class="field field--block">
+    <text class="field-label">{{ t('module.ledger.settings.choose_icon') }}</text>
+    <view class="seg seg--inline">
+      <view class="seg-btn" :class="{ 'seg-btn--on': !isImage }" @tap="isImage && selectIcon(builtin)">
+        <text class="seg-btn-text">{{ t('module.ledger.settings.icon') }}</text>
+      </view>
+      <view class="seg-btn" :class="{ 'seg-btn--on': isImage }" @tap="selectImage">
+        <text class="seg-btn-text">{{ t('module.ledger.settings.image') }}</text>
+      </view>
+    </view>
+    <view v-if="isImage" class="image-picker">
+      <LedgerItemIcon
+        v-if="modelValue.icon"
+        :item="modelValue"
+        :channel="channel"
+        :size="44"
+        :color="themeStore.colors.primary"
+      />
+      <button
+        class="btn-secondary image-action"
+        hover-class="none"
+        :loading="uploading"
+        :disabled="disabled || uploading"
+        @tap="uploadImage"
+      >
+        {{
+          uploading
+            ? t('module.ledger.settings.uploading')
+            : modelValue.icon
+              ? t('module.ledger.settings.replace_image')
+              : t('module.ledger.settings.choose_image')
+        }}
+      </button>
+    </view>
+    <view v-else class="category-icon-picker">
+      <view
+        v-for="item in LEDGER_CATEGORY_ICON_OPTIONS"
+        :key="item.key"
+        class="category-icon-btn"
+        :class="{ 'category-icon-btn--on': selectedKey === item.key }"
+        role="radio"
+        :aria-checked="selectedKey === item.key"
+        :aria-label="t(item.label)"
+        @tap="selectIcon(item.key)"
+      >
+        <LedgerIcon :name="item.key" :size="18" :color="themeStore.colors.primary" />
+        <text class="icon-name">{{ t(item.label) }}</text>
+      </view>
+    </view>
+  </view>
+</template>
+
+<style lang="scss" scoped>
+@use '../styles/ledger-shared';
+
+.image-picker {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+
+.image-action {
+  flex: 1;
+  margin: 0;
+}
+
+.icon-name {
+  max-width: 100%;
+  overflow: hidden;
+  color: #5a7083;
+  font-size: 11px;
+  line-height: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+</style>

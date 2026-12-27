@@ -1,0 +1,53 @@
+syntax = "proto3";
+
+package manager.app.v1;
+
+import "google/api/annotations.proto";
+
+// 账单首页聚合服务。
+service LedgerOverviewService {
+  // 查询账单首页月度概览。
+  rpc GetOverview(GetLedgerOverviewRequest) returns (GetLedgerOverviewResponse) {
+    option (google.api.http) = {get: "/api/v1/app/ledger/overview"};
+  }
+}
+
+// 首页账本范围。
+enum LedgerOverviewScope {
+  LEDGER_OVERVIEW_SCOPE_UNSPECIFIED = 0;
+  LEDGER_OVERVIEW_SCOPE_PERSONAL = 1; // 个人账
+  LEDGER_OVERVIEW_SCOPE_FAMILY = 2;   // 家庭账
+}
+
+// 查询首页概览请求。
+message GetLedgerOverviewRequest {
+  LedgerOverviewScope scope = 1; // 查询范围
+  string month = 2; // 月份，格式 YYYY-MM
+}
+
+// 查询首页概览响应。
+message GetLedgerOverviewResponse {
+  LedgerOverviewScope scope = 1; // 查询范围
+  string month = 2; // 月份
+  int64 expense = 3; // 支出，单位分
+  int64 income = 4; // 收入，单位分
+  int64 balance = 5; // 结余，单位分
+  int64 budget = 6; // 预算，单位分
+  int64 budget_used = 7; // 预算已用，单位分
+  int64 budget_remaining = 8; // 预算剩余，单位分
+  int64 daily_available = 9; // 日均可用，单位分
+  repeated LedgerOverviewEntry entries = 10; // 最近账目
+}
+
+// 首页最近账目。
+message LedgerOverviewEntry {
+  int64 id = 1; // 交易 ID
+  int32 direction = 2; // 收支方向
+  string category_name = 3; // 类目名称
+  string category_icon = 4; // 类目图标
+  int64 amount = 5; // 金额，单位分
+  string occurred_at = 6; // 发生时间
+  string owner_name = 7; // 归属人
+  bool editable = 8; // 是否可编辑
+  bool has_attachment = 9; // 是否有附件
+}

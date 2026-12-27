@@ -1,0 +1,266 @@
+<script setup lang="ts">
+import { t } from '@liujitcn/kratos-uni-app-core'
+import { computed } from 'vue'
+import {
+  LedgerTransactionDirection,
+  type LedgerTransactionListItem,
+} from '../rpc/manager/app/v1/ledger_transaction'
+import { dateKey, money } from '../utils/ledger'
+import LedgerItemIcon from './LedgerItemIcon.uvue'
+import LedgerIcon from './LedgerIcon.uvue'
+
+const props = defineProps<{
+  items: LedgerTransactionListItem[]
+  today: string
+  showOwner?: boolean
+  bills?: boolean
+}>()
+
+const emit = defineEmits<{ select: [item: LedgerTransactionListItem] }>()
+
+/** 按日期展示的一组账目及其收支合计。 */
+interface RecordGroup {
+  date: string
+  label: string
+  expense: number
+  income: number
+  items: LedgerTransactionListItem[]
+}
+
+const groups = computed(() => groupRecords(props.items))
+
+/** 将账目按日期倒序分组并计算每日收支。 */
+function groupRecords(list: LedgerTransactionListItem[]): RecordGroup[] {
+  const recordsByDate = new Map<string, RecordGroup>()
+  for (const item of list) {
+    const date = dateKey(item.occurred_at)
+    let group = recordsByDate.get(date)
+    if (!group) {
+      const label =
+        date === props.today
+          ? t('module.ledger.bills.today')
+          : t('module.ledger.bills.date', { month: date.slice(5, 7), day: date.slice(8, 10) })
+      group = { date, label, items: [], expense: 0, income: 0 }
+      recordsByDate.set(date, group)
+    }
+    group.items.push(item)
+    if (item.direction === LedgerTransactionDirection.LEDGER_TRANSACTION_DIRECTION_EXPENSE) {
+      group.expense += item.amount
+    } else if (item.direction === LedgerTransactionDirection.LEDGER_TRANSACTION_DIRECTION_INCOME) {
+      group.income += item.amount
+    }
+  }
+  const result = Array.from(recordsByDate.values())
+  for (const group of result) group.items.sort((a, b) => b.id - a.id)
+  return result.sort((a, b) => b.date.localeCompare(a.date))
+}
+</script>
+
+<template>
+  <view v-if="!groups.length" class="panel empty">
+    <LedgerIcon name="list" :size="27" color="#039e8c" />
+    <text class="empty-text">{{ t('module.ledger.bills.empty') }}</text>
+  </view>
+  <template v-for="group in groups" :key="group.date">
+    <view class="date-label" :class="{ 'date-label--bills': bills }">
+      <text class="date-label-b">{{ group.label }}</text>
+      <view class="date-totals">
+        <text class="date-label-right">
+          {{ t('module.ledger.bills.spent', { amount: money(group.expense) }) }}
+        </text>
+        <text
+          v-if="bills || group.income"
+          class="date-label-right"
+          :class="{ 'record-amount--income': bills }"
+        >
+          {{ t('module.ledger.bills.earned', { amount: money(group.income) }) }}
+        </text>
+      </view>
+    </view>
+    <view class="panel" :class="{ 'panel--bills': bills }">
+      <view
+        v-for="item in group.items"
+        :key="item.id"
+        class="record"
+        role="button"
+        hover-class="record--pressed"
+        @tap="emit('select', item)"
+      >
+        <view class="record-icon" :class="{ 'record-icon--income': item.direction === 2 }">
+          <LedgerItemIcon
+            :item="{
+              name: item.category_name,
+              icon: item.category_icon,
+              direction: item.direction,
+            }"
+            :size="18"
+            color="#039e8c"
+          />
+        </view>
+        <view class="record-body">
+          <view class="record-title">
+            <text class="record-title-text">{{ item.category_name }}</text>
+            <view
+              v-if="item.has_attachment"
+              class="receipt-dot"
+              :aria-label="t('module.ledger.entry.attached')"
+            >
+              <LedgerIcon name="paperclip" :size="13" color="#039e8c" />
+            </view>
+          </view>
+          <view v-if="showOwner || item.payment_channel_name" class="record-sub">
+            <view v-if="showOwner" class="owner-tag">
+              <text class="owner-tag-text">{{
+                item.owner_name || t('module.ledger.family.me')
+              }}</text>
+            </view>
+            <text v-if="item.payment_channel_name" class="record-sub-text">
+              {{ item.payment_channel_name }}
+            </text>
+          </view>
+        </view>
+        <text
+          class="record-amount"
+          :class="item.direction === 2 ? 'record-amount--income' : 'record-amount--expense'"
+        >
+          {{ item.direction === 2 ? '+' : '−' }} {{ money(item.amount) }}
+        </text>
+      </view>
+    </view>
+  </template>
+</template>
+
+<style lang="scss" scoped>
+@use '../styles/ledger-shared';
+
+.date-label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 13px 2px 7px;
+  color: #5a7083;
+  font-size: 12px;
+}
+
+.date-label-b {
+  color: #102232;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.date-label-right {
+  color: #5a7083;
+  font-size: 12px;
+}
+
+.date-label--bills .date-label-b {
+  color: var(--kratos-color-text);
+}
+
+.date-label--bills .date-label-right {
+  color: var(--kratos-color-text-muted);
+}
+
+.date-label--bills .record-amount--income {
+  color: var(--kratos-color-primary);
+}
+
+.date-totals {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  flex: 1;
+  justify-content: flex-end;
+  gap: 2px 12px;
+}
+
+.panel--bills {
+  background: var(--kratos-color-surface);
+  border-color: var(--kratos-color-border);
+}
+
+.panel--bills .record {
+  box-sizing: border-box;
+  min-height: 56px;
+  padding: 7px 12px;
+  border-color: var(--kratos-color-border);
+}
+
+.panel--bills .record-title-text,
+.panel--bills .record-amount--expense {
+  color: var(--kratos-color-text);
+}
+
+.panel--bills .record-title-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.panel--bills .record-sub-text {
+  color: var(--kratos-color-text-muted);
+}
+
+.record--pressed {
+  opacity: 0.7;
+}
+
+.record-icon--income {
+  border-color: #c0e0f1;
+  background: #e8f7f4;
+  color: #1a93d8;
+}
+
+.record-title {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 5px;
+}
+
+.receipt-dot {
+  display: flex;
+  align-items: center;
+}
+
+.record-sub {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  overflow: hidden;
+}
+
+.owner-tag {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: #eef4fa;
+  color: #5a7083;
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.owner-tag-text {
+  color: #5a7083;
+  font-size: 10px;
+}
+
+.record-sub-text {
+  overflow: hidden;
+  color: #5a7083;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.record-amount--income {
+  color: #039e8c;
+}
+</style>

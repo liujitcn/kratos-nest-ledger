@@ -1,0 +1,106 @@
+<script setup lang="ts">
+import { t } from '@liujitcn/kratos-uni-app-core'
+import { onBeforeMount, ref } from 'vue'
+import { defLedgerTransactionService } from '../../../../../api/manager/app/v1/ledger_transaction'
+import LedgerSheet from '../../../../../components/LedgerSheet.uvue'
+import LedgerSkeletonRows from '../../../../../components/LedgerSkeletonRows.uvue'
+import type { LedgerStatisticsCategory } from '../../../../../rpc/manager/app/v1/ledger_statistics'
+import {
+  LedgerTransactionDirection,
+  LedgerTransactionScope,
+  type LedgerTransactionListItem,
+} from '../../../../../rpc/manager/app/v1/ledger_transaction'
+import { money } from '../../../../../utils/ledger'
+
+const props = defineProps<{
+  category: LedgerStatisticsCategory
+  start: string
+  end: string
+}>()
+const emit = defineEmits<{ close: [] }>()
+const items = ref<LedgerTransactionListItem[]>([])
+const token = ref('')
+const loading = ref(false)
+const failure = ref('')
+
+onBeforeMount(loadMore)
+
+/** 仅在展开分类时按当前统计区间分页读取支出，重试保留已有明细。 */
+async function loadMore() {
+  if (loading.value) return
+  loading.value = true
+  failure.value = ''
+  try {
+    const page = await defLedgerTransactionService.ListTransactions({
+      scope: LedgerTransactionScope.LEDGER_TRANSACTION_SCOPE_PERSONAL,
+      direction: LedgerTransactionDirection.LEDGER_TRANSACTION_DIRECTION_EXPENSE,
+      category_id: props.category.category_id,
+      month: '',
+      start_date: props.start,
+      end_date: props.end,
+      page_token: token.value,
+      page_size: 30,
+    })
+    items.value.push(...(page.items ?? []))
+    token.value = page.next_page_token
+  } catch (error) {
+    failure.value = error instanceof Error ? error.message : t('module.ledger.stats.failed')
+  } finally {
+    loading.value = false
+  }
+}
+</script>
+
+<template>
+  <LedgerSheet :title="category.category_name" @close="emit('close')">
+    <view class="summary">
+      <text>{{ start }} – {{ end }}</text>
+      <text>{{ money(category.amount) }}</text>
+    </view>
+    <scroll-view class="details" scroll-y>
+      <view v-for="item in items" :key="item.id" class="record">
+        <view class="record-body">
+          <text class="record-title-text">{{
+            item.payment_channel_name || t('module.ledger.stats.unknown')
+          }}</text>
+          <text class="date">{{ item.occurred_at.slice(0, 16).replace('T', ' ') }}</text>
+        </view>
+        <text class="record-amount">−{{ money(item.amount) }}</text>
+      </view>
+      <LedgerSkeletonRows v-if="loading && !items.length" :row-height="62" />
+      <text v-else-if="loading" class="date">{{ t('module.ledger.stats.loading') }}</text>
+      <view v-else-if="failure" class="empty">{{ failure }}</view>
+      <view v-else-if="!items.length" class="empty">{{ t('module.ledger.stats.empty') }}</view>
+      <button v-if="!loading && (token || failure)" class="btn-secondary" @tap="loadMore">
+        {{ failure ? t('module.ledger.fixed.retry') : t('module.ledger.fixed.more') }}
+      </button>
+    </scroll-view>
+  </LedgerSheet>
+</template>
+
+<style lang="scss" scoped>
+@use '../../../../../styles/ledger-shared';
+.summary {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 12px;
+  border-radius: 8px;
+  background: #edf9f7;
+  color: #027669;
+  font-size: 13px;
+}
+.details {
+  max-height: 55vh;
+}
+.record {
+  box-sizing: border-box;
+}
+.date {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  color: #5a7083;
+}
+</style>

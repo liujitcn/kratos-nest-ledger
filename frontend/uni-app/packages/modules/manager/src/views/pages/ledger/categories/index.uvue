@@ -1,0 +1,357 @@
+<script setup lang="ts">
+import { onShow } from '@dcloudio/uni-app'
+import { navigateAppView, t } from '@liujitcn/kratos-uni-app-core'
+import KratosEmpty from '@liujitcn/kratos-uni-app-core/components/KratosEmpty.uvue'
+import { useThemeStore } from '@liujitcn/kratos-uni-app-core/stores'
+import { computed, ref, watch } from 'vue'
+import { defLedgerCategoryService } from '../../../../api/manager/app/v1/ledger_category'
+import LedgerIcon from '../../../../components/LedgerIcon.uvue'
+import LedgerIconPicker from '../../../../components/LedgerIconPicker.uvue'
+import LedgerItemIcon from '../../../../components/LedgerItemIcon.uvue'
+import LedgerOwnerTabs from '../../../../components/LedgerOwnerTabs.uvue'
+import LedgerPageFrame from '../../../../components/LedgerPageFrame.uvue'
+import LedgerSheet from '../../../../components/LedgerSheet.uvue'
+import LedgerSkeletonRows from '../../../../components/LedgerSkeletonRows.uvue'
+import LedgerSwipeDelete from '../../../../components/LedgerSwipeDelete.uvue'
+import { useLedgerDelete } from '../../../../composables/useLedgerDelete'
+import {
+  LedgerCategoryDirection,
+  type LedgerCategoryItem,
+} from '../../../../rpc/manager/app/v1/ledger_category'
+import { IconType, OwnerType } from '../../../../rpc/manager/common/v1/common'
+import { ledgerIconFormValue, localDateKey } from '../../../../utils/ledger'
+import {
+  countPersonalTransactionsByCategory,
+  listLedgerCategories,
+} from '../../../../utils/ledger-data'
+import { goBackLedgerSettings } from '../../../../utils/ledger-navigation'
+import LedgerTabBar from '../components/LedgerTabBar.uvue'
+
+const themeStore = useThemeStore()
+const { openedId, deleting, confirmDelete } = useLedgerDelete()
+const errorMessage = ref('')
+let requestSeq = 0
+const showCategorySheet = ref(false)
+const owner = ref(OwnerType.OWNER_TYPE_USER)
+const categories = ref<LedgerCategoryItem[]>()
+const categoryCounts = ref<Map<number, number>>()
+let countsMonth = ''
+
+const categoryName = ref('')
+const categoryDirection = ref(LedgerCategoryDirection.LEDGER_CATEGORY_DIRECTION_EXPENSE)
+const categoryIcon = ref({ icon_type: IconType.ICON_TYPE_ICON, icon: 'other' })
+const editingCategory = ref<LedgerCategoryItem>()
+const uploading = ref(false)
+const saving = ref(false)
+const saveDisabled = computed(
+  () =>
+    saving.value ||
+    uploading.value ||
+    (categoryIcon.value.icon_type === IconType.ICON_TYPE_IMAGE && !categoryIcon.value.icon),
+)
+
+const isPersonal = computed(() => owner.value === OwnerType.OWNER_TYPE_USER)
+const visibleCategories = computed(() =>
+  categories.value?.filter((item) => item.owner_type === owner.value) ?? [],
+)
+
+watch(owner, () => {
+  openedId.value = 0
+})
+
+onShow(() => {
+  openedId.value = 0
+  if (!showCategorySheet.value) void loadCategories()
+})
+
+/** 优先显示类目，按需补充个人类目的本月账目笔数。 */
+async function loadCategories() {
+  const seq = ++requestSeq
+  errorMessage.value = ''
+  const month = localDateKey().slice(0, 7)
+  if (countsMonth !== month) categoryCounts.value = undefined
+  try {
+    const result = await listLedgerCategories()
+    if (seq !== requestSeq) return
+    categories.value = result
+  } catch (error) {
+    if (seq !== requestSeq) return
+    errorMessage.value =
+      error instanceof Error ? error.message : t('module.ledger.migration.load_failed')
+    return
+  }
+
+  const items = categories.value
+  if (!items.some((item) => item.owner_type === OwnerType.OWNER_TYPE_USER)) return
+  try {
+    const counts = await countPersonalTransactionsByCategory(month)
+    if (seq !== requestSeq) return
+    countsMonth = month
+    categoryCounts.value = counts
+  } catch (error) {
+    // 笔数不可用时仍允许查看和管理类目。
+    console.warn('加载类目账目笔数失败', error)
+  }
+}
+
+/** 打开自定义类目表单，编辑时回填原值。 */
+function openCategorySheet(item?: LedgerCategoryItem) {
+  if (
+    deleting.value ||
+    !isPersonal.value ||
+    (item && (!item.editable || item.owner_type !== OwnerType.OWNER_TYPE_USER))
+  )
+    return
+  openedId.value = 0
+  editingCategory.value = item
+  categoryName.value = item?.name ?? ''
+  categoryDirection.value =
+    item?.direction ?? LedgerCategoryDirection.LEDGER_CATEGORY_DIRECTION_EXPENSE
+  categoryIcon.value = ledgerIconFormValue(item)
+  uploading.value = false
+  showCategorySheet.value = true
+}
+
+/** 保存新增或编辑的个人类目，保留原排序。 */
+async function saveCategory() {
+  if (saveDisabled.value) return
+  const name = categoryName.value.trim()
+  if (!name) {
+    uni.showToast({ title: t('module.ledger.categories.name_required'), icon: 'none' })
+    return
+  }
+  saving.value = true
+  try {
+    const item = editingCategory.value
+    const category = {
+      direction: item?.direction ?? categoryDirection.value,
+      name,
+      ...categoryIcon.value,
+      sort_order: item?.sort_order ?? 0,
+    }
+    if (item) {
+      await defLedgerCategoryService.UpdateCategory({
+        category_id: item.id,
+        category,
+      })
+    } else {
+      await defLedgerCategoryService.CreateCategory({ category })
+    }
+    showCategorySheet.value = false
+    uni.showToast({ title: t('module.ledger.categories.saved'), icon: 'success' })
+    void loadCategories()
+  } catch (error) {
+    uni.showToast({
+      title: error instanceof Error ? error.message : t('module.ledger.settings.save_failed'),
+      icon: 'none',
+    })
+  } finally {
+    saving.value = false
+  }
+}
+
+/** 打开自定义类目的账目迁移页面。 */
+function openMigration(category: LedgerCategoryItem) {
+  navigateAppView('LEDGER_CATEGORY_MIGRATION', { category_id: String(category.id) })
+}
+
+/** 确认删除个人类目后，让先前发出的列表请求失效。 */
+async function deleteCategory(item: LedgerCategoryItem) {
+  if (!isPersonal.value || !item.editable || saving.value) return
+  const deleted = await confirmDelete(
+    t('module.ledger.settings.delete_confirm', { name: item.name }),
+    () => defLedgerCategoryService.DeleteCategory({ category_id: item.id }),
+  )
+  if (!deleted) return
+  requestSeq++
+  categories.value = categories.value?.filter((row) => row.id !== item.id)
+}
+</script>
+
+<template>
+  <LedgerPageFrame
+    class="ledger-settings"
+    :title="t('module.ledger.mine.categories')"
+    :error-message="errorMessage"
+    back
+    @back="goBackLedgerSettings"
+  >
+    <template #header>
+      <LedgerOwnerTabs
+        v-model="owner"
+        :personal-label="t('module.ledger.categories.my_tab')"
+        :system-label="t('module.ledger.categories.system_tab')"
+      />
+    </template>
+    <button v-if="errorMessage" class="btn-secondary" @tap="loadCategories">
+      {{ t('module.ledger.fixed.retry') }}
+    </button>
+    <template v-if="!categories && !errorMessage">
+      <view v-if="isPersonal" class="settings-list-header" aria-hidden="true">
+        <view class="skeleton skeleton-label" />
+        <view class="skeleton skeleton-label" />
+      </view>
+      <view class="settings-list">
+        <LedgerSkeletonRows :rows="6" :row-height="isPersonal ? 59 : 54" icon />
+      </view>
+    </template>
+    <template v-else-if="categories">
+      <view v-if="isPersonal && visibleCategories.length" class="settings-list-header">
+        <text class="settings-list-summary">
+          {{ t('module.ledger.categories.custom_count', { count: visibleCategories.length }) }}
+        </text>
+        <button class="btn-primary category-add-btn" hover-class="none" @tap="openCategorySheet()">
+          <LedgerIcon name="plus" :size="16" :color="themeStore.colors.onPrimary" />
+          <text class="category-add-text">{{ t('module.ledger.categories.add') }}</text>
+        </button>
+      </view>
+      <view v-if="visibleCategories.length" class="settings-list">
+        <LedgerSwipeDelete
+          v-for="(item, index) in visibleCategories"
+          :key="item.id"
+          v-model="openedId"
+          :item-id="item.id"
+          :disabled="!isPersonal || !item.editable || saving || deleting"
+          @delete="deleteCategory(item)"
+        >
+          <view class="category-row" :class="{ 'category-row--first': index === 0 }">
+            <view class="category-row-icon">
+              <LedgerItemIcon :item="item" :size="18" :color="themeStore.colors.primary" />
+            </view>
+            <view class="category-main">
+              <text class="category-main-strong">{{ item.name }}</text>
+              <text class="category-main-text">
+                {{
+                  item.direction === LedgerCategoryDirection.LEDGER_CATEGORY_DIRECTION_INCOME
+                    ? t('module.ledger.categories.income')
+                    : t('module.ledger.categories.expense')
+                }}
+                {{
+                  isPersonal && categoryCounts
+                    ? t('module.ledger.categories.month_usage', {
+                        count: categoryCounts.get(item.id) ?? 0,
+                      })
+                    : ''
+                }}
+              </text>
+            </view>
+            <button
+              v-if="isPersonal && item.editable"
+              class="category-migrate-btn"
+              hover-class="none"
+              @tap="openCategorySheet(item)"
+            >
+              <text class="category-migrate-text">{{ t('module.ledger.settings.edit') }}</text>
+            </button>
+            <button
+              v-if="isPersonal"
+              class="category-migrate-btn"
+              hover-class="none"
+              @tap="openMigration(item)"
+            >
+              <text class="category-migrate-text">{{ t('module.ledger.categories.migrate') }}</text>
+              <LedgerIcon name="chevron" :size="15" :color="themeStore.colors.textDim" />
+            </button>
+          </view>
+        </LedgerSwipeDelete>
+      </view>
+      <KratosEmpty
+        v-else
+        icon="list"
+        :title="
+          isPersonal
+            ? t('module.ledger.categories.empty_personal')
+            : t('module.ledger.categories.empty_system')
+        "
+      >
+        <button
+          v-if="isPersonal"
+          class="btn-primary empty-btn"
+          hover-class="none"
+          @tap="openCategorySheet()"
+        >
+          {{ t('module.ledger.categories.add') }}
+        </button>
+      </KratosEmpty>
+    </template>
+    <template #overlay>
+      <LedgerTabBar view-key="LEDGER_CATEGORIES" @saved="loadCategories" />
+      <LedgerSheet
+        v-if="showCategorySheet"
+        :title="
+          editingCategory
+            ? t('module.ledger.categories.edit')
+            : t('module.ledger.categories.add_custom')
+        "
+        @close="!saving && (showCategorySheet = false)"
+      >
+        <view class="field">
+          <text class="field-label">{{ t('module.ledger.categories.name') }}</text>
+          <input
+            v-model="categoryName"
+            class="field-input"
+            :disabled="saving"
+            :placeholder="t('module.ledger.categories.name_example')"
+          />
+        </view>
+        <view class="field" :class="{ 'field--block': !editingCategory }">
+          <text class="field-label">{{ t('module.ledger.categories.direction') }}</text>
+          <text v-if="editingCategory" class="select-box-text">
+            {{
+              editingCategory.direction === LedgerCategoryDirection.LEDGER_CATEGORY_DIRECTION_INCOME
+                ? t('module.ledger.categories.income')
+                : t('module.ledger.categories.expense')
+            }}
+          </text>
+          <view v-else class="seg seg--inline">
+            <view
+              class="seg-btn"
+              :class="{
+                'seg-btn--on':
+                  categoryDirection === LedgerCategoryDirection.LEDGER_CATEGORY_DIRECTION_EXPENSE,
+              }"
+              @tap="
+                !saving &&
+                (categoryDirection = LedgerCategoryDirection.LEDGER_CATEGORY_DIRECTION_EXPENSE)
+              "
+            >
+              <text class="seg-btn-text">{{ t('module.ledger.categories.expense') }}</text>
+            </view>
+            <view
+              class="seg-btn"
+              :class="{
+                'seg-btn--on':
+                  categoryDirection === LedgerCategoryDirection.LEDGER_CATEGORY_DIRECTION_INCOME,
+              }"
+              @tap="
+                !saving &&
+                (categoryDirection = LedgerCategoryDirection.LEDGER_CATEGORY_DIRECTION_INCOME)
+              "
+            >
+              <text class="seg-btn-text">{{ t('module.ledger.categories.income') }}</text>
+            </view>
+          </view>
+        </view>
+        <LedgerIconPicker
+          v-model="categoryIcon"
+          :disabled="saving"
+          @uploading="uploading = $event"
+        />
+        <button
+          class="btn-primary"
+          hover-class="none"
+          :disabled="saveDisabled"
+          :loading="saving"
+          @tap="saveCategory"
+        >
+          {{ t('common.action.save') }}
+        </button>
+      </LedgerSheet>
+    </template>
+  </LedgerPageFrame>
+</template>
+
+<style lang="scss" scoped>
+@use '../../../../styles/ledger-shared';
+@use '../../../../styles/ledger-skeleton';
+</style>

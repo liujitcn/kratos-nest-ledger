@@ -1,0 +1,94 @@
+<script setup lang="ts">
+import { t } from '@liujitcn/kratos-uni-app-core'
+import qrcode from 'qrcode-generator'
+import { onBeforeUnmount, onBeforeMount, ref } from 'vue'
+import { defLedgerFamilyService } from '../../../../../api/manager/app/v1/ledger_family'
+import LedgerSheet from '../../../../../components/LedgerSheet.uvue'
+
+const emit = defineEmits<{ close: [] }>()
+const qrDataUrl = ref('')
+const remaining = ref(0)
+const loading = ref(false)
+let timer: ReturnType<typeof setInterval> | undefined
+let disposed = false
+
+onBeforeMount(() => void loadQr(false))
+onBeforeUnmount(() => {
+  disposed = true
+  clearInterval(timer)
+})
+
+/** 打开时复用有效邀请；手动刷新或到期时更换二维码。 */
+async function loadQr(refresh: boolean) {
+  if (loading.value || disposed) return
+  clearInterval(timer)
+  qrDataUrl.value = ''
+  loading.value = true
+  try {
+    const startedAt = Date.now()
+    const result = await defLedgerFamilyService.GetInviteQr({ refresh })
+    if (disposed) return
+    // 使用服务端剩余时长，避免手机时钟偏差使新二维码立即失效。
+    const deadline = startedAt + result.valid_seconds * 1000
+    remaining.value = Math.ceil((deadline - Date.now()) / 1000)
+    if (!(remaining.value > 0) || !result.token) return
+    const code = qrcode(0, 'M')
+    code.addData(result.token)
+    code.make()
+    qrDataUrl.value = code.createDataURL(6, 24)
+    timer = setInterval(() => {
+      remaining.value = Math.ceil((deadline - Date.now()) / 1000)
+      if (remaining.value <= 0) void loadQr(false)
+    }, 1000)
+  } catch {
+    // 请求层已处理服务端错误，面板保留手动重试入口。
+    qrDataUrl.value = ''
+  } finally {
+    loading.value = false
+  }
+}
+</script>
+
+<template>
+  <LedgerSheet :title="t('module.ledger.family.invite')" @close="emit('close')">
+    <view class="hint">
+      <text class="hint-text">{{ t('module.ledger.family.qr_hint') }}</text>
+    </view>
+    <view class="invite-qr">
+      <view
+        v-if="loading"
+        class="skeleton invite-image"
+        role="status"
+        :aria-label="t('core.status.loading')"
+      />
+      <template v-else-if="qrDataUrl">
+        <image class="invite-image" :src="qrDataUrl" mode="aspectFit" />
+        <text class="ledger-note">{{
+          t('module.ledger.family.countdown', { seconds: remaining })
+        }}</text>
+      </template>
+      <text v-else class="ledger-note">{{ t('module.ledger.family.qr_failed') }}</text>
+    </view>
+    <button class="btn-secondary" hover-class="none" :disabled="loading" @tap="loadQr(true)">
+      {{ t('module.ledger.family.refresh_qr') }}
+    </button>
+  </LedgerSheet>
+</template>
+
+<style lang="scss" scoped>
+@use '../../../../../styles/ledger-shared';
+@use '../../../../../styles/ledger-skeleton';
+
+.invite-qr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 246px;
+}
+
+.invite-image {
+  width: 228px;
+  height: 228px;
+}
+</style>

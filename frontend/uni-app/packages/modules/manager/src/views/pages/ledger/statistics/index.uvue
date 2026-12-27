@@ -1,0 +1,619 @@
+<script setup lang="ts">
+import { onShow } from '@dcloudio/uni-app'
+import { t } from '@liujitcn/kratos-uni-app-core'
+import { computed, ref } from 'vue'
+import { defLedgerStatisticsService } from '../../../../api/manager/app/v1/ledger_statistics'
+import LedgerDatePicker from '../../../../components/LedgerDatePicker.uvue'
+import LedgerIcon from '../../../../components/LedgerIcon.uvue'
+import LedgerItemIcon from '../../../../components/LedgerItemIcon.uvue'
+import LedgerPageFrame from '../../../../components/LedgerPageFrame.uvue'
+import {
+  LedgerStatisticsScope,
+  type GetLedgerStatisticsResponse,
+  type LedgerStatisticsCategory,
+} from '../../../../rpc/manager/app/v1/ledger_statistics'
+import { buildRingImage, formatFen, localDateKey, money } from '../../../../utils/ledger'
+import LedgerTabBar from '../components/LedgerTabBar.uvue'
+import CategoryDetails from './components/CategoryDetails.uvue'
+import { changeRate, periodRange, periods, trendPoints, type Period } from './period'
+
+const metrics = ['expense', 'income', 'balance'] as const
+const colors = ['#039e8c', '#1a93d8', '#d9880f', '#7463c8', '#93a7b8']
+const period = ref<Period>('month')
+const today = ref(localDateKey())
+const anchor = ref(today.value)
+const range = computed(() => periodRange(period.value, anchor.value, today.value))
+const title = computed(() => {
+  const [year, month] = range.value.start.split('-')
+  if (period.value === 'year') return year
+  return t('module.ledger.month.label', { year, month: Number(month) })
+})
+const loading = ref(true)
+const errorMessage = ref('')
+const stats = ref<GetLedgerStatisticsResponse>()
+const previous = ref<GetLedgerStatisticsResponse>()
+const detail = ref<LedgerStatisticsCategory>()
+const series = ref<'expense' | 'income'>('expense')
+const selectedKey = ref('')
+const points = computed(() => trendPoints(period.value, range.value, stats.value?.daily ?? []))
+const maxValue = computed(() => Math.max(0, ...points.value.map((point) => point[series.value])))
+const selected = computed(
+  () =>
+    points.value.find((point) => point.key === selectedKey.value) ??
+    points.value.find((point) => point[series.value] === maxValue.value),
+)
+const categories = computed(() => stats.value?.categories ?? [])
+const legend = computed(() => {
+  const total = stats.value?.expense ?? 0
+  if (!total) return []
+  const rows = categories.value.slice(0, 4).map((item, i) => ({
+    name: item.category_name,
+    category: item as LedgerStatisticsCategory | undefined,
+    ratio: item.amount / total,
+    color: colors[i],
+  }))
+  if (categories.value.length > 4) {
+    const other = categories.value.slice(4).reduce((sum, item) => sum + item.amount, 0)
+    rows.push({
+      name: t('module.ledger.icons.other'),
+      category: undefined,
+      ratio: other / total,
+      color: colors[4],
+    })
+  }
+  return rows
+})
+const ringSrc = computed(() => buildRingImage(legend.value))
+let generation = 0
+let loadedRange = ''
+
+onShow(() => {
+  const current = localDateKey()
+  if (range.value.fullEnd >= today.value) anchor.value = current
+  today.value = current
+  void loadStatistics()
+})
+
+/** 切换统计粒度或定位日期，未来时间不能作为查询起点。 */
+function changePeriod(value: Period, date: string) {
+  if (date > today.value) return
+  period.value = value
+  anchor.value = date
+  void loadStatistics()
+}
+
+/** 切换收支后默认定位到该序列的最高点。 */
+function changeSeries(value: 'expense' | 'income') {
+  series.value = value
+  selectedKey.value = ''
+}
+
+/** 补齐原生日期控件在按年、按月选择时省略的月日。 */
+function chooseDate(date: string) {
+  changePeriod(period.value, (date + '-01-01').slice(0, 10))
+}
+
+/** 只接收最近一次切换的结果，防止旧周期覆盖新图表。 */
+async function loadStatistics() {
+  const request = ++generation
+  const { start, end, previous: previousStart, previousEnd } = range.value
+  const fetchPeriod = (start_date: string, end_date: string) =>
+    defLedgerStatisticsService.GetStatistics({
+      scope: LedgerStatisticsScope.LEDGER_STATISTICS_SCOPE_PERSONAL,
+      month: '',
+      start_date,
+      end_date,
+    })
+  loading.value = true
+  errorMessage.value = ''
+  const rangeKey = [period.value, start, end].join('/')
+  if (loadedRange !== rangeKey) {
+    stats.value = undefined
+    previous.value = undefined
+    selectedKey.value = ''
+    detail.value = undefined
+  }
+  try {
+    const [current, prior] = await Promise.all([
+      fetchPeriod(start, end),
+      fetchPeriod(previousStart, previousEnd),
+    ])
+    if (request !== generation) return
+    loadedRange = rangeKey
+    stats.value = current
+    previous.value = prior
+    if (!current.expense && current.income) series.value = 'income'
+    else if (!current.income) series.value = 'expense'
+  } catch (error) {
+    if (request !== generation) return
+    errorMessage.value = error instanceof Error ? error.message : t('module.ledger.stats.failed')
+  } finally {
+    if (request === generation) loading.value = false
+  }
+}
+</script>
+
+<template>
+  <LedgerPageFrame :title="t('module.ledger.stats.title')" :error-message="errorMessage">
+    <view class="toolbar">
+      <view class="switch">
+        <view
+          v-for="value in periods"
+          :key="value"
+          role="button"
+          class="choice"
+          :class="{ chosen: value === period }"
+          @tap="changePeriod(value, today)"
+        >
+          <text>{{ t(`module.ledger.stats.${value}`) }}</text>
+        </view>
+      </view>
+      <view class="dates">
+        <view
+          role="button"
+          class="step"
+          :aria-label="t('module.ledger.stats.previous')"
+          @tap="changePeriod(period, range.previous)"
+        >
+          <LedgerIcon name="left" :size="16" color="#5a7083" />
+        </view>
+        <LedgerDatePicker :fields="period" :value="anchor" :end="today" @change="chooseDate">
+          <text class="date-title">{{ title }}</text>
+        </LedgerDatePicker>
+        <view
+          role="button"
+          class="step"
+          :aria-label="t('module.ledger.stats.next')"
+          :aria-disabled="range.next > today"
+          @tap="changePeriod(period, range.next)"
+        >
+          <LedgerIcon
+            name="chevron"
+            :size="16"
+            :color="range.next > today ? '#bfcbd6' : '#5a7083'"
+          />
+        </view>
+      </view>
+    </view>
+    <button v-if="errorMessage" class="btn-secondary" @tap="loadStatistics">
+      {{ t('module.ledger.fixed.retry') }}
+    </button>
+    <view v-if="loading && !stats" role="status" :aria-label="t('module.ledger.stats.loading')">
+      <view class="panel overview" aria-hidden="true">
+        <view class="summary">
+          <view v-for="key in metrics" :key="key" class="metric">
+            <text class="small">{{ t(`module.ledger.stats.${key}`) }}</text>
+            <view class="skeleton skeleton-number" />
+            <view class="skeleton comparison-placeholder" />
+          </view>
+        </view>
+        <view class="compare"><view class="skeleton skeleton-amount-label" /></view>
+      </view>
+      <view class="panel trend" aria-hidden="true">
+        <view class="skeleton-heading">
+          <text class="panel-title-text">{{ t('module.ledger.stats.trend') }}</text>
+          <view class="skeleton skeleton-label" />
+        </view>
+        <view class="skeleton skeleton-amount-label" />
+        <view class="skeleton plot-placeholder" />
+      </view>
+      <view class="panel distribution" aria-hidden="true">
+        <text class="panel-title-text">{{ t('module.ledger.stats.distribution') }}</text>
+        <view class="ring-row">
+          <view class="skeleton ring-svg ring-placeholder" />
+          <view class="legend">
+            <view v-for="row in 4" :key="row" class="legend-item">
+              <view class="skeleton name" />
+              <view class="skeleton comparison-placeholder" />
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+    <template v-else-if="stats && previous">
+      <view class="panel overview">
+        <view class="summary">
+          <view v-for="key in metrics" :key="key" class="metric">
+            <text class="small">{{ t(`module.ledger.stats.${key}`) }}</text>
+            <text class="amount" :class="{ income: key === 'income' }">{{
+              formatFen(stats[key] ?? 0)
+            }}</text>
+            <text class="small">{{ changeRate(stats[key] ?? 0, previous[key] ?? 0) }}</text>
+          </view>
+        </view>
+        <text class="small compare">{{
+          t('module.ledger.stats.comparison', {
+            start: range.previous,
+            end: range.previousEnd,
+          })
+        }}</text>
+      </view>
+      <view class="panel trend">
+        <view class="heading">
+          <text class="panel-title-text">{{ t('module.ledger.stats.trend') }}</text>
+          <view class="switch">
+            <view
+              class="choice"
+              role="button"
+              :class="{ chosen: series === 'expense' }"
+              @tap="changeSeries('expense')"
+            >
+              <text>{{ t('module.ledger.stats.expense') }}</text>
+            </view>
+            <view
+              class="choice"
+              role="button"
+              :class="{ chosen: series === 'income' }"
+              @tap="changeSeries('income')"
+            >
+              <text>{{ t('module.ledger.stats.income') }}</text>
+            </view>
+          </view>
+        </view>
+        <template v-if="maxValue && selected">
+          <view class="readout">
+            <text class="small">{{ selected.key }}</text>
+            <text class="value">{{ money(selected[series]) }}</text>
+          </view>
+          <view class="chart">
+            <view
+              v-for="(point, i) in points"
+              :key="point.key"
+              class="column"
+              role="button"
+              :aria-label="`${point.key} ${money(point[series])}`"
+              @tap="selectedKey = point.key"
+            >
+              <view class="plot">
+                <view
+                  v-if="point[series]"
+                  class="bar"
+                  :class="{ highlighted: point.key === selected.key }"
+                  :style="{
+                    height: `${Math.max(3, (point[series] / maxValue) * 100)}%`,
+                  }"
+                />
+              </view>
+              <text class="tick">{{
+                period === 'year' ||
+                (i % 5 === 0 && i < points.length - 3) ||
+                i === points.length - 1
+                  ? point.label
+                  : ''
+              }}</text>
+            </view>
+          </view>
+        </template>
+        <view v-else class="empty">{{ t('module.ledger.stats.empty') }}</view>
+      </view>
+      <view v-if="categories.length" class="panel distribution">
+        <view class="heading">
+          <text class="panel-title-text">{{ t('module.ledger.stats.distribution') }}</text>
+          <text class="small">{{ t('module.ledger.stats.byAmount') }}</text>
+        </view>
+        <view class="ring-row">
+          <view class="ring">
+            <image class="ring-svg" :src="ringSrc" mode="aspectFit" />
+            <text class="ring-inner">{{
+              t('module.ledger.stats.types', { count: categories.length })
+            }}</text>
+          </view>
+          <view class="legend">
+            <view
+              v-for="row in legend"
+              :key="row.color"
+              class="legend-item"
+              @tap="detail = row.category"
+            >
+              <view class="dot" :style="{ backgroundColor: row.color }" />
+              <text class="name">{{ row.name }}</text>
+              <text class="value">{{ (row.ratio * 100).toFixed(1) }}%</text>
+            </view>
+          </view>
+        </view>
+        <view
+          v-for="(item, index) in categories"
+          :key="item.category_id"
+          class="record"
+          role="button"
+          @tap="detail = item"
+        >
+          <view class="record-icon">
+            <LedgerItemIcon
+              :item="{
+                name: item.category_name,
+                icon: item.category_icon,
+                direction: 1,
+              }"
+              :size="18"
+              color="#039e8c"
+            />
+          </view>
+          <view class="record-body">
+            <text class="record-title-text">{{ item.category_name }}</text>
+            <text class="small"
+              >{{
+                t('module.ledger.stats.count', {
+                  count: item.transaction_count,
+                })
+              }}
+              · {{ ((item.amount / stats.expense) * 100).toFixed(1) }}%</text
+            >
+            <view class="track"
+              ><view
+                class="bar-fill"
+                :style="{
+                  width: `${(item.amount / stats.expense) * 100}%`,
+                  backgroundColor: colors[Math.min(index, 4)],
+                }"
+            /></view>
+          </view>
+          <text class="record-amount">{{ money(item.amount) }}</text>
+          <LedgerIcon name="chevron" :size="15" color="#5a7083" />
+        </view>
+      </view>
+      <template v-if="stats.channels?.length">
+        <view class="section-title">{{ t('module.ledger.stats.channels') }}</view>
+        <view class="panel">
+          <view v-for="item in stats.channels" :key="item.payment_channel_id" class="record">
+            <view class="record-body">
+              <text class="record-title-text">{{
+                item.payment_channel_name || t('module.ledger.stats.unknown')
+              }}</text>
+              <text class="small"
+                >{{
+                  t('module.ledger.stats.count', {
+                    count: item.transaction_count,
+                  })
+                }}
+                · {{ ((item.amount / stats.expense) * 100).toFixed(1) }}%</text
+              >
+            </view>
+            <text class="record-amount">{{ money(item.amount) }}</text>
+          </view>
+        </view>
+      </template>
+      <template v-if="stats.top_expenses?.length">
+        <view class="section-title">{{ t('module.ledger.stats.top') }}</view>
+        <view class="panel">
+          <view v-for="(item, i) in stats.top_expenses" :key="item.id" class="record">
+            <text class="income">{{ i + 1 }}</text>
+            <view class="record-body">
+              <text class="record-title-text">{{ item.category_name }}</text>
+              <text class="small"
+                >{{ item.occurred_at.slice(0, 10) }} ·
+                {{ item.payment_channel_name || t('module.ledger.stats.unknown') }}</text
+              >
+            </view>
+            <text class="record-amount">{{ money(item.amount) }}</text>
+          </view>
+        </view>
+      </template>
+    </template>
+    <template #overlay>
+      <LedgerTabBar view-key="LEDGER_STATISTICS" @saved="loadStatistics" />
+      <CategoryDetails
+        v-if="detail"
+        :category="detail"
+        :start="range.start"
+        :end="range.end"
+        @close="detail = undefined"
+      />
+    </template>
+  </LedgerPageFrame>
+</template>
+
+<style lang="scss" scoped>
+@use '../../../../styles/ledger-shared';
+@use '../../../../styles/ledger-skeleton';
+
+.comparison-placeholder {
+  width: 42%;
+  height: 10px;
+  margin: 6px 0 2px;
+}
+.skeleton-amount-label {
+  width: 52%;
+  margin: 4px 0;
+}
+.plot-placeholder {
+  height: 108px;
+  margin: 12px 0 4px;
+}
+.ring-placeholder {
+  box-sizing: border-box;
+  border: 26px solid var(--kratos-color-text-muted);
+  border-radius: 56px;
+  background: transparent;
+}
+.toolbar,
+.dates,
+.step,
+.heading,
+.summary,
+.chart,
+.switch,
+.readout,
+.ring-row,
+.legend-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+.toolbar,
+.heading {
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.toolbar {
+  margin: 4px 0 10px;
+}
+.switch {
+  border-radius: 9px;
+  background: #e5edf3;
+  padding: 3px;
+}
+.choice {
+  padding: 7px 11px;
+  font-size: 13px;
+  color: #526b7e;
+  line-height: 18px;
+}
+.chosen {
+  border-radius: 7px;
+  background: #fff;
+  color: #027669;
+  font-weight: 700;
+}
+.step {
+  width: 36px;
+  height: 39px;
+  justify-content: center;
+}
+.date-title {
+  color: #183447;
+  font-size: 14px;
+  font-weight: 650;
+}
+.overview {
+  padding: 14px 10px 10px;
+}
+.summary {
+  align-items: flex-start;
+  gap: 5px;
+}
+.metric {
+  flex: 1;
+  min-width: 0;
+  padding-left: 4px;
+}
+.amount {
+  display: block;
+  margin: 5px 0;
+  color: #102232;
+  font-size: 17px;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+.income {
+  color: #027669;
+}
+.small,
+.tick {
+  display: block;
+  font-size: 12px;
+  color: #5a7083;
+}
+.compare {
+  border-top: 1px solid #edf1f5;
+  margin: 10px 4px 0;
+  padding-top: 8px;
+  font-size: 11px;
+}
+.trend,
+.distribution {
+  margin-top: 10px;
+  padding: 12px 14px;
+}
+.readout {
+  gap: 8px;
+  margin: 4px 0 8px;
+}
+.value {
+  color: #163642;
+  font-weight: 650;
+  font-size: 13px;
+}
+.column,
+.plot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.column {
+  flex: 1;
+  min-width: 0;
+}
+.plot {
+  width: 100%;
+  height: 94px;
+  border-bottom: 1px solid #dce6ed;
+  justify-content: flex-end;
+  background: linear-gradient(to bottom, #eff4f8 1px, transparent 1px) 0 0 / 100% 50%;
+}
+.bar {
+  width: 62%;
+  max-width: 21px;
+  background: #73c9bd;
+  border-radius: 4px 4px 0 0;
+}
+.highlighted {
+  background: #027669;
+}
+.tick {
+  height: 16px;
+  margin-top: 5px;
+  font-size: 10px;
+}
+.distribution {
+  padding-bottom: 0;
+}
+.ring-row {
+  gap: 22px;
+  padding: 15px 4px;
+  border-bottom: 1px solid #edf1f5;
+}
+.ring {
+  position: relative;
+  flex-shrink: 0;
+}
+.ring-svg {
+  display: block;
+  width: 112px;
+  height: 112px;
+}
+.ring-inner {
+  position: absolute;
+  top: 38px;
+  left: 24px;
+  width: 64px;
+  text-align: center;
+  line-height: 36px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.legend,
+.name {
+  flex: 1;
+  min-width: 0;
+}
+.legend-item {
+  gap: 7px;
+  min-height: 28px;
+}
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.name {
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.record {
+  box-sizing: border-box;
+}
+.distribution .record {
+  padding: 8px 0;
+}
+.record-body .small {
+  margin-top: 3px;
+}
+.track {
+  margin: 5px 0 0;
+  height: 4px;
+}
+</style>

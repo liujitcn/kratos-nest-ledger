@@ -1,0 +1,55 @@
+syntax = "proto3";
+
+package manager.app.v1;
+
+import "google/api/annotations.proto";
+
+// 月度预算服务。
+service LedgerBudgetService {
+  // 查询预算。
+  rpc GetBudget(GetLedgerBudgetRequest) returns (GetLedgerBudgetResponse) {
+    option (google.api.http) = {get: "/api/v1/app/ledger/budget"};
+  }
+  // 保存预算。
+  rpc UpsertBudget(UpsertLedgerBudgetRequest) returns (UpsertLedgerBudgetResponse) {
+    option (google.api.http) = {put: "/api/v1/app/ledger/budget" body: "budget"};
+  }
+}
+
+// 预算范围。
+enum LedgerBudgetScope {
+  LEDGER_BUDGET_SCOPE_UNSPECIFIED = 0;
+  LEDGER_BUDGET_SCOPE_PERSONAL = 1; // 个人
+  LEDGER_BUDGET_SCOPE_FAMILY = 2; // 家庭
+}
+// 查询预算请求。
+message GetLedgerBudgetRequest {
+  LedgerBudgetScope scope = 1; // 范围
+  string month = 2; // 月份
+}
+// 查询预算响应。
+message GetLedgerBudgetResponse {
+  LedgerBudgetScope scope = 1; // 范围
+  string month = 2; // 月份
+  int64 amount = 3; // 预算，单位分
+  int64 used = 4; // 已用，单位分
+  int64 remaining = 5; // 剩余，单位分
+  int64 daily_available = 6; // 日均可用，单位分
+  bool configured = 7; // 是否配置
+}
+// 保存预算请求。
+message UpsertLedgerBudgetRequest { LedgerBudgetData budget = 1; }
+// 预算写入数据。
+message LedgerBudgetData {
+  LedgerBudgetScope scope = 1; // 范围
+  string month = 2; // 月份
+  int64 amount = 3; // 金额，单位分
+}
+// 保存预算响应。
+message UpsertLedgerBudgetResponse {
+  LedgerBudgetScope scope = 1; // 范围
+  string month = 2; // 月份
+  int64 amount = 3; // 预算，单位分
+  int64 used = 4; // 已用，单位分
+  int64 remaining = 5; // 剩余，单位分
+}

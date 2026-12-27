@@ -1,0 +1,259 @@
+<script setup lang="ts">
+import { onShow } from '@dcloudio/uni-app'
+import { t } from '@liujitcn/kratos-uni-app-core'
+import KratosEmpty from '@liujitcn/kratos-uni-app-core/components/KratosEmpty.uvue'
+import { useThemeStore } from '@liujitcn/kratos-uni-app-core/stores'
+import { computed, ref, watch } from 'vue'
+import { defLedgerPaymentChannelService } from '../../../../api/manager/app/v1/ledger_payment_channel'
+import LedgerIcon from '../../../../components/LedgerIcon.uvue'
+import LedgerIconPicker from '../../../../components/LedgerIconPicker.uvue'
+import LedgerItemIcon from '../../../../components/LedgerItemIcon.uvue'
+import LedgerOwnerTabs from '../../../../components/LedgerOwnerTabs.uvue'
+import LedgerPageFrame from '../../../../components/LedgerPageFrame.uvue'
+import LedgerSheet from '../../../../components/LedgerSheet.uvue'
+import LedgerSkeletonRows from '../../../../components/LedgerSkeletonRows.uvue'
+import LedgerSwipeDelete from '../../../../components/LedgerSwipeDelete.uvue'
+import { useLedgerDelete } from '../../../../composables/useLedgerDelete'
+import type { LedgerPaymentChannelItem } from '../../../../rpc/manager/app/v1/ledger_payment_channel'
+import { IconType, OwnerType } from '../../../../rpc/manager/common/v1/common'
+import { ledgerIconFormValue } from '../../../../utils/ledger'
+import { listLedgerChannels } from '../../../../utils/ledger-data'
+import { goBackLedgerSettings } from '../../../../utils/ledger-navigation'
+
+const themeStore = useThemeStore()
+const { openedId, deleting, confirmDelete } = useLedgerDelete()
+const errorMessage = ref('')
+let requestSeq = 0
+const showChannelSheet = ref(false)
+const owner = ref(OwnerType.OWNER_TYPE_USER)
+const paymentChannels = ref<LedgerPaymentChannelItem[]>()
+
+const channelName = ref('')
+const channelIcon = ref({ icon_type: IconType.ICON_TYPE_ICON, icon: 'other' })
+const editingChannel = ref<LedgerPaymentChannelItem>()
+const uploading = ref(false)
+const saving = ref(false)
+const saveDisabled = computed(
+  () =>
+    saving.value ||
+    uploading.value ||
+    (channelIcon.value.icon_type === IconType.ICON_TYPE_IMAGE && !channelIcon.value.icon),
+)
+
+const isPersonal = computed(() => owner.value === OwnerType.OWNER_TYPE_USER)
+const visibleChannels = computed(() =>
+  paymentChannels.value?.filter((item) => item.owner_type === owner.value) ?? [],
+)
+
+watch(owner, () => {
+  openedId.value = 0
+})
+
+onShow(() => {
+  openedId.value = 0
+  if (!showChannelSheet.value) void loadChannels()
+})
+
+/** 加载系统和自定义支付渠道。 */
+async function loadChannels() {
+  const seq = ++requestSeq
+  errorMessage.value = ''
+  try {
+    const result = await listLedgerChannels()
+    if (seq !== requestSeq) return
+    paymentChannels.value = result
+  } catch (error) {
+    if (seq !== requestSeq) return
+    errorMessage.value =
+      error instanceof Error ? error.message : t('module.ledger.channels.load_failed')
+  }
+}
+
+/** 打开自定义支付渠道表单，编辑时回填原值。 */
+function openChannelSheet(item?: LedgerPaymentChannelItem) {
+  if (
+    deleting.value ||
+    !isPersonal.value ||
+    (item && (!item.editable || item.owner_type !== OwnerType.OWNER_TYPE_USER))
+  )
+    return
+  openedId.value = 0
+  editingChannel.value = item
+  channelName.value = item?.name ?? ''
+  channelIcon.value = ledgerIconFormValue(item, true)
+  uploading.value = false
+  showChannelSheet.value = true
+}
+
+/** 保存新增或编辑的个人支付渠道，保留原排序。 */
+async function saveChannel() {
+  if (saveDisabled.value) return
+  const name = channelName.value.trim()
+  if (!name) {
+    uni.showToast({ title: t('module.ledger.channels.name_required'), icon: 'none' })
+    return
+  }
+  saving.value = true
+  try {
+    const item = editingChannel.value
+    const paymentChannel = {
+      name,
+      ...channelIcon.value,
+      sort_order: item?.sort_order ?? 0,
+    }
+    if (item) {
+      await defLedgerPaymentChannelService.UpdatePaymentChannel({
+        payment_channel_id: item.id,
+        payment_channel: paymentChannel,
+      })
+    } else {
+      await defLedgerPaymentChannelService.CreatePaymentChannel({ payment_channel: paymentChannel })
+    }
+    showChannelSheet.value = false
+    uni.showToast({ title: t('module.ledger.channels.saved'), icon: 'success' })
+    void loadChannels()
+  } catch (error) {
+    uni.showToast({
+      title: error instanceof Error ? error.message : t('module.ledger.settings.save_failed'),
+      icon: 'none',
+    })
+  } finally {
+    saving.value = false
+  }
+}
+
+/** 确认删除个人支付渠道后，让先前发出的列表请求失效。 */
+async function deleteChannel(item: LedgerPaymentChannelItem) {
+  if (!isPersonal.value || !item.editable || saving.value) return
+  const deleted = await confirmDelete(
+    t('module.ledger.settings.delete_confirm', { name: item.name }),
+    () => defLedgerPaymentChannelService.DeletePaymentChannel({ payment_channel_id: item.id }),
+  )
+  if (!deleted) return
+  requestSeq++
+  paymentChannels.value = paymentChannels.value?.filter((row) => row.id !== item.id)
+}
+</script>
+
+<template>
+  <LedgerPageFrame
+    class="ledger-settings"
+    :title="t('module.ledger.mine.channels')"
+    :error-message="errorMessage"
+    back
+    @back="goBackLedgerSettings"
+  >
+    <template #header>
+      <LedgerOwnerTabs
+        v-model="owner"
+        :personal-label="t('module.ledger.channels.my_tab')"
+        :system-label="t('module.ledger.channels.system_tab')"
+      />
+    </template>
+    <button v-if="errorMessage" class="btn-secondary" @tap="loadChannels">
+      {{ t('module.ledger.fixed.retry') }}
+    </button>
+    <template v-if="!paymentChannels && !errorMessage">
+      <view v-if="isPersonal" class="settings-list-header" aria-hidden="true">
+        <view class="skeleton skeleton-label" />
+        <view class="skeleton skeleton-label" />
+      </view>
+      <view class="settings-list">
+        <LedgerSkeletonRows :rows="6" :row-height="isPersonal ? 59 : 54" icon :subtitle="false" />
+      </view>
+    </template>
+    <template v-else-if="paymentChannels">
+      <view v-if="isPersonal && visibleChannels.length" class="settings-list-header">
+        <text class="settings-list-summary">
+          {{ t('module.ledger.channels.custom_count', { count: visibleChannels.length }) }}
+        </text>
+        <button class="btn-primary category-add-btn" hover-class="none" @tap="openChannelSheet()">
+          <LedgerIcon name="plus" :size="16" :color="themeStore.colors.onPrimary" />
+          <text class="category-add-text">{{ t('module.ledger.channels.add') }}</text>
+        </button>
+      </view>
+      <view v-if="visibleChannels.length" class="settings-list">
+        <LedgerSwipeDelete
+          v-for="(item, index) in visibleChannels"
+          :key="item.id"
+          v-model="openedId"
+          :item-id="item.id"
+          :disabled="!isPersonal || !item.editable || saving || deleting"
+          @delete="deleteChannel(item)"
+        >
+          <view class="category-row" :class="{ 'category-row--first': index === 0 }">
+            <view class="category-row-icon">
+              <LedgerItemIcon :item="item" channel :size="18" :color="themeStore.colors.primary" />
+            </view>
+            <text class="category-main category-main-strong">{{ item.name }}</text>
+            <button
+              v-if="isPersonal && item.editable"
+              class="category-migrate-btn"
+              hover-class="none"
+              @tap="openChannelSheet(item)"
+            >
+              <text class="category-migrate-text">{{ t('module.ledger.settings.edit') }}</text>
+            </button>
+          </view>
+        </LedgerSwipeDelete>
+      </view>
+      <KratosEmpty
+        v-else
+        icon="wallet"
+        :title="
+          isPersonal
+            ? t('module.ledger.channels.empty_personal')
+            : t('module.ledger.channels.empty_system')
+        "
+      >
+        <button
+          v-if="isPersonal"
+          class="btn-primary empty-btn"
+          hover-class="none"
+          @tap="openChannelSheet()"
+        >
+          {{ t('module.ledger.channels.add') }}
+        </button>
+      </KratosEmpty>
+    </template>
+    <template #overlay>
+      <LedgerSheet
+        v-if="showChannelSheet"
+        :title="
+          editingChannel ? t('module.ledger.channels.edit') : t('module.ledger.channels.add_custom')
+        "
+        @close="!saving && (showChannelSheet = false)"
+      >
+        <view class="field">
+          <text class="field-label">{{ t('module.ledger.channels.name') }}</text>
+          <input
+            v-model="channelName"
+            class="field-input"
+            :disabled="saving"
+            :placeholder="t('module.ledger.channels.name_example')"
+          />
+        </view>
+        <LedgerIconPicker
+          v-model="channelIcon"
+          channel
+          :disabled="saving"
+          @uploading="uploading = $event"
+        />
+        <button
+          class="btn-primary"
+          hover-class="none"
+          :disabled="saveDisabled"
+          :loading="saving"
+          @tap="saveChannel"
+        >
+          {{ t('common.action.save') }}
+        </button>
+      </LedgerSheet>
+    </template>
+  </LedgerPageFrame>
+</template>
+
+<style lang="scss" scoped>
+@use '../../../../styles/ledger-shared';
+@use '../../../../styles/ledger-skeleton';
+</style>

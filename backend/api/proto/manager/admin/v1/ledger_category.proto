@@ -1,0 +1,164 @@
+syntax = "proto3";
+
+package manager.admin.v1;
+
+import "buf/validate/validate.proto";
+import "gnostic/openapi/v3/annotations.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "manager/common/v1/common.proto";
+
+// 系统记账类目管理服务。
+service LedgerCategoryService {
+  // 分页查询系统记账类目。
+  rpc PageLedgerCategory(PageLedgerCategoryRequest) returns (PageLedgerCategoryResponse) {
+    option (google.api.http) = {get: "/api/v1/admin/ledger/category"};
+  }
+
+  // 查询系统记账类目详情。
+  rpc GetLedgerCategory(GetLedgerCategoryRequest) returns (LedgerCategory) {
+    option (google.api.http) = {get: "/api/v1/admin/ledger/category/{id}"};
+  }
+
+  // 创建系统记账类目。
+  rpc CreateLedgerCategory(CreateLedgerCategoryRequest) returns (LedgerCategory) {
+    option (google.api.http) = {
+      post: "/api/v1/admin/ledger/category"
+      body: "category"
+    };
+  }
+
+  // 更新系统记账类目。
+  rpc UpdateLedgerCategory(UpdateLedgerCategoryRequest) returns (LedgerCategory) {
+    option (google.api.http) = {
+      put: "/api/v1/admin/ledger/category/{category.id}"
+      body: "category"
+    };
+  }
+
+  // 删除系统记账类目。
+  rpc DeleteLedgerCategory(DeleteLedgerCategoryRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {delete: "/api/v1/admin/ledger/category/{id}"};
+  }
+
+  // 设置系统记账类目状态。
+  rpc SetLedgerCategoryStatus(SetLedgerCategoryStatusRequest) returns (LedgerCategory) {
+    option (google.api.http) = {
+      put: "/api/v1/admin/ledger/category/{id}/status"
+      body: "*"
+    };
+  }
+}
+
+// 系统类目分页查询条件。
+message PageLedgerCategoryRequest {
+  string name = 1 [(gnostic.openapi.v3.property) = {description: "类目名称"}]; // 类目名称
+  manager.common.v1.LedgerDirection direction = 2 [
+    (gnostic.openapi.v3.property) = {description: "收支方向：枚举【LedgerDirection】"},
+    (buf.validate.field).enum = {defined_only: true}
+  ]; // 收支方向
+  manager.common.v1.Status status = 3 [
+    (gnostic.openapi.v3.property) = {description: "状态：枚举【Status】"},
+    (buf.validate.field).enum = {defined_only: true}
+  ]; // 状态
+  int64 page_num = 101 [
+    (gnostic.openapi.v3.property) = {
+      description: "页码"
+      default: {number: 1}
+    },
+    (buf.validate.field).int64 = {
+      gte: 1
+      lte: 1000000
+    }
+  ]; // 页码
+  int64 page_size = 102 [
+    (gnostic.openapi.v3.property) = {
+      description: "每页数量"
+      default: {number: 20}
+    },
+    (buf.validate.field).int64 = {
+      gte: 1
+      lte: 100
+    }
+  ]; // 每页数量
+}
+
+// 系统类目分页响应。
+message PageLedgerCategoryResponse {
+  repeated LedgerCategory categories = 1 [(gnostic.openapi.v3.property) = {description: "类目列表"}]; // 类目列表
+  int32 total = 2 [(gnostic.openapi.v3.property) = {description: "总数"}]; // 总数
+}
+
+// 查询系统类目详情条件。
+message GetLedgerCategoryRequest {
+  int64 id = 1 [
+    (gnostic.openapi.v3.property) = {description: "类目ID"},
+    (buf.validate.field).int64 = {gt: 0}
+  ]; // 类目ID
+}
+
+// 创建系统类目请求。
+message CreateLedgerCategoryRequest {
+  LedgerCategory category = 1 [
+    (gnostic.openapi.v3.property) = {description: "类目"},
+    (buf.validate.field).required = true
+  ]; // 类目
+}
+
+// 更新系统类目请求。
+message UpdateLedgerCategoryRequest {
+  LedgerCategory category = 1 [
+    (gnostic.openapi.v3.property) = {description: "类目"},
+    (buf.validate.field).required = true
+  ]; // 类目
+}
+
+// 删除系统类目请求。
+message DeleteLedgerCategoryRequest {
+  int64 id = 1 [
+    (gnostic.openapi.v3.property) = {description: "类目ID"},
+    (buf.validate.field).int64 = {gt: 0}
+  ]; // 类目ID
+}
+
+// 设置系统类目状态请求。
+message SetLedgerCategoryStatusRequest {
+  int64 id = 1 [
+    (gnostic.openapi.v3.property) = {description: "类目ID"},
+    (buf.validate.field).int64 = {gt: 0}
+  ]; // 类目ID
+  manager.common.v1.Status status = 2 [
+    (gnostic.openapi.v3.property) = {description: "状态：枚举【Status】"},
+    (buf.validate.field).enum = {
+      defined_only: true
+      not_in: [0]
+    }
+  ]; // 状态
+}
+
+// 系统类目。
+message LedgerCategory {
+  int64 id = 1 [(gnostic.openapi.v3.property) = {description: "类目ID"}]; // 类目ID
+  manager.common.v1.OwnerType owner_type = 2 [
+    (gnostic.openapi.v3.property) = {description: "数据归属类型：枚举【OwnerType】"},
+    (buf.validate.field).enum = {defined_only: true}
+  ]; // 数据归属类型
+  manager.common.v1.LedgerDirection direction = 3 [
+    (gnostic.openapi.v3.property) = {description: "收支方向：枚举【LedgerDirection】"},
+    (buf.validate.field).enum = {defined_only: true}
+  ]; // 收支方向
+  string name = 4 [(gnostic.openapi.v3.property) = {description: "类目名称"}]; // 类目名称
+  manager.common.v1.IconType icon_type = 5 [
+    (gnostic.openapi.v3.property) = {description: "图标类型：枚举【IconType】"},
+    (buf.validate.field).enum = {defined_only: true}
+  ]; // 图标类型
+  string icon = 6 [(gnostic.openapi.v3.property) = {description: "图标键或图片路径"}]; // 图标键或图片路径
+  int32 sort_order = 7 [(gnostic.openapi.v3.property) = {description: "排序值"}]; // 排序值
+  manager.common.v1.Status status = 8 [
+    (gnostic.openapi.v3.property) = {description: "状态：枚举【Status】"},
+    (buf.validate.field).enum = {defined_only: true}
+  ]; // 状态
+  string created_at = 9 [(gnostic.openapi.v3.property) = {description: "创建时间"}]; // 创建时间
+  string updated_at = 10 [(gnostic.openapi.v3.property) = {description: "更新时间"}]; // 更新时间
+  string deleted_at = 11 [(gnostic.openapi.v3.property) = {description: "删除时间"}]; // 删除时间
+}

@@ -1,0 +1,69 @@
+<script setup lang="ts">
+import { t } from '@liujitcn/kratos-uni-app-core'
+import { ref } from 'vue'
+import { defLedgerBudgetService } from '../api/manager/app/v1/ledger_budget'
+import { LedgerBudgetScope } from '../rpc/manager/app/v1/ledger_budget'
+import { parseYuanToFen } from '../utils/ledger'
+import LedgerSheet from './LedgerSheet.uvue'
+
+const props = defineProps<{
+  month: string
+  amount: number
+}>()
+
+const emit = defineEmits<{ close: []; saved: [] }>()
+
+const saving = ref(false)
+const budgetAmount = ref(props.amount > 0 ? (props.amount / 100).toFixed(2) : '')
+
+/** 保存月度预算。 */
+async function saveBudget() {
+  if (saving.value) return
+  const amount = parseYuanToFen(budgetAmount.value)
+  if (!amount) {
+    uni.showToast({ title: t('module.ledger.bills.budget_invalid'), icon: 'none' })
+    return
+  }
+  saving.value = true
+  try {
+    await defLedgerBudgetService.UpsertBudget({
+      budget: {
+        scope: LedgerBudgetScope.LEDGER_BUDGET_SCOPE_PERSONAL,
+        month: props.month,
+        amount,
+      },
+    })
+    uni.showToast({ title: t('module.ledger.bills.budget_saved'), icon: 'success' })
+    emit('saved')
+  } catch (error) {
+    uni.showToast({
+      title: error instanceof Error ? error.message : t('module.ledger.settings.save_failed'),
+      icon: 'none',
+    })
+  } finally {
+    saving.value = false
+  }
+}
+</script>
+
+<template>
+  <LedgerSheet :title="t('module.ledger.mine.budget')" @close="!saving && emit('close')">
+    <view class="field">
+      <text class="field-label">{{ t('module.ledger.bills.budget_amount', { month }) }}</text>
+      <input v-model="budgetAmount" class="field-input" type="digit" :disabled="saving" placeholder="0.00" />
+    </view>
+    <button class="btn-primary" hover-class="none" :loading="saving" :disabled="saving" @tap="saveBudget">
+      {{ t('common.action.save') }}
+    </button>
+  </LedgerSheet>
+</template>
+
+<style lang="scss" scoped>
+@use '../styles/ledger-shared';
+
+.field-input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+}
+</style>

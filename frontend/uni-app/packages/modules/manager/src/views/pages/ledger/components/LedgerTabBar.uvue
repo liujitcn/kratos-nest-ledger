@@ -1,0 +1,143 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import {
+  resolveModuleIcon,
+  resolveStaticView,
+  useAppNavigation,
+  type AppMenuNode,
+} from '@liujitcn/kratos-uni-app-core'
+import KratosTabBar from '@liujitcn/kratos-uni-app-core/components/KratosTabBar.uvue'
+import { hasValidToken } from '@liujitcn/kratos-uni-app-core/utils/auth'
+import { redirectToLogin } from '@liujitcn/kratos-uni-app-core/utils/navigation'
+import LedgerEntrySheet from '../../../../components/LedgerEntrySheet.uvue'
+
+const props = defineProps<{ viewKey?: string; route?: string }>()
+const emit = defineEmits<{ saved: [] }>()
+const route = (props.viewKey ? resolveStaticView(props.viewKey) : props.route) ?? ''
+const entryVisible = ref(false)
+const { tabBar, navigate } = useAppNavigation()
+const tabs = computed(() =>
+  tabBar.value.map((menu) => {
+    const active = containsRoute(menu)
+    return {
+      ...menu,
+      active,
+      image: resolveModuleIcon(active && menu.selectedIcon ? menu.selectedIcon : menu.icon),
+    }
+  }),
+)
+const activeTab = computed(() => tabs.value.find((tab) => tab.active))
+const entry = computed(() => tabs.value.find((tab) => tab.viewKey === 'LEDGER_ENTRY'))
+
+/** 子页沿用所属标签的选中态和记账入口。 */
+function containsRoute(menu: AppMenuNode): boolean {
+  return resolveStaticView(menu.viewKey) === route || menu.children.some(containsRoute)
+}
+
+/** 在当前标签页打开记账弹窗，登录失效时保留当前页作为回跳目标。 */
+function openEntry() {
+  if (!hasValidToken()) return redirectToLogin()
+  entryVisible.value = true
+}
+
+/** 关闭记账弹窗并通知当前页刷新数据。 */
+function onEntrySaved() {
+  entryVisible.value = false
+  emit('saved')
+}
+</script>
+
+<template>
+  <KratosTabBar v-if="!entry || !activeTab" :route="route" />
+  <view v-else class="ledger-tabs">
+    <view
+      v-for="tab in tabs"
+      :key="tab.id"
+      class="tab"
+      role="button"
+      :aria-label="tab.title"
+      :aria-current="tab.active ? 'page' : undefined"
+      @tap="tab.id === entry.id ? openEntry() : navigate(tab.path)"
+    >
+      <view v-if="tab.id === entry.id" class="action" aria-hidden="true">
+        <view class="plus" />
+        <view class="plus plus-vertical" />
+      </view>
+      <image v-else-if="tab.image" class="icon" mode="aspectFit" :src="tab.image" />
+      <text class="label" :class="{ active: tab.active || tab.id === entry.id }">{{
+        tab.title
+      }}</text>
+    </view>
+  </view>
+  <LedgerEntrySheet v-if="entryVisible" @close="entryVisible = false" @saved="onEntrySaved" />
+</template>
+
+<style scoped>
+.ledger-tabs,
+.tab {
+  overflow: visible;
+}
+.ledger-tabs {
+  position: fixed;
+  z-index: 999;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: row;
+  padding: 0 4px env(safe-area-inset-bottom);
+  border-top: 1px solid #dce8ee;
+  background: #ffffff;
+}
+.tab {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 58px;
+  min-width: 0;
+}
+.icon {
+  width: 23px;
+  height: 23px;
+}
+.label {
+  flex-shrink: 0;
+  max-width: 100%;
+  margin: 3px 0 6px;
+  overflow: hidden;
+  color: #5a7083;
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.active {
+  color: #027669;
+  font-weight: 600;
+}
+.action {
+  position: relative;
+  flex-shrink: 0;
+  width: 45px;
+  height: 45px;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: #039e8c;
+  box-shadow: 0 3px 9px rgba(3, 117, 104, 0.18);
+}
+.plus {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 21px;
+  height: 3px;
+  margin: -1.5px 0 0 -10.5px;
+  border-radius: 2px;
+  background: #fff;
+}
+.plus-vertical {
+  transform: rotate(90deg);
+}
+</style>

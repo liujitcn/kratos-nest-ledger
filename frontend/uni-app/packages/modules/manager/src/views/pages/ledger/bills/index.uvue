@@ -1,0 +1,339 @@
+<script setup lang="ts">
+import KratosEmpty from '@liujitcn/kratos-uni-app-core/components/KratosEmpty.uvue'
+import { onShow } from '@dcloudio/uni-app'
+import { t } from '@liujitcn/kratos-uni-app-core'
+import { useThemeStore } from '@liujitcn/kratos-uni-app-core/stores'
+import { computed, ref, watch } from 'vue'
+import LedgerBudgetSheet from '../../../../components/LedgerBudgetSheet.uvue'
+import LedgerEntrySheet from '../../../../components/LedgerEntrySheet.uvue'
+import LedgerMonthToolbar from '../../../../components/LedgerMonthToolbar.uvue'
+import LedgerPageFrame from '../../../../components/LedgerPageFrame.uvue'
+import LedgerPersonalOverview from '../../../../components/LedgerPersonalOverview.uvue'
+import LedgerSkeletonRows from '../../../../components/LedgerSkeletonRows.uvue'
+import LedgerTransactionList from '../../../../components/LedgerTransactionList.uvue'
+import { usePersonalLedger } from '../../../../composables/usePersonalLedger'
+import { LedgerTransactionDirection } from '../../../../rpc/manager/app/v1/ledger_transaction'
+import type { PickerChangeEvent } from '../../../../utils/ledger'
+import LedgerTabBar from '../components/LedgerTabBar.uvue'
+
+const themeStore = useThemeStore()
+const {
+  month,
+  today,
+  overview,
+  transactions,
+  showSkeleton,
+  errorMessage,
+  sheet,
+  selectedTransaction,
+  changeMonth,
+  refresh,
+  openTransaction,
+  openBudget,
+  closeSheet,
+  refreshAfterSave,
+} = usePersonalLedger()
+
+const directions = [
+  {
+    value: LedgerTransactionDirection.LEDGER_TRANSACTION_DIRECTION_UNSPECIFIED,
+    key: 'module.ledger.bills.all',
+  },
+  {
+    value: LedgerTransactionDirection.LEDGER_TRANSACTION_DIRECTION_EXPENSE,
+    key: 'module.ledger.categories.expense',
+  },
+  {
+    value: LedgerTransactionDirection.LEDGER_TRANSACTION_DIRECTION_INCOME,
+    key: 'module.ledger.categories.income',
+  },
+]
+const direction = ref(LedgerTransactionDirection.LEDGER_TRANSACTION_DIRECTION_UNSPECIFIED)
+const categoryId = ref<number>()
+const channelId = ref<number>()
+const hasFilters = computed(
+  () => !!direction.value || categoryId.value !== undefined || channelId.value !== undefined,
+)
+const directionItems = computed(() =>
+  direction.value
+    ? transactions.value.filter((item) => item.direction === direction.value)
+    : transactions.value,
+)
+
+/** 从实际流水取选项，保留已删除类目和渠道，按 ID 区分同名项目。 */
+const options = computed(() => {
+  const categories = new Map<number, string>()
+  const channels = new Map<number, string>()
+  for (const item of directionItems.value) {
+    categories.set(item.category_id, item.category_name)
+    channels.set(
+      item.payment_channel_id,
+      item.payment_channel_name || t('module.ledger.bills.no_channel'),
+    )
+  }
+  return {
+    categories: [
+      { id: undefined, name: t('module.ledger.bills.all_categories') },
+      ...Array.from(categories, ([id, name]) => ({ id, name })),
+    ],
+    channels: [
+      { id: undefined, name: t('module.ledger.bills.all_channels') },
+      ...Array.from(channels, ([id, name]) => ({ id, name })),
+    ],
+  }
+})
+const categoryIndex = computed(() =>
+  options.value.categories.findIndex((item) => item.id === categoryId.value),
+)
+const channelIndex = computed(() =>
+  options.value.channels.findIndex((item) => item.id === channelId.value),
+)
+
+/** 仅筛选流水与每日小计，不改变月度概览及预算。 */
+const visibleItems = computed(() =>
+  directionItems.value.filter(
+    (item) =>
+      (categoryId.value === undefined || item.category_id === categoryId.value) &&
+      (channelId.value === undefined || item.payment_channel_id === channelId.value),
+  ),
+)
+
+onShow(() => {
+  void refresh()
+})
+
+watch(month, resetFilters)
+// 切换方向或编辑账目后，已不存在的选项不再限制列表。
+watch(options, () => {
+  if (categoryIndex.value < 0) categoryId.value = undefined
+  if (channelIndex.value < 0) channelId.value = undefined
+})
+
+/** 将选择器下标转换为稳定的类目或渠道 ID。 */
+function changeFilter(type: 'category' | 'channel', event: PickerChangeEvent) {
+  const index = Number(event.detail.value)
+  if (type === 'category') categoryId.value = options.value.categories[index]?.id
+  else channelId.value = options.value.channels[index]?.id
+}
+
+/** 清除当前月份的收支、类目和渠道筛选条件。 */
+function resetFilters() {
+  direction.value = LedgerTransactionDirection.LEDGER_TRANSACTION_DIRECTION_UNSPECIFIED
+  categoryId.value = undefined
+  channelId.value = undefined
+}
+</script>
+
+<template>
+  <LedgerPageFrame
+    :title="t('module.ledger.bills.title')"
+    :error-message="errorMessage"
+    :style="{ backgroundColor: themeStore.colors.background, color: themeStore.colors.text }"
+  >
+    <template #nav-action>
+      <LedgerMonthToolbar :month="month" :today="today" @change-month="changeMonth" />
+    </template>
+    <LedgerPersonalOverview
+      :month="month"
+      :today="today"
+      :loading="showSkeleton"
+      :overview="overview"
+      :transactions="transactions"
+      @edit-budget="openBudget"
+    />
+    <button v-if="errorMessage" class="bills-link" @tap="refresh()">
+      {{ t('module.ledger.fixed.retry') }}
+    </button>
+    <template v-if="showSkeleton">
+      <view class="bills-filters" aria-hidden="true">
+        <view class="skeleton bills-filter-placeholder" />
+        <view class="bills-pickers">
+          <view class="skeleton bills-filter-placeholder" />
+          <view class="skeleton bills-filter-placeholder" />
+        </view>
+      </view>
+      <view class="skeleton-heading" aria-hidden="true">
+        <view class="skeleton skeleton-label" />
+        <view class="skeleton bills-totals-placeholder" />
+      </view>
+      <view class="k-glass"><LedgerSkeletonRows icon /></view>
+    </template>
+    <template v-else-if="transactions.length">
+      <view class="bills-filters">
+        <view class="k-pills bills-tabs">
+          <button
+            v-for="option in directions"
+            :key="option.value"
+            class="k-pills__item bills-tab"
+            :class="{ 'k-pills__item--on': direction === option.value }"
+            :aria-pressed="direction === option.value"
+            hover-class="none"
+            @tap="direction = option.value"
+          >
+            {{ t(option.key) }}
+          </button>
+        </view>
+        <view class="bills-pickers">
+          <picker
+            class="bills-picker"
+            :range="options.categories"
+            range-key="name"
+            :value="categoryIndex"
+            @change="changeFilter('category', $event)"
+          >
+            <view class="bills-choice" :class="{ 'bills-choice--on': categoryId !== undefined }">
+              <text class="bills-choice-text">{{ options.categories[categoryIndex]?.name }}</text>
+              <uni-icons
+                type="down"
+                size="12"
+                :color="themeStore.colors.textMuted"
+                aria-hidden="true"
+              />
+            </view>
+          </picker>
+          <picker
+            class="bills-picker"
+            :range="options.channels"
+            range-key="name"
+            :value="channelIndex"
+            @change="changeFilter('channel', $event)"
+          >
+            <view class="bills-choice" :class="{ 'bills-choice--on': channelId !== undefined }">
+              <text class="bills-choice-text">{{ options.channels[channelIndex]?.name }}</text>
+              <uni-icons
+                type="down"
+                size="12"
+                :color="themeStore.colors.textMuted"
+                aria-hidden="true"
+              />
+            </view>
+          </picker>
+          <button v-if="hasFilters" class="bills-link" @tap="resetFilters">
+            {{ t('module.ledger.bills.reset') }}
+          </button>
+        </view>
+      </view>
+      <LedgerTransactionList
+        v-if="visibleItems.length"
+        bills
+        :items="visibleItems"
+        :today="today"
+        @select="openTransaction"
+      />
+      <KratosEmpty v-else icon="search" :title="t('module.ledger.entry.no_results')" />
+    </template>
+    <KratosEmpty v-else-if="overview" icon="list" :title="t('module.ledger.bills.empty')" />
+    <template #overlay>
+      <LedgerTabBar view-key="LEDGER_HOME" @saved="refresh" />
+      <LedgerEntrySheet
+        v-if="sheet === 'entry'"
+        :transaction="selectedTransaction"
+        @close="closeSheet"
+        @saved="refreshAfterSave"
+      />
+      <LedgerBudgetSheet
+        v-else-if="sheet === 'budget'"
+        :month="month"
+        :amount="overview?.budget ?? 0"
+        @close="closeSheet"
+        @saved="refreshAfterSave"
+      />
+    </template>
+  </LedgerPageFrame>
+</template>
+
+<style lang="scss" scoped>
+@use '../../../../styles/ledger-skeleton';
+
+.bills-totals-placeholder {
+  width: 48%;
+}
+.bills-picker,
+.bills-filter-placeholder {
+  flex-grow: 1;
+  width: 76px;
+}
+.bills-filter-placeholder {
+  height: 40px;
+  border-radius: 8px;
+}
+.bills-filters > .bills-filter-placeholder {
+  flex-basis: 132px;
+}
+.bills-filters,
+.bills-choice {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+.bills-choice {
+  min-height: 38px;
+  border: 1px solid var(--kratos-color-border);
+  border-radius: 8px;
+  background: var(--kratos-color-surface);
+}
+.bills-link {
+  padding: 0 4px;
+  line-height: 38px;
+  font-size: 13px;
+  color: var(--kratos-color-primary);
+  background: transparent;
+}
+.bills-tab::after,
+.bills-link::after {
+  border: 0;
+}
+.bills-filters {
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.bills-tabs {
+  display: flex;
+  flex-grow: 1;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 8px;
+}
+.bills-tab {
+  flex-grow: 1;
+  margin: 0;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 32px;
+  white-space: nowrap;
+  background: transparent;
+}
+.bills-tab.k-pills__item--on {
+  background: var(--kratos-color-primary);
+}
+.bills-pickers {
+  display: flex;
+  flex-direction: row;
+  flex-grow: 1;
+  flex-shrink: 0;
+  gap: 6px;
+}
+.bills-pickers .bills-link {
+  margin: 0;
+  flex-shrink: 0;
+}
+.bills-choice {
+  justify-content: center;
+  padding: 0 6px;
+  gap: 2px;
+  color: var(--kratos-color-text-muted);
+}
+.bills-choice--on {
+  border-color: var(--kratos-color-primary);
+  color: var(--kratos-color-primary);
+}
+.bills-choice-text {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+</style>

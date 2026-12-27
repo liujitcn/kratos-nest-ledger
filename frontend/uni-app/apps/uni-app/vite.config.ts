@@ -10,8 +10,9 @@ import {
   type UserConfig,
 } from '@liujitcn/kratos-uni-app-core/vite'
 const workspaceRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
-const coreRoot = resolve(workspaceRoot, 'node_modules/@liujitcn/kratos-uni-app-core')
-const systemRoot = resolve(workspaceRoot, 'node_modules/@liujitcn/kratos-uni-app-system')
+const appRoot = resolve(dirname(fileURLToPath(import.meta.url)))
+const coreRoot = resolve(appRoot, 'node_modules/@liujitcn/kratos-uni-app-core')
+const systemRoot = resolve(appRoot, 'node_modules/@liujitcn/kratos-uni-app-system')
 
 function resolveHttpsOptions(env: Record<string, string>, root: string) {
   if (env.VITE_APP_HTTPS !== 'true') return undefined
@@ -41,9 +42,23 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
     envDir: workspaceRoot,
     resolve: {
       preserveSymlinks: true,
+      dedupe: ['vue', 'pinia', '@dcloudio/uni-ui', '@liujitcn/kratos-uni-app-core'],
       alias: [
         { find: '@', replacement: resolve(coreRoot, 'src') },
         { find: '@system', replacement: resolve(systemRoot, 'src') },
+        // H5 开发时监听业务源码，其他平台仍按包路径生成页面。
+        ...(mode === 'development-h5'
+          ? [
+              {
+                find: /^@manager\/uni-app-module$/,
+                replacement: resolve(workspaceRoot, 'packages/modules/manager/src/index.mjs'),
+              },
+              {
+                find: '@manager/uni-app-module/views',
+                replacement: resolve(workspaceRoot, 'packages/modules/manager/src/views'),
+              },
+            ]
+          : []),
       ],
     },
     define: {
@@ -56,6 +71,13 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
       'import.meta.env.VITE_APP_STATIC_API': JSON.stringify(env.VITE_APP_STATIC_API || ''),
       'import.meta.env.VITE_APP_STATIC_URL': JSON.stringify(env.VITE_APP_STATIC_URL || ''),
     },
+    optimizeDeps: {
+      exclude: [
+        '@liujitcn/kratos-uni-app-core',
+        '@liujitcn/kratos-uni-app-system',
+        '@manager/uni-app-module',
+      ],
+    },
     server: {
       host: '0.0.0.0',
       port: Number(env.VITE_APP_PORT || 5004),
@@ -66,6 +88,7 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
           target: devEnv.VITE_APP_API_URL,
           ...apiProxyOptions,
         },
+        '/data/': { changeOrigin: true, target: devEnv.VITE_APP_API_URL, ...apiProxyOptions },
         '/events': { changeOrigin: true, target: devEnv.VITE_APP_API_URL, ...apiProxyOptions },
       },
     },

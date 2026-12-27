@@ -1,0 +1,224 @@
+<script setup lang="ts">
+import { onShow } from '@dcloudio/uni-app'
+import { useI18n } from '@liujitcn/kratos-uni-app-core'
+import { useThemeStore, useUserStore } from '@liujitcn/kratos-uni-app-core/stores'
+import KratosMyPage from '@liujitcn/kratos-uni-app-system/components/KratosMyPage.uvue'
+import { computed, ref } from 'vue'
+import LedgerBudgetSheet from '../../../../components/LedgerBudgetSheet.uvue'
+import LedgerIcon from '../../../../components/LedgerIcon.uvue'
+import type { GetLedgerBudgetResponse } from '../../../../rpc/manager/app/v1/ledger_budget'
+import type { LedgerCategoryItem } from '../../../../rpc/manager/app/v1/ledger_category'
+import type { LedgerFixedRuleItem } from '../../../../rpc/manager/app/v1/ledger_fixed_rule'
+import type { LedgerPaymentChannelItem } from '../../../../rpc/manager/app/v1/ledger_payment_channel'
+import { localDateKey, money } from '../../../../utils/ledger'
+import {
+  getPersonalBudget,
+  listFixedRules,
+  listLedgerCategories,
+  listLedgerChannels,
+} from '../../../../utils/ledger-data'
+import { openLedgerSettings } from '../../../../utils/ledger-navigation'
+import LedgerTabBar from '../components/LedgerTabBar.uvue'
+
+const { t } = useI18n()
+const userStore = useUserStore()
+const themeStore = useThemeStore()
+const month = ref(localDateKey().slice(0, 7))
+const budgetVisible = ref(false)
+const categories = ref<LedgerCategoryItem[]>()
+const channels = ref<LedgerPaymentChannelItem[]>()
+const fixedRules = ref<LedgerFixedRuleItem[]>()
+const budget = ref<GetLedgerBudgetResponse>()
+const loading = ref(true)
+let requestSeq = 0
+
+const entries = computed(() => [
+  {
+    icon: 'receipt',
+    title: t('module.ledger.mine.categories'),
+    summary: categories.value
+      ? t('module.ledger.mine.categories_summary', {
+          system: categories.value.filter((item) => item.owner_type === 1).length,
+          custom: categories.value.filter((item) => item.owner_type === 2).length,
+        })
+      : '',
+    open: () => openLedgerSettings('LEDGER_CATEGORIES'),
+  },
+  {
+    icon: 'wallet',
+    title: t('module.ledger.mine.channels'),
+    summary: channels.value
+      ? t('module.ledger.mine.channels_summary', {
+          system: channels.value.filter((item) => item.owner_type === 1).length,
+          custom: channels.value.filter((item) => item.owner_type === 2).length,
+        })
+      : '',
+    open: () => openLedgerSettings('LEDGER_CHANNELS'),
+  },
+  {
+    icon: 'chart',
+    title: t('module.ledger.mine.budget'),
+    summary: budget.value
+      ? t('module.ledger.mine.budget_summary', {
+          total: money(budget.value.amount),
+          daily: money(budget.value.daily_available),
+        })
+      : '',
+    open: openBudget,
+  },
+  {
+    icon: 'repeat',
+    title: t('module.ledger.mine.fixed'),
+    summary: fixedRules.value
+      ? t('module.ledger.mine.fixed_summary', {
+          count: fixedRules.value.filter((item) => item.enabled).length,
+        })
+      : '',
+    open: () => openLedgerSettings('LEDGER_FIXED'),
+  },
+])
+
+onShow(() => {
+  if (!userStore.isAuthenticated()) return
+  const currentMonth = localDateKey().slice(0, 7)
+  if (month.value !== currentMonth) {
+    month.value = currentMonth
+    budget.value = undefined
+  }
+  void loadSummaries()
+})
+
+/** 刷新账本摘要，单项请求失败时保留对应功能入口。 */
+async function loadSummaries() {
+  const seq = ++requestSeq
+  loading.value = true
+  const [categoryResult, channelResult, budgetResult, ruleResult] = await Promise.allSettled([
+    listLedgerCategories(),
+    listLedgerChannels(),
+    getPersonalBudget(month.value),
+    listFixedRules(),
+  ])
+  if (seq !== requestSeq) return
+  loading.value = false
+  categories.value = categoryResult.status === 'fulfilled' ? categoryResult.value : undefined
+  channels.value = channelResult.status === 'fulfilled' ? channelResult.value : undefined
+  budget.value = budgetResult.status === 'fulfilled' ? budgetResult.value : undefined
+  fixedRules.value = ruleResult.status === 'fulfilled' ? ruleResult.value : undefined
+}
+
+/** 从摘要打开预算弹窗，缺少预算数据时先读取当前月。 */
+async function openBudget() {
+  if (!budget.value) {
+    try {
+      budget.value = await getPersonalBudget(month.value)
+    } catch (error) {
+      uni.showToast({
+        title: error instanceof Error ? error.message : t('module.ledger.mine.budget_load_failed'),
+        icon: 'none',
+      })
+      return
+    }
+  }
+  budgetVisible.value = true
+}
+
+/** 记账或保存预算后刷新本月预算和日均可用金额。 */
+async function refreshBudget() {
+  budgetVisible.value = false
+  try {
+    budget.value = await getPersonalBudget(month.value)
+  } catch {
+    // 摘要加载失败时清空旧值，下次打开弹窗会重新查询。
+    budget.value = undefined
+  }
+}
+</script>
+
+<template>
+  <view>
+    <KratosMyPage>
+      <template #extensions>
+        <view v-if="userStore.isAuthenticated()" class="ledger-mine-group">
+          <view class="k-glass">
+            <view
+              v-for="entry in entries"
+              :key="entry.icon"
+              class="ledger-mine-row"
+              hover-class="ledger-mine-row--active"
+              @tap="entry.open()"
+            >
+              <view class="k-set-row__icon ledger-mine-icon">
+                <LedgerIcon :name="entry.icon" :size="18" :color="themeStore.colors.primary" />
+              </view>
+              <view class="ledger-mine-copy">
+                <text class="k-set-row__title">{{ entry.title }}</text>
+                <text v-if="entry.summary" class="ledger-mine-summary">{{ entry.summary }}</text>
+                <view v-else-if="loading" class="skeleton mine-placeholder" aria-hidden="true" />
+              </view>
+              <view class="k-set-row__arrow"></view>
+            </view>
+          </view>
+        </view>
+      </template>
+    </KratosMyPage>
+    <LedgerTabBar view-key="LEDGER_MINE" @saved="refreshBudget" />
+    <LedgerBudgetSheet
+      v-if="budgetVisible && budget"
+      :month="month"
+      :amount="budget.amount"
+      @close="budgetVisible = false"
+      @saved="refreshBudget"
+    />
+  </view>
+</template>
+
+<style lang="scss" scoped>
+@use '../../../../styles/ledger-skeleton';
+
+.mine-placeholder {
+  width: 58%;
+  height: 22rpx;
+  margin: 6rpx 0;
+}
+
+.ledger-mine-group {
+  padding-bottom: 24rpx;
+}
+
+.ledger-mine-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 24rpx;
+  padding: 22rpx 32rpx 22rpx 24rpx;
+  border-top: 1px solid var(--kratos-color-border);
+}
+
+.ledger-mine-row:first-child {
+  border-top: 0;
+}
+
+.ledger-mine-row--active,
+.ledger-mine-icon {
+  background: var(--kratos-color-primary-soft);
+}
+
+.ledger-mine-icon {
+  width: 68rpx;
+  height: 68rpx;
+}
+
+.ledger-mine-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4rpx;
+  min-width: 0;
+}
+
+.ledger-mine-summary {
+  color: var(--kratos-color-text-muted);
+  font-size: 24rpx;
+  line-height: 1.45;
+}
+</style>

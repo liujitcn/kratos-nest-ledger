@@ -1,0 +1,106 @@
+<script setup lang="ts">
+import { t } from '@liujitcn/kratos-uni-app-core'
+import { ref } from 'vue'
+import { defLedgerTransactionHistoryService } from '../api/manager/app/v1/ledger_transaction_history'
+import type { LedgerTransactionHistoryItem } from '../rpc/manager/app/v1/ledger_transaction_history'
+import { LedgerTransactionHistoryAction } from '../rpc/manager/common/v1/common'
+import { money } from '../utils/ledger'
+import LedgerSkeletonRows from './LedgerSkeletonRows.uvue'
+
+const props = defineProps<{ transactionId: number }>()
+const expanded = ref(false)
+const loading = ref(false)
+const failed = ref(false)
+const rows = ref<LedgerTransactionHistoryItem[]>([])
+const nextToken = ref('')
+const actions: Record<number, string> = {
+  [LedgerTransactionHistoryAction.LEDGER_TRANSACTION_HISTORY_ACTION_CREATE]:
+    'module.ledger.history.created',
+  [LedgerTransactionHistoryAction.LEDGER_TRANSACTION_HISTORY_ACTION_UPDATE]:
+    'module.ledger.history.updated',
+  [LedgerTransactionHistoryAction.LEDGER_TRANSACTION_HISTORY_ACTION_DELETE]:
+    'module.ledger.history.deleted',
+}
+
+/** 仅显示快照中的金额，兼容旧记录为空或未保存金额的情况。 */
+function snapshotAmount(snapshot: string) {
+  if (!snapshot) return ''
+  try {
+    const value = JSON.parse(snapshot)?.amount
+    return typeof value === 'number' ? money(value) : ''
+  } catch {
+    return ''
+  }
+}
+
+/** 仅在金额有变化时展示前后对照。 */
+function amountChange(item: LedgerTransactionHistoryItem) {
+  const before = snapshotAmount(item.before_snapshot)
+  const after = snapshotAmount(item.after_snapshot)
+  return before && after && before !== after ? before + ' → ' + after : after || before
+}
+
+/** 首次展开时读取历史，翻页失败时保留已有记录和游标。 */
+async function loadHistory() {
+  if (loading.value) return
+  loading.value = true
+  failed.value = false
+  try {
+    const page = await defLedgerTransactionHistoryService.ListHistories({
+      transaction_id: props.transactionId,
+      page_size: 10,
+      page_token: nextToken.value,
+    })
+    rows.value.push(...(page.items ?? []))
+    nextToken.value = page.next_page_token ?? ''
+  } catch (error) {
+    failed.value = true
+    uni.showToast({
+      title: error instanceof Error ? error.message : t('common.message.request_error'),
+      icon: 'none',
+    })
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 收起历史保留已读页和未保存的编辑内容。 */
+function toggleHistory() {
+  expanded.value = !expanded.value
+  if (expanded.value && !rows.value.length) void loadHistory()
+}
+</script>
+
+<template>
+  <button class="btn-secondary" :aria-expanded="expanded" @tap="toggleHistory">
+    {{ t(expanded ? 'module.ledger.history.hide' : 'module.ledger.history.title') }}
+  </button>
+  <view v-if="expanded" class="history">
+    <view v-for="item in rows" :key="item.id" class="history-row">
+      <text class="field-label"
+        >{{ t(actions[item.action] || 'module.ledger.history.title') }} ·
+        {{ item.changed_at }}</text
+      >
+      <text class="hint-text">{{ amountChange(item) }}</text>
+      <text v-if="item.change_reason" class="hint-text">{{ item.change_reason }}</text>
+    </view>
+    <LedgerSkeletonRows v-if="loading && !rows.length" :rows="2" />
+    <text v-else-if="loading" class="hint-text">{{ t('core.status.loading') }}</text>
+    <button v-else-if="failed || nextToken" class="btn-secondary" @tap="loadHistory">
+      {{ t(failed ? 'module.ledger.fixed.retry' : 'module.ledger.fixed.more') }}
+    </button>
+    <text v-else-if="!rows.length" class="hint-text">{{ t('module.ledger.history.empty') }}</text>
+  </view>
+</template>
+
+<style lang="scss" scoped>
+@use '../styles/ledger-shared';
+
+.history,
+.history-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 8px;
+}
+</style>

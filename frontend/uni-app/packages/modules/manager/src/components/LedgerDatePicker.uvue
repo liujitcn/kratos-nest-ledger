@@ -1,0 +1,111 @@
+<script setup lang="ts">
+// #ifdef H5
+import { getCurrentLocale } from '@liujitcn/kratos-uni-app-core'
+import { ref } from 'vue'
+// #endif
+import { computed } from 'vue'
+
+const props = withDefaults(
+  defineProps<{ value: string; end: string; fields?: 'year' | 'month' | 'day' }>(),
+  { fields: 'day' },
+)
+const emit = defineEmits<{ change: [value: string] }>()
+const selected = computed(() => (props.value > props.end ? props.end : props.value))
+
+// #ifdef H5
+// H5 日期滚轮仍展示截止日之后的选项，改用联动列，保留原有的 150 年历史范围。
+const draft = ref<number[]>()
+const limit = computed(() => props.end.split('-').map(Number))
+const firstYear = computed(() => Math.min(limit.value[0] - 150, Number(selected.value.slice(0, 4))))
+const years = computed(() => {
+  const format = new Intl.DateTimeFormat(getCurrentLocale(), { year: 'numeric' })
+  return Array.from({ length: limit.value[0] - firstYear.value + 1 }, (_, index) =>
+    format.format(new Date(firstYear.value + index, 0, 1)),
+  )
+})
+const columns = computed(() => {
+  const [year, month = 1, day = 1] = selected.value.split('-').map(Number)
+  const [y, m, d] = draft.value ?? [year - firstYear.value, month - 1, day - 1]
+  const indices = [y]
+  const options = [years.value]
+  if (props.fields === 'year') return { indices, options }
+
+  const [lastYear, lastMonth, lastDay] = limit.value
+  const currentYear = firstYear.value + y
+  const months = currentYear === lastYear ? lastMonth : 12
+  const currentMonth = Math.min(m + 1, months)
+  const locale = getCurrentLocale()
+  const monthFormat = new Intl.DateTimeFormat(locale, {
+    month: locale === 'en-US' ? 'short' : '2-digit',
+  })
+  options.push(
+    Array.from({ length: months }, (_, i) => monthFormat.format(new Date(currentYear, i, 1))),
+  )
+  indices.push(currentMonth - 1)
+  if (props.fields === 'month') return { indices, options }
+
+  const days =
+    currentYear === lastYear && currentMonth === lastMonth
+      ? lastDay
+      : new Date(currentYear, currentMonth, 0).getDate()
+  const dayFormat = new Intl.DateTimeFormat(locale, { day: '2-digit' })
+  options.push(
+    Array.from({ length: days }, (_, i) =>
+      dayFormat.format(new Date(currentYear, currentMonth - 1, i + 1)),
+    ),
+  )
+  indices.push(Math.min(d, days - 1))
+  return { indices, options }
+})
+
+/** 滚动年月时同步缩短后续列，取消选择时不改变账本日期。 */
+function changeColumn(event: { detail: { column: number; value: number } }) {
+  const next = [...columns.value.indices]
+  next[event.detail.column] = event.detail.value
+  draft.value = next
+}
+
+/** 将各列下标转换为与原生日期选择器一致的日期键。 */
+function confirmDate() {
+  const [year, ...rest] = columns.value.indices
+  const date = [firstYear.value + year, ...rest.map((index) => String(index + 1).padStart(2, '0'))]
+  draft.value = undefined
+  emit('change', date.join('-'))
+}
+// #endif
+</script>
+
+<template>
+  <!-- #ifdef H5 -->
+  <picker
+    mode="multiSelector"
+    :range="columns.options"
+    :value="columns.indices"
+    @columnchange="changeColumn"
+    @cancel="draft = undefined"
+    @change="confirmDate"
+  >
+    <slot />
+  </picker>
+  <!-- #endif -->
+  <!-- #ifndef H5 -->
+  <picker
+    mode="date"
+    :fields="fields"
+    :value="selected"
+    :end="end"
+    @change="emit('change', $event.detail.value)"
+  >
+    <slot />
+  </picker>
+  <!-- #endif -->
+</template>
+
+<style scoped>
+/* #ifdef H5 */
+/* H5 将滚轮挂到页面外，需要盖住记账弹窗和底栏。 */
+:global(uni-page ~ .uni-picker-container[class*='uni-multiSelector-']) {
+  z-index: 1001;
+}
+/* #endif */
+</style>

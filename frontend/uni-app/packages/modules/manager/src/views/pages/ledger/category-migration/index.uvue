@@ -1,0 +1,413 @@
+<script setup lang="ts">
+import { onLoad } from '@dcloudio/uni-app'
+import { navigateAppView, t } from '@liujitcn/kratos-uni-app-core'
+import { computed, ref } from 'vue'
+import { defLedgerCategoryMigrationService } from '../../../../api/manager/app/v1/ledger_category_migration'
+import LedgerIcon from '../../../../components/LedgerIcon.uvue'
+import LedgerPageFrame from '../../../../components/LedgerPageFrame.uvue'
+import type { LedgerCategoryItem } from '../../../../rpc/manager/app/v1/ledger_category'
+import {
+  LedgerCategoryMigrationMode,
+  type CreateLedgerCategoryMigrationResponse,
+  type GetLedgerCategoryMigrationResponse,
+} from '../../../../rpc/manager/app/v1/ledger_category_migration'
+import { OwnerType, Status } from '../../../../rpc/manager/common/v1/common'
+import {
+  LedgerTransactionDirection,
+  LedgerTransactionScope,
+  type LedgerTransactionListItem,
+} from '../../../../rpc/manager/app/v1/ledger_transaction'
+import { dateKey, formatFen, localDateKey, type PickerChangeEvent } from '../../../../utils/ledger'
+import { listLedgerCategories, listMonthlyTransactions } from '../../../../utils/ledger-data'
+import LedgerTabBar from '../components/LedgerTabBar.uvue'
+
+const sourceId = ref(0)
+const targetId = ref(0)
+const mode = ref<'all' | 'selected'>('all')
+const selectedIds = ref<number[]>([])
+const categories = ref<LedgerCategoryItem[]>([])
+const entries = ref<LedgerTransactionListItem[]>([])
+const loading = ref(true)
+const submitting = ref(false)
+const errorMessage = ref('')
+const completed = ref<CreateLedgerCategoryMigrationResponse>()
+const detail = ref<GetLedgerCategoryMigrationResponse>()
+const loadingDetail = ref(false)
+let requestSeq = 0
+let lastPayload = ''
+let requestId = ''
+
+const source = computed(() => categories.value.find((item) => item.id === sourceId.value))
+const targets = computed(() => {
+  const current = source.value
+  if (!current) return []
+  return categories.value.filter(
+    (item) =>
+      item.direction === current.direction &&
+      item.id !== current.id &&
+      item.status === Status.STATUS_ACTIVE &&
+      (item.owner_type === OwnerType.OWNER_TYPE_SYSTEM ||
+        item.owner_type === OwnerType.OWNER_TYPE_USER),
+  )
+})
+const targetIndex = computed(() =>
+  Math.max(
+    0,
+    targets.value.findIndex((item) => item.id === targetId.value),
+  ),
+)
+const targetName = computed(() => targets.value[targetIndex.value]?.name ?? '')
+const submitDisabled = computed(
+  () => loading.value || !!errorMessage.value || submitting.value || !targetId.value,
+)
+
+onLoad((options) => {
+  sourceId.value = Number(options?.category_id)
+  void loadMigration()
+})
+
+/** 加载迁移数据，记账后刷新流水时保留迁移目标和手动勾选范围。 */
+async function loadMigration() {
+  const seq = ++requestSeq
+  loading.value = true
+  errorMessage.value = ''
+  try {
+    if (!Number.isSafeInteger(sourceId.value) || sourceId.value <= 0) {
+      errorMessage.value = t('module.ledger.migration.source_missing')
+      return
+    }
+    const [items, records] = await Promise.all([
+      listLedgerCategories(),
+      listMonthlyTransactions(
+        localDateKey().slice(0, 7),
+        LedgerTransactionScope.LEDGER_TRANSACTION_SCOPE_PERSONAL,
+        sourceId.value,
+      ),
+    ])
+    if (seq !== requestSeq) return
+    categories.value = items
+    if (!source.value) {
+      errorMessage.value = t('module.ledger.migration.source_missing')
+      return
+    }
+    entries.value = records
+    const ids = records.map((item) => item.id)
+    if (mode.value === 'selected') {
+      const available = new Set(ids)
+      selectedIds.value = selectedIds.value.filter((id) => available.has(id))
+    } else {
+      selectedIds.value = ids
+    }
+    targetId.value = targets.value[targetIndex.value]?.id ?? 0
+  } catch (error) {
+    if (seq !== requestSeq) return
+    errorMessage.value =
+      error instanceof Error ? error.message : t('module.ledger.migration.load_failed')
+  } finally {
+    if (seq === requestSeq) loading.value = false
+  }
+}
+
+/** 返回类目页，直接打开迁移页时通过视图键返回。 */
+function goBack() {
+  uni.navigateBack({ fail: () => navigateAppView('LEDGER_CATEGORIES') })
+}
+
+/** 切换迁移范围，首次选择部分流水时默认勾选已加载的流水。 */
+function setMode(next: 'all' | 'selected') {
+  mode.value = next
+  if (next === 'selected' && selectedIds.value.length === 0) {
+    selectedIds.value = entries.value.map((item) => item.id)
+  }
+}
+
+/** 切换单笔流水的选中状态。 */
+function toggleEntry(id: number) {
+  selectedIds.value = selectedIds.value.includes(id)
+    ? selectedIds.value.filter((item) => item !== id)
+    : [...selectedIds.value, id]
+}
+
+/** 选择同方向的目标类目。 */
+function onTargetChange(event: PickerChangeEvent) {
+  const item = targets.value[Number(event.detail.value)]
+  if (item) targetId.value = item.id
+}
+
+/** 提交迁移，同一批次重试沿用请求号。 */
+async function submitMigration() {
+  if (submitDisabled.value || completed.value) return
+  const all = mode.value === 'all'
+  const ids = all ? [] : selectedIds.value
+  if (!all && ids.length === 0) {
+    uni.showToast({
+      title: t('module.ledger.migration.select_required'),
+      icon: 'none',
+    })
+    return
+  }
+  submitting.value = true
+  try {
+    const payload = JSON.stringify([targetId.value, mode.value, ids])
+    if (payload !== lastPayload) {
+      lastPayload = payload
+      requestId = 'mig-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8)
+    }
+    completed.value = await defLedgerCategoryMigrationService.CreateMigration({
+      migration: {
+        source_category_id: sourceId.value,
+        target_category_id: targetId.value,
+        mode: all
+          ? LedgerCategoryMigrationMode.LEDGER_CATEGORY_MIGRATION_MODE_ALL
+          : LedgerCategoryMigrationMode.LEDGER_CATEGORY_MIGRATION_MODE_SELECTED,
+        transaction_ids: ids,
+        request_id: requestId,
+      },
+    })
+  } catch (error) {
+    uni.showToast({
+      title: error instanceof Error ? error.message : t('module.ledger.migration.save_failed'),
+      icon: 'none',
+    })
+  } finally {
+    submitting.value = false
+  }
+}
+
+/** 仅在用户展开时查询已完成的批次，失败时保留提交结果。 */
+async function loadDetail() {
+  if (!completed.value || loadingDetail.value) return
+  loadingDetail.value = true
+  try {
+    detail.value = await defLedgerCategoryMigrationService.GetMigration({
+      migration_id: completed.value.migration_id,
+    })
+  } catch (error) {
+    uni.showToast({
+      title: error instanceof Error ? error.message : t('common.message.request_error'),
+      icon: 'none',
+    })
+  } finally {
+    loadingDetail.value = false
+  }
+}
+</script>
+
+<template>
+  <LedgerPageFrame
+    :title="t('module.ledger.migration.title')"
+    :error-message="errorMessage"
+    back
+    @back="goBack"
+  >
+    <button v-if="errorMessage && sourceId > 0" class="btn-secondary" @tap="loadMigration">
+      {{ t('module.ledger.fixed.retry') }}
+    </button>
+    <view
+      v-if="loading && !source"
+      class="panel migration-panel"
+      role="status"
+      :aria-label="t('core.status.loading')"
+    >
+      <view class="skeleton migration-placeholder migration-summary" />
+      <view class="field">
+        <text class="field-label">{{ t('module.ledger.migration.target') }}</text>
+        <view class="skeleton skeleton-label migration-target" />
+      </view>
+      <view class="field field--block">
+        <text class="field-label">{{ t('module.ledger.migration.scope') }}</text>
+        <view class="skeleton migration-placeholder seg--inline" />
+      </view>
+      <view class="skeleton migration-placeholder migration-hint" />
+      <view class="skeleton migration-placeholder migration-submit" />
+    </view>
+    <view v-else-if="completed" class="panel migration-panel">
+      <text class="field-label">{{
+        t('module.ledger.migration.saved', { count: completed.success_count })
+      }}</text>
+      <button v-if="!detail" class="btn-secondary" :disabled="loadingDetail" @tap="loadDetail">
+        {{ t(loadingDetail ? 'core.status.loading' : 'module.ledger.migration.details') }}
+      </button>
+      <view v-else class="migration-list">
+        <text class="hint-text">{{
+          t('module.ledger.migration.summary', {
+            total: detail.total_count,
+            failed: detail.failed_count,
+          })
+        }}</text>
+        <view v-for="item in detail.items" :key="item.transaction_id" class="migration-item">
+          <text class="migration-item-text">{{
+            t('module.ledger.migration.transaction', { id: item.transaction_id })
+          }}</text>
+          <text class="migration-item-text">{{
+            item.error_message || t('module.ledger.migration.done')
+          }}</text>
+        </view>
+      </view>
+      <button class="btn-primary" @tap="goBack">{{ t('common.action.confirm') }}</button>
+    </view>
+    <view v-else-if="source" class="panel migration-panel">
+      <view class="hint">
+        <text class="hint-text">
+          {{
+            t('module.ledger.migration.source_summary', {
+              name: source.name,
+              count: entries.length,
+            })
+          }}
+        </text>
+      </view>
+      <template v-if="targets.length">
+        <view class="field">
+          <text class="field-label">{{ t('module.ledger.migration.target') }}</text>
+          <picker :range="targets" range-key="name" :value="targetIndex" @change="onTargetChange">
+            <view class="select-box">
+              <text class="select-box-text">{{ targetName }}</text>
+            </view>
+          </picker>
+        </view>
+        <view class="field field--block">
+          <text class="field-label">{{ t('module.ledger.migration.scope') }}</text>
+          <view class="seg seg--inline">
+            <view class="seg-btn" :class="{ 'seg-btn--on': mode === 'all' }" @tap="setMode('all')">
+              <text class="seg-btn-text">{{ t('module.ledger.migration.all') }}</text>
+            </view>
+            <view
+              class="seg-btn"
+              :class="{ 'seg-btn--on': mode === 'selected' }"
+              @tap="setMode('selected')"
+            >
+              <text class="seg-btn-text">{{ t('module.ledger.migration.selected') }}</text>
+            </view>
+          </view>
+        </view>
+        <view v-if="mode === 'selected'" class="migration-list">
+          <view
+            v-for="item in entries"
+            :key="item.id"
+            class="migration-item"
+            @tap="toggleEntry(item.id)"
+          >
+            <view
+              class="migration-check"
+              :class="{ 'migration-check--on': selectedIds.includes(item.id) }"
+            >
+              <LedgerIcon
+                v-if="selectedIds.includes(item.id)"
+                name="check"
+                :size="12"
+                color="#ffffff"
+              />
+            </view>
+            <text class="migration-item-text"
+              >{{ dateKey(item.occurred_at).slice(5) }} · {{ item.category_name }}</text
+            >
+            <text class="migration-item-amount"
+              >{{
+                item.direction === LedgerTransactionDirection.LEDGER_TRANSACTION_DIRECTION_INCOME
+                  ? '+'
+                  : '−'
+              }}
+              ¥ {{ formatFen(item.amount) }}</text
+            >
+          </view>
+          <text v-if="!entries.length" class="hint-text">{{
+            t('module.ledger.migration.no_entries')
+          }}</text>
+        </view>
+        <view v-else class="hint">
+          <text class="hint-text">{{ t('module.ledger.migration.all_hint') }}</text>
+        </view>
+        <button
+          class="btn-primary"
+          hover-class="none"
+          :disabled="submitDisabled || (mode === 'selected' && !selectedIds.length)"
+          @tap="submitMigration"
+        >
+          {{ t('module.ledger.migration.submit') }}
+        </button>
+      </template>
+      <text v-else class="hint-text">{{ t('module.ledger.migration.no_targets') }}</text>
+    </view>
+    <template #overlay>
+      <LedgerTabBar view-key="LEDGER_CATEGORY_MIGRATION" @saved="!completed && loadMigration()" />
+    </template>
+  </LedgerPageFrame>
+</template>
+
+<style lang="scss" scoped>
+@use '../../../../styles/ledger-shared';
+@use '../../../../styles/ledger-skeleton';
+
+.migration-placeholder {
+  height: 40px;
+  border-radius: 9px;
+}
+.migration-summary {
+  margin-bottom: 11px;
+}
+.migration-target {
+  height: 34px;
+}
+.migration-hint {
+  height: 58px;
+}
+.migration-submit {
+  height: 46px;
+  margin: 22px 0 0;
+}
+
+.migration-panel {
+  padding: 14px;
+  margin-bottom: calc(61px + env(safe-area-inset-bottom));
+}
+
+.migration-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 8px 0;
+}
+
+.migration-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface2);
+}
+
+.migration-check {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+.migration-check--on {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+
+.migration-item-text,
+.migration-item-amount {
+  color: var(--text);
+  font-size: 12px;
+}
+
+.migration-item-text {
+  flex: 1;
+}
+
+.migration-item-amount {
+  font-weight: 700;
+}
+</style>

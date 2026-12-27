@@ -1,4 +1,4 @@
-# 配置 System 管理模块的 TypeScript RPC 生成规则
+# 配置 manager 管理模块的 TypeScript RPC 生成规则
 version: v2
 
 clean: true
@@ -20,6 +20,10 @@ plugins:
     out: ../../frontend/admin/packages/modules/manager/src/rpc
     include_imports: true
     include_wkt: true
+    exclude_types:
+      - buf.validate
+      - gnostic.openapi.v3
+      - google.api
     strategy: all
     opt:
       - outputSchema=false # 生成模式 (const, no-file-descriptor, true, false)

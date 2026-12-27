@@ -9,9 +9,17 @@
 
 .PHONY: help init hooks check gen \
 	build build-backend build-frontend package package-backend package-frontend \
-	i18n i18n-check i18n-verify i18n-sync i18n-locale i18n-openapi \
-	docker-check docker-config docker-build docker-run docker-stop \
+	i18n i18n-check i18n-add _i18n-sync _i18n-openapi \
+	i18n-verify i18n-sync i18n-locale i18n-openapi \
+	menu-sort menu-sort-fix \
+	docker-check docker-buildx-check docker-config docker-build docker-push docker-push-hw docker-push-harbor _docker-push-check docker-run docker-stop \
 	tag
+
+# 统一递归 Make 输出，避免显示目录进入提示和终端控制符。
+MAKEFLAGS += --no-print-directory
+NO_COLOR := 1
+FORCE_COLOR := 0
+export NO_COLOR FORCE_COLOR
 
 # ===== 公共路径与参数 =====
 
@@ -25,7 +33,7 @@ DRY_RUN ?= 0
 
 I18N_LOCALE ?=
 I18N_SOURCE_LOCALE ?= zh-CN
-I18N_LOCALES ?= en-US,zh-TW,ja-JP
+I18N_LOCALES ?= $(shell $(PYTHON) -c 'from pathlib import Path; print(",".join(p.stem for p in sorted(Path("$(BACKEND_DIR)/internal/i18n/assets").glob("*.json")) if p.stem != "$(I18N_SOURCE_LOCALE)"))')
 I18N_OFFLINE ?= 0
 I18N_AUTO_TRANSLATE ?= 1
 I18N_AUTO_LOCALIZE ?= $(I18N_AUTO_TRANSLATE)
@@ -50,10 +58,16 @@ BACKEND_ARCHIVE ?= dist/$(BACKEND_PACKAGE_NAME).tar.gz
 DOCKER ?= docker
 DOCKER_CONTEXT ?= backend
 DOCKERFILE ?= backend/Dockerfile
-DOCKER_PLATFORM ?= linux/$(GOARCH)
+DOCKER_PLATFORM ?=
+DOCKER_PLATFORMS ?= $(if $(strip $(DOCKER_PLATFORM)),$(DOCKER_PLATFORM),linux/amd64,linux/arm64)
+# 将多架构镜像写入本地镜像存储，并使用 Docker media types。
+DOCKER_LOCAL_OUTPUT ?= --output type=image,oci-mediatypes=false,store=true
+DOCKER_GOPROXY ?= $(or $(shell go env GOPROXY 2>/dev/null),https://proxy.golang.org,direct)
+DOCKER_PUSH_IMAGE ?= swr.cn-north-4.myhuaweicloud.com/liujitcn/kratos/kratos-nest-ledger
+HARBOR_PUSH_IMAGE ?=
 IMAGE ?= kratos-nest-ledger
 PROJECT_VERSION_FILE ?= $(BACKEND_DIR)/internal/const/app.go
-PROJECT_VERSION := $(shell sed -n 's/^[[:space:]]*Version[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' "$(PROJECT_VERSION_FILE)")
+PROJECT_VERSION := $(shell sed -n 's/^[[:space:]]*Version[[:space:]]*=[[:space:]]*"\([0-9][0-9.]*\)"[[:space:]]*$$/\1/p' "$(PROJECT_VERSION_FILE)")
 TAG ?= $(PROJECT_VERSION)
 DOCKER_BUILD_ARGS ?=
 CONTAINER_NAME ?= kratos-nest-ledger
@@ -83,30 +97,32 @@ hooks:
 
 # 按后端、前端、语言包和 OpenAPI 的顺序生成全仓产物。
 gen:
+	@echo "==> 开始生成全仓代码与文档产物"
 	@$(MAKE) -C "$(BACKEND_DIR)" gen
 	@$(MAKE) -C "$(FRONTEND_DIR)" ts
-	@$(MAKE) i18n-sync
-	@$(MAKE) i18n-openapi
+	@$(MAKE) i18n
 	@echo "==> 全仓代码与文档产物生成完成"
 
 # 按 Backend、Frontend 和国际化一致性的顺序执行全仓检查。
 check:
+	@echo "==> 开始检查全仓代码与文档"
 	@$(MAKE) -C "$(BACKEND_DIR)" check
 	@$(MAKE) -C "$(FRONTEND_DIR)" check
 	@$(MAKE) i18n-check
-	@$(MAKE) i18n-verify
 	@echo "==> 全仓检查完成"
 
 # ===== 统一构建与打包 =====
 
 # 只构建后端二进制。
 build-backend:
+	@echo "==> 开始构建 Backend"
 	@$(MAKE) -C "$(BACKEND_DIR)" build \
 		CGO_ENABLED="$(CGO_ENABLED)" GOOS="$(GOOS)" GOARCH="$(GOARCH)" \
 		BUILD_FLAGS="$(BUILD_FLAGS)" BINARY="$(BINARY)"
 
 # 只构建三个前端 H5 宿主；微信小程序产物由 frontend/build-mp-weixin 单独构建。
 build-frontend:
+	@echo "==> 开始构建 Frontend H5"
 	@$(MAKE) -C "$(FRONTEND_DIR)" build-h5
 
 # 构建后端二进制和三个前端 H5 宿主。
@@ -115,6 +131,7 @@ build: build-backend build-frontend
 
 # 打包后端二进制与运行配置。
 package-backend:
+	@echo "==> 开始打包 Backend"
 	@$(MAKE) -C "$(BACKEND_DIR)" package-binary \
 		CGO_ENABLED="$(CGO_ENABLED)" GOOS="$(GOOS)" GOARCH="$(GOARCH)" \
 		BUILD_FLAGS="$(BUILD_FLAGS)" BINARY="$(BINARY)" \
@@ -122,6 +139,7 @@ package-backend:
 
 # 打包全部前端 npm 包。
 package-frontend:
+	@echo "==> 开始打包 Frontend npm 包"
 	@$(MAKE) -C "$(FRONTEND_DIR)" package
 
 # 按后端压缩包、前端 npm 包的顺序完成统一打包。
@@ -130,9 +148,14 @@ package: package-backend package-frontend
 
 # ===== 国际化 =====
 
-# 只检查语言包、语言集合和已提交的注册生成物。
+# 只读检查全部语言包、注册文件、SQL 翻译和 OpenAPI。
 i18n-check:
-	@$(PYTHON) scripts/sync_locales.py
+	@echo "==> 检查国际化资源"
+	@$(PYTHON) -m unittest discover -s scripts -p 'test_verify_i18n.py'
+	@$(PYTHON) scripts/verify_i18n.py \
+		--source-locale "$(I18N_SOURCE_LOCALE)" \
+		--locales "$(I18N_LOCALES)"
+	@echo "==> 国际化资源检查完成"
 
 # 发布前只读校验语言包、SQL 和 OpenAPI 产物。
 i18n-verify:
@@ -141,12 +164,14 @@ i18n-verify:
 		--locales "$(I18N_LOCALES)"
 
 # 同步语言包集合、前端注册文件和代码生成语言目录。
-i18n-sync:
+_i18n-sync i18n-sync:
+	@echo "==> 同步国际化资源"
 	@$(PYTHON) scripts/sync_locales.py --write $(if $(strip $(I18N_MIGRATION_VERSION)),--migration-version "$(I18N_MIGRATION_VERSION)",)
+	@echo "==> 国际化资源同步完成"
 
-# 生成指定语言的固定语言包和动态翻译 SQL。
-i18n-locale:
-	@test -n "$(I18N_LOCALE)" || (echo "请指定 I18N_LOCALE，例如 make i18n-locale I18N_LOCALE=ja-JP" && exit 1)
+# 新增指定语言的翻译草稿和初始化译文（需人工复核）。
+i18n-add i18n-locale:
+	@test -n "$(I18N_LOCALE)" || (echo "请指定 I18N_LOCALE，例如 make i18n-add I18N_LOCALE=de-DE" && exit 1)
 	@$(PYTHON) scripts/generate_locale_drafts.py \
 		--write \
 		--machine \
@@ -156,7 +181,8 @@ i18n-locale:
 		$(if $(filter 1 true,$(I18N_OFFLINE)),--offline,)
 
 # 生成 OpenAPI 源文档和多语言 YAML。
-i18n-openapi:
+_i18n-openapi i18n-openapi:
+	@echo "==> 生成多语言 OpenAPI 文档"
 	@$(MAKE) -C "$(BACKEND_DIR)" openapi
 	@$(PYTHON) scripts/generate_openapi_locales.py \
 		--input "$(OPENAPI_INPUT)" \
@@ -169,11 +195,22 @@ i18n-openapi:
 	@find "$(OPENAPI_OUTPUT_DIR)" -type f -name '*.yaml' -exec perl -pi -e 's/BaseI18N/BaseI18n/g; s/baseI18N/baseI18n/g' {} +
 	@echo "==> OpenAPI v3 多语言文档生成完成"
 
-# 按语言包、OpenAPI 的顺序执行常规国际化生成。
+# 一键同步语言包、生成 OpenAPI 并执行完整校验；缺失译文会明确报错。
 i18n:
-	@$(MAKE) i18n-sync
-	@$(MAKE) i18n-openapi
-	@echo "==> 全仓国际化产物生成完成"
+	@$(MAKE) _i18n-sync
+	@$(MAKE) _i18n-openapi
+	@$(MAKE) i18n-check
+	@echo "==> 国际化生成与校验完成"
+
+# ===== 菜单种子 =====
+
+# 只读检查菜单排序与编号位置规则的一致性，不一致时命令失败。
+menu-sort:
+	@$(PYTHON) scripts/check_menu_sort.py
+
+# 把不一致的菜单排序回写到种子 SQL；加 MENU_SORT_SQL=1 只打印库同步 UPDATE 语句。
+menu-sort-fix:
+	@$(PYTHON) scripts/check_menu_sort.py $(if $(filter 1 true,$(MENU_SORT_SQL)),--sql,--fix)
 
 # ===== Docker =====
 
@@ -183,13 +220,17 @@ docker-check:
 	@"$(DOCKER)" info >/dev/null 2>&1 || (echo "Docker 服务不可用，请确认 Docker Desktop 或 Docker daemon 已启动" && exit 1)
 	@echo "==> Docker 可用: $$($(DOCKER) version --format 'client={{.Client.Version}} server={{.Server.Version}}')"
 
+# 检查 Docker Buildx 是否可用。
+docker-buildx-check: docker-check
+	@"$(DOCKER)" buildx version >/dev/null 2>&1 || (echo "Docker Buildx 不可用，请安装或启用 buildx 插件" && exit 1)
+
 # 初始化可由宿主机修改的容器运行配置。
 docker-config:
 	@test -d "$(DOCKER_CONFIG_SOURCE_DIR)" || (echo "未找到源配置目录: $(DOCKER_CONFIG_SOURCE_DIR)" && exit 1)
 	@if [ ! -d "$(DOCKER_CONFIG_DIR)" ]; then \
 		mkdir -p "$(DOCKER_CONFIG_DIR)"; \
 		cp "$(DOCKER_CONFIG_SOURCE_DIR)"/*.yaml "$(DOCKER_CONFIG_DIR)/"; \
-		for config_file in data.yaml data.dev.yaml logger.yaml pprof.yaml registry.yaml key.yaml; do \
+		for config_file in data.yaml data.dev.yaml data.pg.yaml logger.yaml pprof.yaml registry.yaml key.yaml; do \
 			if [ -f "$(DOCKER_CONFIG_DIR)/$$config_file" ]; then \
 				perl -pi -e 's/127\.0\.0\.1/host.docker.internal/g; s/localhost/host.docker.internal/g' "$(DOCKER_CONFIG_DIR)/$$config_file"; \
 			fi; \
@@ -197,20 +238,47 @@ docker-config:
 		echo "==> Docker 运行配置已初始化: $(DOCKER_CONFIG_DIR)"; \
 	fi
 
-# 构建三端静态资源、后端程序和 Docker 镜像。
-docker-build: docker-check
-	@test -n "$(TAG)" || (echo "无法从 $(PROJECT_VERSION_FILE) 读取 Docker 镜像版本，请检查 Version 定义或显式指定 TAG" && exit 1)
+# 构建三端静态资源和 Docker 镜像，默认将双架构镜像写入本机。
+docker-build: docker-buildx-check
+	@test -n "$(TAG)" || (echo "无法读取项目版本，请检查 $(PROJECT_VERSION_FILE) 或指定 TAG" && exit 1)
 	@test -f "$(DOCKERFILE)" || (echo "未找到 Dockerfile: $(DOCKERFILE)，请通过 DOCKERFILE 指定有效文件" && exit 1)
 	@$(MAKE) build-frontend
-	@$(MAKE) -C "$(BACKEND_DIR)" build \
-		CGO_ENABLED="$(CGO_ENABLED)" GOOS=linux GOARCH="$(GOARCH)" \
-		BUILD_FLAGS="$(BUILD_FLAGS)" BINARY="$(BINARY)"
-	@"$(DOCKER)" build $(DOCKER_BUILD_ARGS) --platform "$(DOCKER_PLATFORM)" -f "$(DOCKERFILE)" -t "$(IMAGE):$(TAG)" "$(DOCKER_CONTEXT)"
-	@echo "==> Docker 镜像已生成: $(IMAGE):$(TAG)"
+	@BUILDKIT_PROGRESS=plain "$(DOCKER)" buildx build $(DOCKER_BUILD_ARGS) \
+		--build-arg BUILD_FLAGS="$(BUILD_FLAGS)" \
+		--build-arg GOPROXY="$(DOCKER_GOPROXY)" \
+		--platform "$(DOCKER_PLATFORMS)" \
+		--provenance=false \
+		$(DOCKER_LOCAL_OUTPUT) \
+		-f "$(DOCKERFILE)" -t "$(IMAGE):$(TAG)" "$(DOCKER_CONTEXT)"
+	@echo "==> Docker 镜像构建完成: $(IMAGE):$(TAG) ($(DOCKER_PLATFORMS))"
+
+DOCKER_PUSH_TARGETS := $(if $(strip $(DOCKER_PUSH_IMAGE)),docker-push-hw) \
+	$(if $(strip $(HARBOR_PUSH_IMAGE)),docker-push-harbor)
+
+# 按 TAG 推送到已配置的仓库。
+docker-push: $(DOCKER_PUSH_TARGETS)
+	@test -n "$(strip $(DOCKER_PUSH_TARGETS))" || (echo "请设置 DOCKER_PUSH_IMAGE 或 HARBOR_PUSH_IMAGE" && exit 1)
+
+# 将本机镜像推送到华为云 SWR。
+docker-push-hw: DOCKER_TARGET_IMAGE = $(DOCKER_PUSH_IMAGE)
+docker-push-hw: DOCKER_TARGET_PARAM := DOCKER_PUSH_IMAGE
+# 将本机镜像推送到 Harbor。
+docker-push-harbor: DOCKER_TARGET_IMAGE = $(HARBOR_PUSH_IMAGE)
+docker-push-harbor: DOCKER_TARGET_PARAM := HARBOR_PUSH_IMAGE
+
+_docker-push-check: docker-check
+	@test -n "$(TAG)" || (echo "无法读取项目版本，请检查 $(PROJECT_VERSION_FILE) 或指定 TAG" && exit 1)
+	@"$(DOCKER)" image inspect "$(IMAGE):$(TAG)" >/dev/null 2>&1 || (echo "未找到 Docker 镜像: $(IMAGE):$(TAG)，请先执行 make docker-build TAG=$(TAG)" && exit 1)
+
+docker-push-hw docker-push-harbor: _docker-push-check
+	@test -n "$(strip $(DOCKER_TARGET_IMAGE))" || (echo "请设置 $(DOCKER_TARGET_PARAM)" && exit 1)
+	@"$(DOCKER)" tag "$(IMAGE):$(TAG)" "$(DOCKER_TARGET_IMAGE):$(TAG)"
+	@"$(DOCKER)" push "$(DOCKER_TARGET_IMAGE):$(TAG)"
+	@echo "==> Docker 镜像已推送: $(DOCKER_TARGET_IMAGE):$(TAG)"
 
 # 使用宿主机数据和配置目录启动容器。
 docker-run: docker-check docker-config
-	@test -n "$(TAG)" || (echo "无法从 $(PROJECT_VERSION_FILE) 读取 Docker 镜像版本，请检查 Version 定义或显式指定 TAG" && exit 1)
+	@test -n "$(TAG)" || (echo "无法读取项目版本，请检查 $(PROJECT_VERSION_FILE) 或指定 TAG" && exit 1)
 	@"$(DOCKER)" image inspect "$(IMAGE):$(TAG)" >/dev/null 2>&1 || (echo "未找到 Docker 镜像: $(IMAGE):$(TAG)，请先执行 make docker-build" && exit 1)
 	@test -d "$(DOCKER_CONFIG_DIR)" || (echo "未找到宿主机配置目录: $(DOCKER_CONFIG_DIR)" && exit 1)
 	@mkdir -p "$(DOCKER_DATA_DIR)"
@@ -260,7 +328,6 @@ docker-stop: docker-check
 # 统一升级、提交并发布根项目和 Backend tag。
 tag:
 	@$(MAKE) i18n-check
-	@$(MAKE) i18n-verify
 	@$(PYTHON) scripts/tag_release.py $(if $(strip $(VERSION)),--version "$(VERSION)",) $(if $(filter 1,$(DRY_RUN)),--dry-run,)
 
 # ===== 帮助 =====
@@ -272,25 +339,32 @@ help:
 	@echo "  make init                         初始化 Git hooks"
 	@echo "  make gen                          生成后端、前端和文档产物"
 	@echo "  make check                        执行 Backend、Frontend 和国际化检查"
+	@echo "  make i18n                         同步国际化产物并校验"
+	@echo "  make i18n-check                   只读检查国际化完整性"
+	@echo "  make i18n-add I18N_LOCALE=de-DE    新增语言翻译草稿（需人工复核）"
 	@echo "  make build                        构建后端和三个前端宿主"
 	@echo "  make package                      生成后端压缩包和全部 npm 包"
-	@echo "  make docker-build                 构建 Docker 镜像"
-	@echo "  make tag VERSION=0.0.1            发布根项目和 Backend tag（会提交并推送）"
+	@echo "  make docker-build                 构建并写入默认 AMD64、ARM64 双架构镜像"
+	@echo "  make docker-push                  按 TAG 推送到已配置的仓库，默认 SWR"
+	@echo "  make docker-push-hw               按 TAG 推送镜像到 SWR"
+	@echo "  make docker-push-harbor           按 TAG 推送镜像到 Harbor"
+	@echo "  make docker-run                   启动本机 Docker 容器"
+	@echo "  make docker-stop                  停止本机 Docker 容器"
+	@echo "  make tag VERSION=0.0.1            发布根项目和后端（会提交并推送）"
 	@echo ""
 	@echo "可用目标:"
 	@awk '/^[a-zA-Z\-_0-9]+:/ { \
 	helpMessage = match(lastLine, /^# (.*)/); \
-		if (helpMessage) { \
+		if (helpMessage && $$1 !~ /^_/) { \
 			helpCommand = substr($$1, 0, index($$1, ":")-1); \
 			helpMessage = substr(lastLine, RSTART + 2, RLENGTH); \
-			printf "\033[36m  %-20s\033[0m %s\n", helpCommand, helpMessage; \
+			printf "  %-20s %s\n", helpCommand, helpMessage; \
 		} \
 	} \
 	{ lastLine = $$0 }' $(MAKEFILE_LIST)
 	@echo ""
 	@echo "常用参数（命令行使用 参数=值 覆盖）:"
 	@printf "  %-24s %s\n" "VERSION" "发布版本；为空时由发布脚本决定"
-	@printf "  %-24s %s\n" "DRY_RUN" "设为 1 时仅预览发布版本，不修改文件、不提交、不推送"
 	@printf "  %-24s %s\n" "GOOS / GOARCH" "后端和镜像目标平台，当前: $(GOOS) / $(GOARCH)"
 	@printf "  %-24s %s\n" "APP_ENV" "Docker 容器运行环境，当前: $(APP_ENV)"
 	@printf "  %-24s %s\n" "BINARY" "后端二进制输出，当前: $(BINARY)"
@@ -299,10 +373,15 @@ help:
 	@printf "  %-24s %s\n" "I18N_SOURCE_LOCALE" "源语言，当前: $(I18N_SOURCE_LOCALE)"
 	@printf "  %-24s %s\n" "I18N_OFFLINE" "设为 1 时离线生成"
 	@printf "  %-24s %s\n" "I18N_AUTO_LOCALIZE" "OpenAPI 是否自动翻译，当前: $(I18N_AUTO_LOCALIZE)"
-	@printf "  %-24s %s\n" "IMAGE / TAG" "Docker 镜像，当前: $(IMAGE):$(TAG)"
+	@printf "  %-24s %s\n" "IMAGE / TAG" "Docker 镜像；TAG 默认读取服务版本，当前: $(IMAGE):$(TAG)"
 	@printf "  %-24s %s\n" "DOCKER_CONTEXT" "Docker 构建上下文，当前: $(DOCKER_CONTEXT)"
 	@printf "  %-24s %s\n" "DOCKERFILE" "Dockerfile 路径，当前: $(DOCKERFILE)"
-	@printf "  %-24s %s\n" "DOCKER_PLATFORM" "Docker 平台，当前: $(DOCKER_PLATFORM)"
+	@printf "  %-24s %s\n" "DOCKER_PLATFORMS" "Docker 构建平台列表，当前: $(DOCKER_PLATFORMS)"
+	@printf "  %-24s %s\n" "DOCKER_PLATFORM" "单平台参数，将用作 DOCKER_PLATFORMS 的默认值"
+	@printf "  %-24s %s\n" "DOCKER_LOCAL_OUTPUT" "Docker 本地输出方式，当前: $(DOCKER_LOCAL_OUTPUT)"
+	@printf "  %-24s %s\n" "DOCKER_PUSH_IMAGE" "SWR 推送目标，不含镜像标签"
+	@printf "  %-24s %s\n" "HARBOR_PUSH_IMAGE" "Harbor 推送目标，不含镜像标签"
+	@printf "  %-24s %s\n" "DOCKER_GOPROXY" "Docker 内 Go 模块代理，当前: $(DOCKER_GOPROXY)"
 	@printf "  %-24s %s\n" "CONTAINER_NAME" "Docker 容器名，当前: $(CONTAINER_NAME)"
 	@printf "  %-24s %s\n" "DOCKER_NETWORK" "Docker 网络，当前: $(DOCKER_NETWORK)"
 	@printf "  %-24s %s\n" "DOCKER_HTTP_PORT" "宿主机 HTTP 端口，当前: $(DOCKER_HTTP_PORT)"

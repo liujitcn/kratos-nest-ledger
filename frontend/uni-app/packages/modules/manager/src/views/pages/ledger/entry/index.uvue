@@ -1,0 +1,12 @@
+<script setup lang="ts">
+import { t } from '@liujitcn/kratos-uni-app-core'
+import LedgerEntrySheet from '../../../../components/LedgerEntrySheet.uvue'
+import LedgerPageFrame from '../../../../components/LedgerPageFrame.uvue'
+import { returnFromEntry } from '../../../../utils/ledger-navigation'
+</script>
+
+<template>
+  <LedgerPageFrame :title="t('module.ledger.entry.title')" back @back="returnFromEntry()">
+    <LedgerEntrySheet inline @close="returnFromEntry()" @saved="returnFromEntry()" />
+  </LedgerPageFrame>
+</template>

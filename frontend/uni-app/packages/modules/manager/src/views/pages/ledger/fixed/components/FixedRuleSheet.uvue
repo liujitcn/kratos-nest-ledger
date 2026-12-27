@@ -1,0 +1,429 @@
+<script setup lang="ts">
+import { t } from '@liujitcn/kratos-uni-app-core'
+import { computed, ref } from 'vue'
+import { defLedgerFixedRuleService } from '../../../../../api/manager/app/v1/ledger_fixed_rule'
+import LedgerDatePicker from '../../../../../components/LedgerDatePicker.uvue'
+import LedgerIcon from '../../../../../components/LedgerIcon.uvue'
+import LedgerSheet from '../../../../../components/LedgerSheet.uvue'
+import {
+  LedgerCategoryDirection,
+  type LedgerCategoryItem,
+} from '../../../../../rpc/manager/app/v1/ledger_category'
+import {
+  LedgerFixedRuleAction,
+  LedgerFixedRuleFrequency,
+  type LedgerFixedRuleItem,
+} from '../../../../../rpc/manager/app/v1/ledger_fixed_rule'
+import type { LedgerPaymentChannelItem } from '../../../../../rpc/manager/app/v1/ledger_payment_channel'
+import { OwnerType } from '../../../../../rpc/manager/common/v1/common'
+import {
+  dateKey,
+  localDateKey,
+  money,
+  parseYuanToFen,
+  type PickerChangeEvent,
+} from '../../../../../utils/ledger'
+
+const props = defineProps<{
+  rule?: LedgerFixedRuleItem
+  categories: LedgerCategoryItem[]
+  channels: LedgerPaymentChannelItem[]
+}>()
+const emit = defineEmits<{ close: []; saved: [] }>()
+
+const frequencies = [
+  {
+    value: LedgerFixedRuleFrequency.LEDGER_FIXED_RULE_FREQUENCY_DAILY,
+    key: 'module.ledger.fixed.daily',
+  },
+  {
+    value: LedgerFixedRuleFrequency.LEDGER_FIXED_RULE_FREQUENCY_WEEKLY,
+    key: 'module.ledger.fixed.weekly',
+  },
+  {
+    value: LedgerFixedRuleFrequency.LEDGER_FIXED_RULE_FREQUENCY_MONTHLY,
+    key: 'module.ledger.fixed.monthly',
+  },
+  {
+    value: LedgerFixedRuleFrequency.LEDGER_FIXED_RULE_FREQUENCY_YEARLY,
+    key: 'module.ledger.fixed.yearly',
+  },
+]
+const actions = [
+  {
+    value: LedgerFixedRuleAction.LEDGER_FIXED_RULE_ACTION_CONFIRM,
+    key: 'module.ledger.fixed.confirm',
+  },
+  { value: LedgerFixedRuleAction.LEDGER_FIXED_RULE_ACTION_AUTO, key: 'module.ledger.fixed.auto' },
+]
+const owners = [OwnerType.OWNER_TYPE_SYSTEM, OwnerType.OWNER_TYPE_USER]
+const categoryOptions = owners.flatMap((owner) =>
+  props.categories.filter(
+    (item) =>
+      item.direction === LedgerCategoryDirection.LEDGER_CATEGORY_DIRECTION_EXPENSE &&
+      item.owner_type === owner,
+  ),
+)
+const channelOptions = owners.flatMap((owner) =>
+  props.channels.filter((item) => item.owner_type === owner),
+)
+const today = localDateKey()
+const saving = ref(false)
+const name = ref(props.rule?.name ?? '')
+const amountInput = ref(props.rule ? (props.rule.amount / 100).toFixed(2) : '')
+const categoryId = ref(
+  props.rule?.category_id ??
+    categoryOptions.find((item) => item.name === '居住')?.id ??
+    categoryOptions[0]?.id ??
+    0,
+)
+const channelId = ref(
+  props.rule?.payment_channel_id ??
+    channelOptions.find((item) => item.name === '现金')?.id ??
+    channelOptions[0]?.id ??
+    0,
+)
+const categoryIndex = computed(() =>
+  categoryOptions.findIndex((item) => item.id === categoryId.value),
+)
+const channelIndex = computed(() => channelOptions.findIndex((item) => item.id === channelId.value))
+const frequency = ref(
+  props.rule?.frequency ?? LedgerFixedRuleFrequency.LEDGER_FIXED_RULE_FREQUENCY_MONTHLY,
+)
+const nextDate = ref(dateKey(props.rule?.next_occurrence_on ?? '') || today)
+const action = ref(props.rule?.action ?? LedgerFixedRuleAction.LEDGER_FIXED_RULE_ACTION_CONFIRM)
+const ruleText = ref(props.rule?.rule_text ?? '')
+
+/** 默认周期说明跟随日期和频率，手工填写的说明原样保留。 */
+const schedule = computed(() => {
+  const [year, month, day] = nextDate.value.split('-').map(Number)
+  switch (frequency.value) {
+    case LedgerFixedRuleFrequency.LEDGER_FIXED_RULE_FREQUENCY_DAILY:
+      return t('module.ledger.fixed.daily')
+    case LedgerFixedRuleFrequency.LEDGER_FIXED_RULE_FREQUENCY_WEEKLY: {
+      const weekday = new Date(year, month - 1, day).getDay()
+      const days = t('module.ledger.fixed.weekdays').split('|')
+      return t('module.ledger.fixed.on_weekday', { weekday: days[weekday] })
+    }
+    case LedgerFixedRuleFrequency.LEDGER_FIXED_RULE_FREQUENCY_YEARLY:
+      return t('module.ledger.fixed.on_year_day', { month, day })
+    default:
+      return t('module.ledger.fixed.on_month_day', { day })
+  }
+})
+const preview = computed(() => {
+  const auto = action.value === LedgerFixedRuleAction.LEDGER_FIXED_RULE_ACTION_AUTO
+  const amount = parseYuanToFen(amountInput.value)
+  if (!amount)
+    return t(auto ? 'module.ledger.fixed.auto_hint' : 'module.ledger.fixed.confirm_hint')
+  return t(auto ? 'module.ledger.fixed.preview_auto' : 'module.ledger.fixed.preview_confirm', {
+    name: name.value || t('module.ledger.mine.fixed'),
+    amount: money(amount),
+    schedule: ruleText.value || schedule.value,
+  })
+})
+
+/** 更新重复周期，切换时用新周期的说明替换旧的默认值。 */
+function setFrequency(value: LedgerFixedRuleFrequency) {
+  if (frequency.value === value) return
+  if (ruleText.value === schedule.value) ruleText.value = ''
+  frequency.value = value
+}
+
+/** 修改下次发生日期，原规则采用默认说明时同步更新。 */
+function onDateChange(date: string) {
+  if (date > localDateKey()) return
+  if (ruleText.value === schedule.value) ruleText.value = ''
+  nextDate.value = date
+}
+
+/** 选择支出类目。 */
+function onCategoryChange(event: PickerChangeEvent) {
+  const item = categoryOptions[Number(event.detail.value)]
+  if (item) categoryId.value = item.id
+}
+
+/** 选择支付渠道。 */
+function onChannelChange(event: PickerChangeEvent) {
+  const item = channelOptions[Number(event.detail.value)]
+  if (item) channelId.value = item.id
+}
+
+/** 校验并保存规则，提交失败时保留输入。 */
+async function saveRule() {
+  if (saving.value) return
+  const amount = parseYuanToFen(amountInput.value)
+  if (!name.value.trim() || !amount || !categoryId.value) {
+    uni.showToast({ title: t('module.ledger.fixed.required'), icon: 'none' })
+    return
+  }
+  if (!nextDate.value) {
+    uni.showToast({ title: t('module.ledger.fixed.date_required'), icon: 'none' })
+    return
+  }
+  if (nextDate.value > localDateKey()) {
+    uni.showToast({ title: t('module.ledger.entry.date_invalid'), icon: 'none' })
+    return
+  }
+  const rule = {
+    name: name.value.trim(),
+    amount,
+    category_id: categoryId.value,
+    payment_channel_id: channelId.value,
+    frequency: frequency.value,
+    rule_text: ruleText.value || schedule.value,
+    next_occurrence_on: nextDate.value,
+    action: action.value,
+  }
+  saving.value = true
+  try {
+    if (props.rule) {
+      await defLedgerFixedRuleService.UpdateRule({ rule_id: props.rule.id, rule })
+    } else {
+      await defLedgerFixedRuleService.CreateRule({ rule })
+    }
+    uni.showToast({ title: t('module.ledger.fixed.saved'), icon: 'success' })
+    emit('saved')
+  } catch (error) {
+    uni.showToast({
+      title: error instanceof Error ? error.message : t('module.ledger.settings.save_failed'),
+      icon: 'none',
+    })
+  } finally {
+    saving.value = false
+  }
+}
+</script>
+
+<template>
+  <LedgerSheet
+    class="rule-sheet"
+    :title="t(rule ? 'module.ledger.fixed.edit' : 'module.ledger.fixed.create')"
+    @close="!saving && emit('close')"
+  >
+    <view class="rule-form">
+      <view class="field">
+        <text class="field-label">{{ t('module.ledger.fixed.name') }}</text>
+        <input
+          v-model="name"
+          class="field-input"
+          :placeholder="t('module.ledger.fixed.name_example')"
+        />
+      </view>
+      <view class="field">
+        <text class="field-label">{{ t('module.ledger.fixed.amount') }}</text>
+        <input v-model="amountInput" class="field-input rule-amount" type="digit" placeholder="0.00" />
+      </view>
+      <view class="field">
+        <text class="field-label">{{ t('module.ledger.fixed.category') }}</text>
+        <picker
+          class="field-picker"
+          :range="categoryOptions"
+          range-key="name"
+          :value="Math.max(0, categoryIndex)"
+          @change="onCategoryChange"
+        >
+          <view class="rule-select">
+            <text class="rule-value">{{
+              categoryOptions[categoryIndex]?.name ||
+              rule?.category_name ||
+              t('module.ledger.fixed.choose_category')
+            }}</text>
+            <LedgerIcon name="chevron" :size="14" />
+          </view>
+        </picker>
+      </view>
+      <view class="field">
+        <text class="field-label">{{ t('module.ledger.mine.channels') }}</text>
+        <picker
+          class="field-picker"
+          :range="channelOptions"
+          range-key="name"
+          :value="Math.max(0, channelIndex)"
+          @change="onChannelChange"
+        >
+          <view class="rule-select">
+            <text class="rule-value">{{
+              channelOptions[channelIndex]?.name ||
+              rule?.payment_channel_name ||
+              t('module.ledger.fixed.choose_channel')
+            }}</text>
+            <LedgerIcon name="chevron" :size="14" />
+          </view>
+        </picker>
+      </view>
+    </view>
+    <view class="rule-form">
+      <view class="rule-options">
+        <text class="field-label">{{ t('module.ledger.fixed.frequency') }}</text>
+        <view class="seg">
+          <button
+            v-for="option in frequencies"
+            :key="option.value"
+            class="seg-btn"
+            :class="{ 'seg-btn--on': frequency === option.value }"
+            :aria-pressed="frequency === option.value"
+            hover-class="none"
+            @tap="setFrequency(option.value)"
+          >
+            {{ t(option.key) }}
+          </button>
+        </view>
+      </view>
+      <view class="field">
+        <text class="field-label">{{ t('module.ledger.fixed.next_date') }}</text>
+        <LedgerDatePicker
+          class="field-picker"
+          :value="nextDate"
+          :end="today"
+          @change="onDateChange"
+        >
+          <view class="rule-select">
+            <text class="rule-value">{{ nextDate }}</text>
+            <LedgerIcon name="calendar" :size="16" />
+          </view>
+        </LedgerDatePicker>
+      </view>
+      <view class="field">
+        <text class="field-label">{{ t('module.ledger.fixed.description') }}</text>
+        <input v-model="ruleText" class="field-input" :placeholder="schedule" />
+      </view>
+    </view>
+    <view class="rule-options">
+      <text class="field-label">{{ t('module.ledger.fixed.action') }}</text>
+      <view class="seg">
+        <button
+          v-for="option in actions"
+          :key="option.value"
+          class="seg-btn"
+          :class="{ 'seg-btn--on': action === option.value }"
+          :aria-pressed="action === option.value"
+          hover-class="none"
+          @tap="action = option.value"
+        >
+          {{ t(option.key) }}
+        </button>
+      </view>
+    </view>
+    <text class="rule-preview">{{ preview }}</text>
+    <button
+      class="btn-primary"
+      hover-class="none"
+      :disabled="saving"
+      :loading="saving"
+      @tap="saveRule"
+    >
+      {{ t('module.ledger.fixed.save') }}
+    </button>
+  </LedgerSheet>
+</template>
+
+<style lang="scss" scoped>
+@use '../../../../../styles/ledger-shared';
+
+/* #ifdef H5 */
+/* H5 将选择器挂载到页面外，需高于编辑弹窗和底部导航。 */
+:global(uni-page[data-page='pages/ledger/fixed/index'] ~ .uni-picker-container) {
+  z-index: 1001;
+}
+/* #endif */
+
+.rule-sheet :deep(.sheet) {
+  background: var(--kratos-color-surface-solid);
+  padding-bottom: calc(16px + env(safe-area-inset-bottom));
+}
+.rule-sheet :deep(.sheet-title) {
+  color: var(--kratos-color-text);
+}
+.rule-sheet :deep(.sheet-close) {
+  flex-direction: row;
+}
+.rule-sheet :deep(.sheet-close-text) {
+  color: var(--kratos-color-text-muted);
+}
+.rule-form {
+  padding: 0 12px;
+  margin: 10px 0;
+  border-radius: 10px;
+  background: var(--kratos-color-surface-2);
+}
+.field {
+  padding: 4px 0;
+  border-color: var(--kratos-color-border);
+}
+.field:first-child {
+  border-top: 0;
+}
+.field-label {
+  color: var(--kratos-color-text-muted);
+}
+.field-input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--kratos-color-text);
+  font-size: 14px;
+}
+.rule-amount {
+  font-size: 17px;
+  font-weight: 700;
+}
+.field-picker {
+  flex: 1;
+  min-width: 0;
+}
+.rule-select {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-height: 36px;
+}
+.rule-value {
+  color: var(--kratos-color-text);
+  font-size: 14px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 42vw;
+}
+.rule-options {
+  padding: 10px 0;
+}
+.seg {
+  margin: 6px 0 0;
+  background: var(--kratos-color-track);
+}
+.seg-btn {
+  margin: 0;
+  padding: 0 2px;
+  height: 34px;
+  line-height: 1.2;
+  background: transparent;
+  color: var(--kratos-color-text-muted);
+  font-size: 13px;
+}
+.seg-btn--on {
+  background: var(--kratos-color-surface-solid);
+  color: var(--kratos-color-primary);
+  font-weight: 700;
+}
+.seg-btn::after {
+  border: 0;
+}
+.rule-preview {
+  display: block;
+  color: var(--kratos-color-text-muted);
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.btn-primary {
+  background: var(--kratos-color-primary);
+  color: var(--kratos-color-on-primary);
+}
+</style>

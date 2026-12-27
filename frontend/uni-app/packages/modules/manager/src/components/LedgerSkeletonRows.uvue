@@ -1,0 +1,64 @@
+<script setup lang="ts">
+import { t } from '@liujitcn/kratos-uni-app-core'
+
+withDefaults(
+  defineProps<{ rows?: number; rowHeight?: number; icon?: boolean; subtitle?: boolean }>(),
+  { rows: 4, rowHeight: 56, icon: false, subtitle: true },
+)
+</script>
+
+<template>
+  <view role="status" :aria-label="t('core.status.loading')">
+    <view
+      v-for="row in rows"
+      :key="row"
+      class="placeholder-row"
+      :style="{ height: rowHeight + 'px' }"
+      aria-hidden="true"
+    >
+      <view v-if="icon" class="skeleton placeholder-icon" />
+      <view class="placeholder-copy">
+        <view class="skeleton" :class="row % 2 ? 'placeholder-title' : 'skeleton-label'" />
+        <view v-if="subtitle" class="skeleton placeholder-meta" />
+      </view>
+      <view class="skeleton placeholder-value" />
+    </view>
+  </view>
+</template>
+
+<style lang="scss" scoped>
+@use '../styles/ledger-skeleton';
+
+.placeholder-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 11px;
+  padding: 0 13px;
+}
+.placeholder-row + .placeholder-row {
+  border-top: 1px solid var(--kratos-color-border);
+}
+.placeholder-icon {
+  width: 35px;
+  height: 35px;
+  border-radius: 10px;
+}
+.placeholder-copy {
+  flex: 1;
+  min-width: 0;
+}
+.placeholder-title {
+  width: 55%;
+  max-width: 128px;
+}
+.placeholder-meta {
+  width: 32%;
+  height: 9px;
+  margin-top: 7px;
+}
+.placeholder-value {
+  width: 19%;
+  max-width: 76px;
+}
+</style>

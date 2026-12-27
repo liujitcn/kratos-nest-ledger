@@ -1,1 +1,590 @@
-{}
+{
+  "legacy.error.6ca3045f9fbeec8b": {
+    "other": "Family name is required"
+  },
+  "legacy.error.54019c61637b4955": {
+    "other": "You already belong to a family or have a pending join request"
+  },
+  "legacy.error.7013dc28a27199d3": {
+    "other": "Only the family creator can perform this action"
+  },
+  "legacy.error.cc272f403f17bb10": {
+    "other": "This family is unavailable"
+  },
+  "legacy.error.6037aa22249adcd3": {
+    "other": "The family QR code is invalid or has expired"
+  },
+  "legacy.error.dd848e4c1b54048a": {
+    "other": "The current user has not joined a family yet"
+  },
+  "legacy.error.31f9e32ea138998e": {
+    "other": "The family membership has changed"
+  },
+  "legacy.error.4266fbdafdce4308": {
+    "other": "The family creator cannot leave the family"
+  },
+  "legacy.error.a1709a636b3ca465": {
+    "other": "The family membership has changed or the join request is no longer valid"
+  },
+  "legacy.error.8585549b69e4012b": {
+    "other": "Failed to retrieve family information"
+  },
+  "legacy.error.ee2c2eb32c92366c": {
+    "other": "Failed to create the family"
+  },
+  "legacy.error.19b357e32fbd9f33": {
+    "other": "Failed to retrieve the family invitation QR code"
+  },
+  "legacy.error.fd6d342d59f7e959": {
+    "other": "Failed to preview the family you were invited to join"
+  },
+  "legacy.error.62e923db1b31201c": {
+    "other": "Failed to retrieve family members"
+  },
+  "legacy.error.23d632877267b2a6": {
+    "other": "Failed to submit the request to join the family"
+  },
+  "legacy.error.64a899119b294512": {
+    "other": "Failed to review the request to join the family"
+  },
+  "legacy.error.8c4d312d77e58fab": {
+    "other": "Failed to withdraw the request to join the family"
+  },
+  "legacy.error.8c2cbaf9a332dc52": {
+    "other": "Failed to remove the family member"
+  },
+  "legacy.error.46e396707a7d50cc": {
+    "other": "Failed to leave the family"
+  },
+  "openapi.app.ledger_family.915de64066e41727": {
+    "other": "Family information service."
+  },
+  "openapi.app.ledger_family.ae63c52ed89878ea": {
+    "other": "Get the current user's family."
+  },
+  "openapi.app.ledger_family.98065a2eb3b4c9d0": {
+    "other": "Response with family information."
+  },
+  "openapi.app.ledger_family.18baaa223ae2ffdc": {
+    "other": "Current user's role in the family"
+  },
+  "openapi.app.ledger_family.ac82c8d60f4f6b08": {
+    "other": "Membership ID for the join request"
+  },
+  "openapi.app.ledger_family.f31c28aebd11b38e": {
+    "other": "Name of the family the user has requested to join"
+  },
+  "openapi.app.ledger_family.7c77ac2d04a1e349": {
+    "other": "Join request version number"
+  },
+  "openapi.app.ledger_family.79bbb8038bcc1a0d": {
+    "other": "Create a family."
+  },
+  "openapi.app.ledger_family.9cd5387020640d29": {
+    "other": "Family data to save."
+  },
+  "openapi.app.ledger_family.d112248fd6589c1e": {
+    "other": "Response to a family creation request."
+  },
+  "openapi.app.ledger_family.6a152cd7ad1c56e9": {
+    "other": "Get the family invitation QR code."
+  },
+  "openapi.app.ledger_family.8bf8a1f25f635fbe": {
+    "other": "Request to get the family invitation QR code."
+  },
+  "openapi.app.ledger_family.78e64ffeccdcad7a": {
+    "other": "Whether to refresh the invitation QR code"
+  },
+  "openapi.app.ledger_family.dd0cafcf7aac63c1": {
+    "other": "Response with the family invitation QR code."
+  },
+  "openapi.app.ledger_family.221ceab78be083cf": {
+    "other": "Invitation token"
+  },
+  "openapi.app.ledger_family.a8e5f1716600cb98": {
+    "other": "Expiration time"
+  },
+  "openapi.app.ledger_family.be0d2631b39203ce": {
+    "other": "Remaining validity in seconds"
+  },
+  "openapi.app.ledger_family.1e148e63847ed2de": {
+    "other": "Preview the family the user was invited to join."
+  },
+  "openapi.app.ledger_family.1f65b4230945d5bc": {
+    "other": "Request to preview the family the user was invited to join."
+  },
+  "openapi.app.ledger_family.a802242d4d95bc73": {
+    "other": "Response with a preview of the family the user was invited to join."
+  },
+  "openapi.app.ledger_family.cf8196be63387d56": {
+    "other": "Family name"
+  },
+  "openapi.app.ledger_family.4f69bc8b10206e93": {
+    "other": "Family creator's name"
+  },
+  "openapi.app.ledger_family.218cc6d46c80c7f4": {
+    "other": "Family member service."
+  },
+  "openapi.app.ledger_family.fb443677570d2e0e": {
+    "other": "List family members."
+  },
+  "openapi.app.ledger_family.214988794327d6b5": {
+    "other": "Response with the list of members."
+  },
+  "openapi.app.ledger_family.635cd8acb5a1a9f2": {
+    "other": "List of family members"
+  },
+  "openapi.app.ledger_family.6174ee30c3397412": {
+    "other": "List of requests to join the family"
+  },
+  "openapi.app.ledger_family.9b05342dc3955f1b": {
+    "other": "Member entry."
+  },
+  "openapi.app.ledger_family.206bb32992bab428": {
+    "other": "Apply to join a family."
+  },
+  "openapi.app.ledger_family.eeaa7cab24869177": {
+    "other": "Request to join a family."
+  },
+  "openapi.app.ledger_family.37a25c6922cab110": {
+    "other": "Response to a request to join a family."
+  },
+  "openapi.app.ledger_family.888a3c37bab0b94b": {
+    "other": "Review a request to join the family."
+  },
+  "openapi.app.ledger_family.ecc94f91d9b90f36": {
+    "other": "Request to review a family join request."
+  },
+  "openapi.app.ledger_family.14b5322a31d37754": {
+    "other": "Membership ID"
+  },
+  "openapi.app.ledger_family.2acab4fb6a68a077": {
+    "other": "Whether to approve the join request"
+  },
+  "openapi.app.ledger_family.62f6d81680b92b53": {
+    "other": "Response to a review of a family join request."
+  },
+  "openapi.app.ledger_family.82e4761147601503": {
+    "other": "Withdraw a request to join a family."
+  },
+  "openapi.app.ledger_family.6857934ca93dcddf": {
+    "other": "Request to withdraw a family join request."
+  },
+  "openapi.app.ledger_family.61978c1473d08c29": {
+    "other": "Response to the withdrawal of a family join request."
+  },
+  "openapi.app.ledger_family.34696f9e8ecec558": {
+    "other": "Remove a family member."
+  },
+  "openapi.app.ledger_family.1ca8608dd623ddd4": {
+    "other": "Request to remove a family member."
+  },
+  "openapi.app.ledger_family.615fb433820dd472": {
+    "other": "Response to a request to remove a family member."
+  },
+  "openapi.app.ledger_family.8b9e28be5b60633b": {
+    "other": "Leave the family as the current user."
+  },
+  "openapi.app.ledger_family.a47a75429fb9de65": {
+    "other": "Response to a request to leave the family."
+  },
+  "legacy.error.d0c0e310293d1edb": {
+    "other": "Specify both the start and end dates."
+  },
+  "legacy.error.c0a9e4b566765d72": {
+    "other": "Invalid start date."
+  },
+  "legacy.error.92d5ef5ac37d5929": {
+    "other": "Invalid end date."
+  },
+  "legacy.error.b11a93445da150f3": {
+    "other": "The end date must not precede the start date, and the date range cannot exceed one year."
+  },
+  "legacy.error.64f6340d49e2c6de": {
+    "other": "The end date must be on or after the start date."
+  },
+  "openapi.app.ledger_statistics.9369278f65fc188f": {
+    "other": "Get ledger statistics."
+  },
+  "openapi.app.ledger_statistics.dd5f4edc1e7a2322": {
+    "other": "Daily income and expenses for the personal ledger, excluding days without transactions"
+  },
+  "openapi.app.ledger_statistics.83c9672c1d5af2c9": {
+    "other": "Personal expenses by payment channel"
+  },
+  "openapi.app.ledger_statistics.669f934911e7b644": {
+    "other": "Five largest personal expenses"
+  },
+  "openapi.app.ledger_statistics.80af391a3addc2da": {
+    "other": "Expenses for a payment channel."
+  },
+  "openapi.app.ledger_statistics.ff26f804900cf69f": {
+    "other": "Payment channel ID"
+  },
+  "openapi.app.ledger_statistics.39791d222be32703": {
+    "other": "Payment channel name"
+  },
+  "openapi.app.ledger_statistics.f95e9626d73b4e9f": {
+    "other": "Expense amount in cents"
+  },
+  "openapi.app.ledger_statistics.0cf6073d4dd6cad2": {
+    "other": "Transaction count"
+  },
+  "openapi.app.ledger_statistics.4249888854347699": {
+    "other": "Daily income and expenses."
+  },
+  "openapi.app.ledger_statistics.14cdbfdbe7756dc1": {
+    "other": "Date in YYYY-MM-DD format"
+  },
+  "openapi.app.ledger_statistics.bae7f79daf34af01": {
+    "other": "Expenses in cents"
+  },
+  "openapi.app.ledger_statistics.023bc76a5ccb3512": {
+    "other": "Income in cents"
+  },
+  "openapi.app.ledger_statistics.da80e54086984f91": {
+    "other": "Details of a top expense."
+  },
+  "openapi.app.ledger_statistics.34e4dd23f222865b": {
+    "other": "Transaction ID"
+  },
+  "openapi.app.ledger_statistics.5125a908a4c71cc7": {
+    "other": "Category ID"
+  },
+  "openapi.app.ledger_statistics.81a54d6edff7fb48": {
+    "other": "Transaction time"
+  },
+  "openapi.app.ledger_statistics.a87e82ddf1561698": {
+    "other": "Ledger statistics response."
+  },
+  "openapi.app.ledger_statistics.2d0f8c499509ca9b": {
+    "other": "Ledger statistics service."
+  },
+  "openapi.app.ledger_statistics.634d7c102281bad9": {
+    "other": "Expenses for a category."
+  },
+  "legacy.error.916996c773dd983b": {
+    "other": "Failed to rename the family"
+  },
+  "legacy.error.038cb44e0b64548d": {
+    "other": "Failed to dissolve the family"
+  },
+  "openapi.app.ledger_family.5fb966a911ff4a44": {
+    "other": "Rename the family."
+  },
+  "openapi.app.ledger_family.3a35355c8a7c5a37": {
+    "other": "Dissolve the family."
+  },
+  "openapi.app.ledger_family.223c0ac98e8f1c2a": {
+    "other": "Family ID"
+  },
+  "openapi.app.ledger_family.9c15a9cf5dd56feb": {
+    "other": "Response to a family rename request."
+  },
+  "openapi.app.ledger_family.1dde0cb062ed41bc": {
+    "other": "Response to a family dissolution request."
+  },
+  "openapi.app.ledger_transaction.91b847c3dfb44774": {
+    "other": "Membership ID of the family transaction owner"
+  },
+  "legacy.error.6db87ac3e49d7b2c": {
+    "other": "You can only delete categories you created."
+  },
+  "legacy.error.01b2698a0bd3e3d8": {
+    "other": "You can only delete payment methods you created."
+  },
+  "legacy.error.b6a80d66df07cc69": {
+    "other": "You can only delete your own recurring expense rules."
+  },
+  "legacy.error.50e91195f69b76ab": {
+    "other": "Could not delete the category."
+  },
+  "legacy.error.b1a4a78d86aa7fef": {
+    "other": "Could not delete the payment method."
+  },
+  "legacy.error.170bd6ea3465501c": {
+    "other": "Could not delete the recurring expense rule."
+  },
+  "legacy.error.5d35e0e6b5d2dcd1": {
+    "other": "The category does not exist."
+  },
+  "legacy.error.3d123bba6dc1f8fb": {
+    "other": "The category is unavailable."
+  },
+  "legacy.error.84a6905f2b952540": {
+    "other": "The payment method does not exist."
+  },
+  "legacy.error.9a6e422332155835": {
+    "other": "The payment method is unavailable."
+  },
+  "legacy.error.12aaee76f112c519": {
+    "other": "Invalid category migration parameters."
+  },
+  "legacy.error.eeee1c14374a7c6b": {
+    "other": "Select at least one transaction."
+  },
+  "legacy.error.f26d18a09d9bc2d8": {
+    "other": "Invalid category migration scope."
+  },
+  "legacy.error.9f4a7e87e08305be": {
+    "other": "The source category is unavailable."
+  },
+  "legacy.error.1d92a76194de5e2c": {
+    "other": "The destination category is unavailable."
+  },
+  "legacy.error.dd1dc12a4461ec57": {
+    "other": "There are no transactions to move."
+  },
+  "legacy.error.63b044b22efe9691": {
+    "other": "You don’t have permission to view this migration batch."
+  },
+  "legacy.error.01fea6614630d305": {
+    "other": "You don’t have permission to view this transaction history."
+  },
+  "legacy.error.aca16be32df7b26e": {
+    "other": "You don’t have permission to view this recurring expense rule."
+  },
+  "legacy.error.3e8c2a0be1a9cfe6": {
+    "other": "Invalid recurring expense rule parameters."
+  },
+  "legacy.error.d7bc8366f1e821be": {
+    "other": "You can only edit your own recurring expense rules."
+  },
+  "legacy.error.18566dea5e424b9b": {
+    "other": "Enter a category name."
+  },
+  "legacy.error.57c0359bb052f1eb": {
+    "other": "Select income or expense for the category."
+  },
+  "legacy.error.e1f773b6ddebf741": {
+    "other": "This category name is already in use."
+  },
+  "legacy.error.48c80541d5562339": {
+    "other": "You can only edit categories you created."
+  },
+  "legacy.error.569e812b5ddf6dbb": {
+    "other": "Enter a payment method name."
+  },
+  "legacy.error.31b222efa55f0d39": {
+    "other": "This payment method name is already in use."
+  },
+  "legacy.error.ce09615ed6aeb68e": {
+    "other": "You can only edit payment methods you created."
+  },
+  "legacy.error.1d1a0c424336378e": {
+    "other": "This recurring expense rule doesn’t exist."
+  },
+  "legacy.error.644ca95672ee39d6": {
+    "other": "You can only manage your own recurring expenses."
+  },
+  "legacy.error.25bc2db0c00c3757": {
+    "other": "This recurring expense occurrence has already been processed."
+  },
+  "legacy.error.befea2d612a70e48": {
+    "other": "You don’t have permission to view this transaction."
+  },
+  "legacy.error.edf97f9d36613af6": {
+    "other": "Enter the transaction details."
+  },
+  "legacy.error.5131ce2cc9d40504": {
+    "other": "You can only edit your own transactions."
+  },
+  "legacy.error.a92f5809cb90a0d6": {
+    "other": "You can only delete your own transactions."
+  },
+  "legacy.error.d42bf490d3349fcf": {
+    "other": "Invalid transaction type. Select income or expense."
+  },
+  "legacy.error.4a7d94a0fc7e6f63": {
+    "other": "The transaction amount must be greater than 0."
+  },
+  "legacy.error.2dbbd2e35ec9265f": {
+    "other": "Invalid pagination cursor."
+  },
+  "legacy.error.301e8d87f011969e": {
+    "other": "Enter a time."
+  },
+  "legacy.error.817a080a33d52cc5": {
+    "other": "Invalid time format."
+  },
+  "legacy.error.43a62783b267909a": {
+    "other": "Invalid attachment format."
+  },
+  "legacy.error.6b6404e11266c371": {
+    "other": "A family budget hasn’t been set up yet."
+  },
+  "legacy.error.0c1ad5eb65f4ada0": {
+    "other": "Only personal budgets are supported."
+  },
+  "legacy.error.b3cf220e53a119e6": {
+    "other": "The budget amount must be greater than 0."
+  },
+  "legacy.error.e8b885c831437445": {
+    "other": "Invalid month format."
+  },
+  "legacy.error.9928d60f5fc8fa0a": {
+    "other": "This family ledger doesn’t exist."
+  },
+  "legacy.error.77ef11bf8f545d45": {
+    "other": "Select income or expense."
+  },
+  "legacy.error.3face02ebe1a9471": {
+    "other": "This system category name is already in use."
+  },
+  "legacy.error.3589781b255b1449": {
+    "other": "Invalid category ID."
+  },
+  "legacy.error.b7209e4c1c8dbedf": {
+    "other": "Invalid category status."
+  },
+  "legacy.error.7a5042aa11f32601": {
+    "other": "This system category doesn’t exist."
+  },
+  "legacy.error.d5722b7434a60914": {
+    "other": "Enter a payment method name."
+  },
+  "legacy.error.c29fb59f4e8fa89e": {
+    "other": "This system payment method name is already in use."
+  },
+  "legacy.error.9da820a4737aafeb": {
+    "other": "Invalid payment method ID."
+  },
+  "legacy.error.29a5b772ed2ec548": {
+    "other": "Invalid payment method status."
+  },
+  "legacy.error.e3347a0174549f6d": {
+    "other": "This system payment method doesn’t exist."
+  },
+  "legacy.error.2d14986216f698d2": {
+    "other": "This transaction doesn’t exist."
+  },
+  "legacy.error.f8c9b75f7e79a0d0": {
+    "other": "Failed to load the ledger overview."
+  },
+  "legacy.error.157428be702082a7": {
+    "other": "Failed to load ledger statistics."
+  },
+  "legacy.error.2c513b4bc0746579": {
+    "other": "Failed to load categories."
+  },
+  "legacy.error.303ead4cf85a5b20": {
+    "other": "Failed to create the category."
+  },
+  "legacy.error.91a4fa28933d056c": {
+    "other": "Failed to update the category."
+  },
+  "legacy.error.3f753356e10e3344": {
+    "other": "Failed to load payment methods."
+  },
+  "legacy.error.1fcc4ecd1ea72d5f": {
+    "other": "Failed to create the payment method."
+  },
+  "legacy.error.1be82b2174bad6fe": {
+    "other": "Failed to update the payment method."
+  },
+  "legacy.error.ab9196bc8091da63": {
+    "other": "Failed to load transactions."
+  },
+  "legacy.error.56b2fca535ac1e03": {
+    "other": "Failed to load transaction details."
+  },
+  "legacy.error.5731a71fc7284a8c": {
+    "other": "Failed to create the transaction."
+  },
+  "legacy.error.2d9d32f0604a8794": {
+    "other": "Failed to update the transaction."
+  },
+  "legacy.error.3eed2fd2cab605ae": {
+    "other": "Failed to delete the transaction."
+  },
+  "legacy.error.b80c5cbbdf003ab1": {
+    "other": "Failed to load the monthly budget."
+  },
+  "legacy.error.7d1462df00e60b7d": {
+    "other": "Failed to save the monthly budget."
+  },
+  "legacy.error.92c3e234bd974f6d": {
+    "other": "Failed to load recurring expense rules."
+  },
+  "legacy.error.67bafd98f051e16a": {
+    "other": "Failed to load recurring expense rule details."
+  },
+  "legacy.error.ebddcdf20e0e3556": {
+    "other": "Failed to create the recurring expense rule."
+  },
+  "legacy.error.b00596fa62895ac0": {
+    "other": "Failed to update the recurring expense rule."
+  },
+  "legacy.error.8391cfb99e548bbc": {
+    "other": "Failed to change the recurring expense rule status."
+  },
+  "legacy.error.ceb55bbb435fb382": {
+    "other": "Failed to load recurring expense occurrences."
+  },
+  "legacy.error.fd864ce0f283f637": {
+    "other": "Failed to confirm this recurring expense."
+  },
+  "legacy.error.249724688dde1bad": {
+    "other": "Failed to skip this recurring expense."
+  },
+  "legacy.error.ae2c73d8cea5c84c": {
+    "other": "Failed to load the transaction history."
+  },
+  "legacy.error.ec056bfc7fd96c25": {
+    "other": "Failed to start the category migration."
+  },
+  "legacy.error.9d5cbe78b62d0b67": {
+    "other": "Failed to load the category migration details."
+  },
+  "legacy.error.e6fd8f290a127adb": {
+    "other": "Failed to load the family member list."
+  },
+  "legacy.error.75d0a388d2089459": {
+    "other": "Failed to load the system category list."
+  },
+  "legacy.error.9d9a0c661c51a72f": {
+    "other": "Failed to load the system category."
+  },
+  "legacy.error.7f6f576a576870f0": {
+    "other": "Failed to create the system category."
+  },
+  "legacy.error.1f75b76ab3420f1d": {
+    "other": "Failed to update the system category."
+  },
+  "legacy.error.9fd128c0154becab": {
+    "other": "Failed to delete the system category."
+  },
+  "legacy.error.f3e065d632aa6cde": {
+    "other": "Failed to change the system category status."
+  },
+  "legacy.error.f64c5c6f757503c8": {
+    "other": "Failed to load the system payment method list."
+  },
+  "legacy.error.b10ef19bde26646c": {
+    "other": "Failed to load the system payment method."
+  },
+  "legacy.error.4a6df3f294aec543": {
+    "other": "Failed to create the system payment method."
+  },
+  "legacy.error.7176685b07ff4fdb": {
+    "other": "Failed to update the system payment method."
+  },
+  "legacy.error.7fe809362f00e3b7": {
+    "other": "Failed to delete the system payment method."
+  },
+  "legacy.error.c180287416bb72ec": {
+    "other": "Failed to change the system payment method status."
+  },
+  "legacy.error.4f5dff9ee16eecb6": {
+    "other": "Failed to load the transaction list."
+  },
+  "legacy.error.92855c13484826bc": {
+    "other": "Failed to load the transaction record."
+  },
+  "legacy.error.985ef7b1598767e1": {
+    "other": "Failed to load the family ledger list."
+  },
+  "legacy.error.9492c81c85a7481c": {
+    "other": "Failed to load family ledger details."
+  }
+}

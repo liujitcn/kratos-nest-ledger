@@ -1,1 +1,590 @@
-{}
+{
+  "legacy.error.6ca3045f9fbeec8b": {
+    "other": "家族名を入力してください"
+  },
+  "legacy.error.54019c61637b4955": {
+    "other": "すでに家族に参加しているか、承認待ちの参加申請があります"
+  },
+  "legacy.error.7013dc28a27199d3": {
+    "other": "この操作は家族の作成者のみが行えます"
+  },
+  "legacy.error.cc272f403f17bb10": {
+    "other": "この家族は現在利用できません"
+  },
+  "legacy.error.6037aa22249adcd3": {
+    "other": "家族の QR コードが無効か、有効期限が切れています"
+  },
+  "legacy.error.dd848e4c1b54048a": {
+    "other": "現在のユーザーはまだ家族に参加していません"
+  },
+  "legacy.error.31f9e32ea138998e": {
+    "other": "家族のメンバー登録情報が変更されました"
+  },
+  "legacy.error.4266fbdafdce4308": {
+    "other": "家族の作成者は家族から退出できません"
+  },
+  "legacy.error.a1709a636b3ca465": {
+    "other": "家族のメンバー登録情報が変更されたか、参加申請が無効になりました"
+  },
+  "legacy.error.8585549b69e4012b": {
+    "other": "家族情報の取得に失敗しました"
+  },
+  "legacy.error.ee2c2eb32c92366c": {
+    "other": "家族の作成に失敗しました"
+  },
+  "legacy.error.19b357e32fbd9f33": {
+    "other": "家族の招待用 QR コードの取得に失敗しました"
+  },
+  "legacy.error.fd6d342d59f7e959": {
+    "other": "招待先の家族のプレビューに失敗しました"
+  },
+  "legacy.error.62e923db1b31201c": {
+    "other": "家族メンバーの取得に失敗しました"
+  },
+  "legacy.error.23d632877267b2a6": {
+    "other": "家族への参加申請に失敗しました"
+  },
+  "legacy.error.64a899119b294512": {
+    "other": "家族への参加申請の審査に失敗しました"
+  },
+  "legacy.error.8c4d312d77e58fab": {
+    "other": "家族への参加申請の取り消しに失敗しました"
+  },
+  "legacy.error.8c2cbaf9a332dc52": {
+    "other": "家族メンバーの削除に失敗しました"
+  },
+  "legacy.error.46e396707a7d50cc": {
+    "other": "家族からの退出に失敗しました"
+  },
+  "openapi.app.ledger_family.915de64066e41727": {
+    "other": "家族の基本情報サービス。"
+  },
+  "openapi.app.ledger_family.ae63c52ed89878ea": {
+    "other": "現在のユーザーが所属する家族を取得します。"
+  },
+  "openapi.app.ledger_family.98065a2eb3b4c9d0": {
+    "other": "家族情報の取得レスポンス。"
+  },
+  "openapi.app.ledger_family.18baaa223ae2ffdc": {
+    "other": "家族内での現在のユーザーの役割"
+  },
+  "openapi.app.ledger_family.ac82c8d60f4f6b08": {
+    "other": "参加申請に紐づくメンバーシップ ID"
+  },
+  "openapi.app.ledger_family.f31c28aebd11b38e": {
+    "other": "参加申請が承認待ちの家族名"
+  },
+  "openapi.app.ledger_family.7c77ac2d04a1e349": {
+    "other": "参加申請のバージョン番号"
+  },
+  "openapi.app.ledger_family.79bbb8038bcc1a0d": {
+    "other": "家族を作成します。"
+  },
+  "openapi.app.ledger_family.9cd5387020640d29": {
+    "other": "保存する家族データ。"
+  },
+  "openapi.app.ledger_family.d112248fd6589c1e": {
+    "other": "家族作成レスポンス。"
+  },
+  "openapi.app.ledger_family.6a152cd7ad1c56e9": {
+    "other": "家族の招待用 QR コードを取得します。"
+  },
+  "openapi.app.ledger_family.8bf8a1f25f635fbe": {
+    "other": "家族の招待用 QR コードの取得リクエスト。"
+  },
+  "openapi.app.ledger_family.78e64ffeccdcad7a": {
+    "other": "招待用 QR コードを更新するかどうか"
+  },
+  "openapi.app.ledger_family.dd0cafcf7aac63c1": {
+    "other": "家族の招待用 QR コードの取得レスポンス。"
+  },
+  "openapi.app.ledger_family.221ceab78be083cf": {
+    "other": "招待トークン"
+  },
+  "openapi.app.ledger_family.a8e5f1716600cb98": {
+    "other": "有効期限"
+  },
+  "openapi.app.ledger_family.be0d2631b39203ce": {
+    "other": "有効期限までの残り秒数"
+  },
+  "openapi.app.ledger_family.1e148e63847ed2de": {
+    "other": "招待先の家族をプレビューします。"
+  },
+  "openapi.app.ledger_family.1f65b4230945d5bc": {
+    "other": "招待先の家族のプレビューリクエスト。"
+  },
+  "openapi.app.ledger_family.a802242d4d95bc73": {
+    "other": "招待先の家族のプレビューレスポンス。"
+  },
+  "openapi.app.ledger_family.cf8196be63387d56": {
+    "other": "家族名"
+  },
+  "openapi.app.ledger_family.4f69bc8b10206e93": {
+    "other": "家族の作成者名"
+  },
+  "openapi.app.ledger_family.218cc6d46c80c7f4": {
+    "other": "家族メンバーサービス。"
+  },
+  "openapi.app.ledger_family.fb443677570d2e0e": {
+    "other": "家族メンバーの一覧を取得します。"
+  },
+  "openapi.app.ledger_family.214988794327d6b5": {
+    "other": "メンバー一覧の取得レスポンス。"
+  },
+  "openapi.app.ledger_family.635cd8acb5a1a9f2": {
+    "other": "家族メンバーの一覧"
+  },
+  "openapi.app.ledger_family.6174ee30c3397412": {
+    "other": "家族への参加申請の一覧"
+  },
+  "openapi.app.ledger_family.9b05342dc3955f1b": {
+    "other": "メンバー情報。"
+  },
+  "openapi.app.ledger_family.206bb32992bab428": {
+    "other": "家族への参加を申請します。"
+  },
+  "openapi.app.ledger_family.eeaa7cab24869177": {
+    "other": "家族への参加申請リクエスト。"
+  },
+  "openapi.app.ledger_family.37a25c6922cab110": {
+    "other": "家族への参加申請レスポンス。"
+  },
+  "openapi.app.ledger_family.888a3c37bab0b94b": {
+    "other": "家族への参加申請を審査します。"
+  },
+  "openapi.app.ledger_family.ecc94f91d9b90f36": {
+    "other": "家族への参加申請の審査リクエスト。"
+  },
+  "openapi.app.ledger_family.14b5322a31d37754": {
+    "other": "メンバーシップ ID"
+  },
+  "openapi.app.ledger_family.2acab4fb6a68a077": {
+    "other": "参加申請を承認するかどうか"
+  },
+  "openapi.app.ledger_family.62f6d81680b92b53": {
+    "other": "家族への参加申請の審査レスポンス。"
+  },
+  "openapi.app.ledger_family.82e4761147601503": {
+    "other": "家族への参加申請を取り消します。"
+  },
+  "openapi.app.ledger_family.6857934ca93dcddf": {
+    "other": "家族への参加申請の取り消しリクエスト。"
+  },
+  "openapi.app.ledger_family.61978c1473d08c29": {
+    "other": "家族への参加申請の取り消しレスポンス。"
+  },
+  "openapi.app.ledger_family.34696f9e8ecec558": {
+    "other": "家族からメンバーを削除します。"
+  },
+  "openapi.app.ledger_family.1ca8608dd623ddd4": {
+    "other": "家族メンバーの削除リクエスト。"
+  },
+  "openapi.app.ledger_family.615fb433820dd472": {
+    "other": "家族メンバーの削除レスポンス。"
+  },
+  "openapi.app.ledger_family.8b9e28be5b60633b": {
+    "other": "現在のユーザーが家族から退出します。"
+  },
+  "openapi.app.ledger_family.a47a75429fb9de65": {
+    "other": "家族からの退出レスポンス。"
+  },
+  "legacy.error.d0c0e310293d1edb": {
+    "other": "開始日と終了日を両方指定してください。"
+  },
+  "legacy.error.c0a9e4b566765d72": {
+    "other": "開始日の形式が正しくありません。"
+  },
+  "legacy.error.92d5ef5ac37d5929": {
+    "other": "終了日の形式が正しくありません。"
+  },
+  "legacy.error.b11a93445da150f3": {
+    "other": "終了日は開始日以降とし、期間は1年以内で指定してください。"
+  },
+  "legacy.error.64f6340d49e2c6de": {
+    "other": "終了日は開始日以降を指定してください。"
+  },
+  "openapi.app.ledger_statistics.9369278f65fc188f": {
+    "other": "帳簿の統計を取得します。"
+  },
+  "openapi.app.ledger_statistics.dd5f4edc1e7a2322": {
+    "other": "個人帳簿の日別収支（取引のある日のみ）"
+  },
+  "openapi.app.ledger_statistics.83c9672c1d5af2c9": {
+    "other": "個人帳簿の支払方法別支出"
+  },
+  "openapi.app.ledger_statistics.669f934911e7b644": {
+    "other": "個人帳簿の支出額上位5件"
+  },
+  "openapi.app.ledger_statistics.80af391a3addc2da": {
+    "other": "支払方法別の支出統計。"
+  },
+  "openapi.app.ledger_statistics.ff26f804900cf69f": {
+    "other": "支払方法 ID"
+  },
+  "openapi.app.ledger_statistics.39791d222be32703": {
+    "other": "支払方法名"
+  },
+  "openapi.app.ledger_statistics.f95e9626d73b4e9f": {
+    "other": "支出金額（単位：分）"
+  },
+  "openapi.app.ledger_statistics.0cf6073d4dd6cad2": {
+    "other": "取引件数"
+  },
+  "openapi.app.ledger_statistics.4249888854347699": {
+    "other": "日別収支の統計。"
+  },
+  "openapi.app.ledger_statistics.14cdbfdbe7756dc1": {
+    "other": "日付（YYYY-MM-DD 形式）"
+  },
+  "openapi.app.ledger_statistics.bae7f79daf34af01": {
+    "other": "支出（単位：分）"
+  },
+  "openapi.app.ledger_statistics.023bc76a5ccb3512": {
+    "other": "収入（単位：分）"
+  },
+  "openapi.app.ledger_statistics.da80e54086984f91": {
+    "other": "高額支出の明細。"
+  },
+  "openapi.app.ledger_statistics.34e4dd23f222865b": {
+    "other": "取引 ID"
+  },
+  "openapi.app.ledger_statistics.5125a908a4c71cc7": {
+    "other": "カテゴリ ID"
+  },
+  "openapi.app.ledger_statistics.81a54d6edff7fb48": {
+    "other": "取引日時"
+  },
+  "openapi.app.ledger_statistics.a87e82ddf1561698": {
+    "other": "帳簿統計の取得レスポンス。"
+  },
+  "openapi.app.ledger_statistics.2d0f8c499509ca9b": {
+    "other": "帳簿統計サービス。"
+  },
+  "openapi.app.ledger_statistics.634d7c102281bad9": {
+    "other": "カテゴリ別の支出統計。"
+  },
+  "legacy.error.916996c773dd983b": {
+    "other": "家族名の変更に失敗しました"
+  },
+  "legacy.error.038cb44e0b64548d": {
+    "other": "家族の解散に失敗しました"
+  },
+  "openapi.app.ledger_family.5fb966a911ff4a44": {
+    "other": "家族名を変更します。"
+  },
+  "openapi.app.ledger_family.3a35355c8a7c5a37": {
+    "other": "家族を解散します。"
+  },
+  "openapi.app.ledger_family.223c0ac98e8f1c2a": {
+    "other": "家族 ID"
+  },
+  "openapi.app.ledger_family.9c15a9cf5dd56feb": {
+    "other": "家族名の変更結果。"
+  },
+  "openapi.app.ledger_family.1dde0cb062ed41bc": {
+    "other": "家族の解散結果。"
+  },
+  "openapi.app.ledger_transaction.91b847c3dfb44774": {
+    "other": "家族の取引を記録したメンバーの所属 ID"
+  },
+  "legacy.error.6db87ac3e49d7b2c": {
+    "other": "自分で作成した費目のみ削除できます。"
+  },
+  "legacy.error.01b2698a0bd3e3d8": {
+    "other": "自分で作成した支払い方法のみ削除できます。"
+  },
+  "legacy.error.b6a80d66df07cc69": {
+    "other": "自分の固定費ルールのみ削除できます。"
+  },
+  "legacy.error.50e91195f69b76ab": {
+    "other": "費目を削除できませんでした。"
+  },
+  "legacy.error.b1a4a78d86aa7fef": {
+    "other": "支払い方法を削除できませんでした。"
+  },
+  "legacy.error.170bd6ea3465501c": {
+    "other": "固定費ルールを削除できませんでした。"
+  },
+  "legacy.error.5d35e0e6b5d2dcd1": {
+    "other": "費目が見つかりません。"
+  },
+  "legacy.error.3d123bba6dc1f8fb": {
+    "other": "この費目は使用できません。"
+  },
+  "legacy.error.84a6905f2b952540": {
+    "other": "支払い方法が見つかりません。"
+  },
+  "legacy.error.9a6e422332155835": {
+    "other": "この支払い方法は使用できません。"
+  },
+  "legacy.error.12aaee76f112c519": {
+    "other": "カテゴリ移行の指定が無効です"
+  },
+  "legacy.error.eeee1c14374a7c6b": {
+    "other": "取引を少なくとも1件選択してください"
+  },
+  "legacy.error.f26d18a09d9bc2d8": {
+    "other": "カテゴリの移行範囲が無効です"
+  },
+  "legacy.error.9f4a7e87e08305be": {
+    "other": "移行元のカテゴリを利用できません"
+  },
+  "legacy.error.1d92a76194de5e2c": {
+    "other": "移行先のカテゴリを利用できません"
+  },
+  "legacy.error.dd1dc12a4461ec57": {
+    "other": "移行できる取引がありません"
+  },
+  "legacy.error.63b044b22efe9691": {
+    "other": "この移行バッチを表示する権限がありません"
+  },
+  "legacy.error.01fea6614630d305": {
+    "other": "この取引履歴を表示する権限がありません"
+  },
+  "legacy.error.aca16be32df7b26e": {
+    "other": "この固定費のルールを表示する権限がありません"
+  },
+  "legacy.error.3e8c2a0be1a9cfe6": {
+    "other": "固定費のルールの設定が無効です"
+  },
+  "legacy.error.d7bc8366f1e821be": {
+    "other": "自分の固定費のルールのみ変更できます"
+  },
+  "legacy.error.18566dea5e424b9b": {
+    "other": "カテゴリ名を入力してください"
+  },
+  "legacy.error.57c0359bb052f1eb": {
+    "other": "カテゴリの収支区分が無効です"
+  },
+  "legacy.error.e1f773b6ddebf741": {
+    "other": "このカテゴリ名はすでに使用されています"
+  },
+  "legacy.error.48c80541d5562339": {
+    "other": "自分で作成したカテゴリのみ変更できます"
+  },
+  "legacy.error.569e812b5ddf6dbb": {
+    "other": "支払い方法の名前を入力してください"
+  },
+  "legacy.error.31b222efa55f0d39": {
+    "other": "この支払い方法の名前はすでに使用されています"
+  },
+  "legacy.error.ce09615ed6aeb68e": {
+    "other": "自分で作成した支払い方法のみ変更できます"
+  },
+  "legacy.error.1d1a0c424336378e": {
+    "other": "この固定費のルールは存在しません"
+  },
+  "legacy.error.644ca95672ee39d6": {
+    "other": "自分の固定費のみ処理できます"
+  },
+  "legacy.error.25bc2db0c00c3757": {
+    "other": "この固定費の発生記録はすでに処理されています"
+  },
+  "legacy.error.befea2d612a70e48": {
+    "other": "この取引を表示する権限がありません"
+  },
+  "legacy.error.edf97f9d36613af6": {
+    "other": "取引内容を入力してください"
+  },
+  "legacy.error.5131ce2cc9d40504": {
+    "other": "自分の取引のみ変更できます"
+  },
+  "legacy.error.a92f5809cb90a0d6": {
+    "other": "自分の取引のみ削除できます"
+  },
+  "legacy.error.d42bf490d3349fcf": {
+    "other": "取引の収支区分が無効です"
+  },
+  "legacy.error.4a7d94a0fc7e6f63": {
+    "other": "取引金額は 0 より大きい値にしてください"
+  },
+  "legacy.error.2dbbd2e35ec9265f": {
+    "other": "ページ送りのカーソルが無効です"
+  },
+  "legacy.error.301e8d87f011969e": {
+    "other": "時刻を入力してください"
+  },
+  "legacy.error.817a080a33d52cc5": {
+    "other": "時刻の形式が無効です"
+  },
+  "legacy.error.43a62783b267909a": {
+    "other": "添付ファイルの形式が無効です"
+  },
+  "legacy.error.6b6404e11266c371": {
+    "other": "家族の予算がまだ設定されていません"
+  },
+  "legacy.error.0c1ad5eb65f4ada0": {
+    "other": "個人予算のみ利用できます"
+  },
+  "legacy.error.b3cf220e53a119e6": {
+    "other": "予算額は 0 より大きい値にしてください"
+  },
+  "legacy.error.e8b885c831437445": {
+    "other": "月の形式が無効です"
+  },
+  "legacy.error.9928d60f5fc8fa0a": {
+    "other": "この家族の家計簿は存在しません"
+  },
+  "legacy.error.77ef11bf8f545d45": {
+    "other": "収入または支出を選択してください"
+  },
+  "legacy.error.3face02ebe1a9471": {
+    "other": "このシステムカテゴリ名はすでに使用されています"
+  },
+  "legacy.error.3589781b255b1449": {
+    "other": "カテゴリ ID が無効です"
+  },
+  "legacy.error.b7209e4c1c8dbedf": {
+    "other": "カテゴリの状態が無効です"
+  },
+  "legacy.error.7a5042aa11f32601": {
+    "other": "このシステムカテゴリは存在しません"
+  },
+  "legacy.error.d5722b7434a60914": {
+    "other": "支払い方法の名前を入力してください"
+  },
+  "legacy.error.c29fb59f4e8fa89e": {
+    "other": "このシステムの支払い方法名はすでに使用されています"
+  },
+  "legacy.error.9da820a4737aafeb": {
+    "other": "支払い方法の ID が無効です"
+  },
+  "legacy.error.29a5b772ed2ec548": {
+    "other": "支払い方法の状態が無効です"
+  },
+  "legacy.error.e3347a0174549f6d": {
+    "other": "このシステムの支払い方法は存在しません"
+  },
+  "legacy.error.2d14986216f698d2": {
+    "other": "この取引記録は存在しません"
+  },
+  "legacy.error.f8c9b75f7e79a0d0": {
+    "other": "家計簿の概要の読み込みに失敗しました"
+  },
+  "legacy.error.157428be702082a7": {
+    "other": "家計簿の統計の取得に失敗しました"
+  },
+  "legacy.error.2c513b4bc0746579": {
+    "other": "記帳カテゴリの取得に失敗しました"
+  },
+  "legacy.error.303ead4cf85a5b20": {
+    "other": "記帳カテゴリの作成に失敗しました"
+  },
+  "legacy.error.91a4fa28933d056c": {
+    "other": "記帳カテゴリの更新に失敗しました"
+  },
+  "legacy.error.3f753356e10e3344": {
+    "other": "支払い方法の取得に失敗しました"
+  },
+  "legacy.error.1fcc4ecd1ea72d5f": {
+    "other": "支払い方法の作成に失敗しました"
+  },
+  "legacy.error.1be82b2174bad6fe": {
+    "other": "支払い方法の更新に失敗しました"
+  },
+  "legacy.error.ab9196bc8091da63": {
+    "other": "取引記録の取得に失敗しました"
+  },
+  "legacy.error.56b2fca535ac1e03": {
+    "other": "取引の詳細の取得に失敗しました"
+  },
+  "legacy.error.5731a71fc7284a8c": {
+    "other": "取引記録の作成に失敗しました"
+  },
+  "legacy.error.2d9d32f0604a8794": {
+    "other": "取引記録の更新に失敗しました"
+  },
+  "legacy.error.3eed2fd2cab605ae": {
+    "other": "取引記録の削除に失敗しました"
+  },
+  "legacy.error.b80c5cbbdf003ab1": {
+    "other": "月間予算の取得に失敗しました"
+  },
+  "legacy.error.7d1462df00e60b7d": {
+    "other": "月間予算の保存に失敗しました"
+  },
+  "legacy.error.92c3e234bd974f6d": {
+    "other": "固定費のルールの取得に失敗しました"
+  },
+  "legacy.error.67bafd98f051e16a": {
+    "other": "固定費のルールの詳細の取得に失敗しました"
+  },
+  "legacy.error.ebddcdf20e0e3556": {
+    "other": "固定費のルールの作成に失敗しました"
+  },
+  "legacy.error.b00596fa62895ac0": {
+    "other": "固定費のルールの更新に失敗しました"
+  },
+  "legacy.error.8391cfb99e548bbc": {
+    "other": "固定費のルールの状態の変更に失敗しました"
+  },
+  "legacy.error.ceb55bbb435fb382": {
+    "other": "固定費の発生記録の取得に失敗しました"
+  },
+  "legacy.error.fd864ce0f283f637": {
+    "other": "固定費の発生記録の確認に失敗しました"
+  },
+  "legacy.error.249724688dde1bad": {
+    "other": "今回の固定費のスキップに失敗しました"
+  },
+  "legacy.error.ae2c73d8cea5c84c": {
+    "other": "取引履歴の取得に失敗しました"
+  },
+  "legacy.error.ec056bfc7fd96c25": {
+    "other": "カテゴリ移行の開始に失敗しました"
+  },
+  "legacy.error.9d5cbe78b62d0b67": {
+    "other": "カテゴリ移行情報の取得に失敗しました"
+  },
+  "legacy.error.e6fd8f290a127adb": {
+    "other": "家族メンバー一覧の取得に失敗しました"
+  },
+  "legacy.error.75d0a388d2089459": {
+    "other": "システム記帳カテゴリ一覧の取得に失敗しました"
+  },
+  "legacy.error.9d9a0c661c51a72f": {
+    "other": "システム記帳カテゴリの取得に失敗しました"
+  },
+  "legacy.error.7f6f576a576870f0": {
+    "other": "システム記帳カテゴリの作成に失敗しました"
+  },
+  "legacy.error.1f75b76ab3420f1d": {
+    "other": "システム記帳カテゴリの更新に失敗しました"
+  },
+  "legacy.error.9fd128c0154becab": {
+    "other": "システム記帳カテゴリの削除に失敗しました"
+  },
+  "legacy.error.f3e065d632aa6cde": {
+    "other": "システム記帳カテゴリの状態の変更に失敗しました"
+  },
+  "legacy.error.f64c5c6f757503c8": {
+    "other": "システムの支払い方法一覧の取得に失敗しました"
+  },
+  "legacy.error.b10ef19bde26646c": {
+    "other": "システムの支払い方法の取得に失敗しました"
+  },
+  "legacy.error.4a6df3f294aec543": {
+    "other": "システムの支払い方法の作成に失敗しました"
+  },
+  "legacy.error.7176685b07ff4fdb": {
+    "other": "システムの支払い方法の更新に失敗しました"
+  },
+  "legacy.error.7fe809362f00e3b7": {
+    "other": "システムの支払い方法の削除に失敗しました"
+  },
+  "legacy.error.c180287416bb72ec": {
+    "other": "システムの支払い方法の状態の変更に失敗しました"
+  },
+  "legacy.error.4f5dff9ee16eecb6": {
+    "other": "取引一覧の取得に失敗しました"
+  },
+  "legacy.error.92855c13484826bc": {
+    "other": "取引記録の詳細の取得に失敗しました"
+  },
+  "legacy.error.985ef7b1598767e1": {
+    "other": "家族の家計簿一覧の取得に失敗しました"
+  },
+  "legacy.error.9492c81c85a7481c": {
+    "other": "家族の家計簿の詳細の取得に失敗しました"
+  }
+}

@@ -1,4 +1,4 @@
-# 配置 uni-app system 模块的 TypeScript RPC 生成规则
+# 配置 uni-app manager 模块的 TypeScript RPC 生成规则
 version: v2
 
 clean: true
@@ -20,6 +20,10 @@ plugins:
     out: ../../frontend/uni-app/packages/modules/manager/src/rpc
     include_imports: true
     include_wkt: true
+    exclude_types:
+      - buf.validate
+      - gnostic.openapi.v3
+      - google.api
     strategy: all
     opt:
       - outputSchema=false

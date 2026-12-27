@@ -1,0 +1,68 @@
+syntax = "proto3";
+
+package manager.app.v1;
+
+import "google/api/annotations.proto";
+
+// 固定支出发生记录服务。
+service LedgerFixedOccurrenceService {
+  // 查询发生记录。
+  rpc ListOccurrences(ListLedgerFixedOccurrencesRequest) returns (ListLedgerFixedOccurrencesResponse) {
+    option (google.api.http) = {get: "/api/v1/app/ledger/fixed-occurrences"};
+  }
+  // 确认发生记录并记账。
+  rpc ConfirmOccurrence(ConfirmLedgerFixedOccurrenceRequest) returns (ConfirmLedgerFixedOccurrenceResponse) {
+    option (google.api.http) = {post: "/api/v1/app/ledger/fixed-occurrences/{occurrence_id}/confirm" body: "*"};
+  }
+  // 跳过发生记录。
+  rpc SkipOccurrence(SkipLedgerFixedOccurrenceRequest) returns (SkipLedgerFixedOccurrenceResponse) {
+    option (google.api.http) = {post: "/api/v1/app/ledger/fixed-occurrences/{occurrence_id}/skip" body: "*"};
+  }
+}
+
+// 查询发生记录请求。
+message ListLedgerFixedOccurrencesRequest {
+  int32 status = 1; // 状态
+  string start_date = 2; // 起始日期
+  string end_date = 3; // 结束日期
+  int32 page_size = 4; // 页大小
+  string page_token = 5; // 游标
+}
+// 查询发生记录响应。
+message ListLedgerFixedOccurrencesResponse {
+  repeated LedgerFixedOccurrenceItem items = 1; // 记录
+  string next_page_token = 2; // 下一页
+}
+// 发生记录项。
+message LedgerFixedOccurrenceItem {
+  int64 id = 1; // 记录 ID
+  int64 rule_id = 2; // 规则 ID
+  string rule_name = 3; // 规则名称
+  int64 amount = 4; // 金额，单位分
+  string occurrence_on = 5; // 发生日期
+  int32 status = 6; // 状态
+  int64 transaction_id = 7; // 交易 ID
+  string error_message = 8; // 错误
+}
+// 确认请求。
+message ConfirmLedgerFixedOccurrenceRequest {
+  int64 occurrence_id = 1; // 记录 ID
+  string request_id = 2; // 幂等键
+}
+// 确认响应。
+message ConfirmLedgerFixedOccurrenceResponse {
+  int64 occurrence_id = 1; // 记录 ID
+  int32 status = 2; // 状态
+  int64 transaction_id = 3; // 交易 ID
+  int64 amount = 4; // 金额，单位分
+}
+// 跳过请求。
+message SkipLedgerFixedOccurrenceRequest {
+  int64 occurrence_id = 1; // 记录 ID
+  string request_id = 2; // 幂等键
+}
+// 跳过响应。
+message SkipLedgerFixedOccurrenceResponse {
+  int64 occurrence_id = 1; // 记录 ID
+  int32 status = 2; // 状态
+}

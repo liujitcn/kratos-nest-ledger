@@ -1,1 +1,590 @@
-{}
+{
+  "legacy.error.6ca3045f9fbeec8b": {
+    "other": "請填寫家庭名稱"
+  },
+  "legacy.error.54019c61637b4955": {
+    "other": "您已加入家庭或有待審核的加入申請"
+  },
+  "legacy.error.7013dc28a27199d3": {
+    "other": "只有家庭建立者可以執行此操作"
+  },
+  "legacy.error.cc272f403f17bb10": {
+    "other": "此家庭目前無法使用"
+  },
+  "legacy.error.6037aa22249adcd3": {
+    "other": "家庭 QR 碼無效或已過期"
+  },
+  "legacy.error.dd848e4c1b54048a": {
+    "other": "目前的使用者尚未加入家庭"
+  },
+  "legacy.error.31f9e32ea138998e": {
+    "other": "家庭成員關係已變更"
+  },
+  "legacy.error.4266fbdafdce4308": {
+    "other": "家庭建立者無法退出家庭"
+  },
+  "legacy.error.a1709a636b3ca465": {
+    "other": "家庭成員關係已變更或加入申請已失效"
+  },
+  "legacy.error.8585549b69e4012b": {
+    "other": "查詢家庭資料失敗"
+  },
+  "legacy.error.ee2c2eb32c92366c": {
+    "other": "建立家庭失敗"
+  },
+  "legacy.error.19b357e32fbd9f33": {
+    "other": "取得家庭邀請 QR 碼失敗"
+  },
+  "legacy.error.fd6d342d59f7e959": {
+    "other": "預覽受邀加入的家庭失敗"
+  },
+  "legacy.error.62e923db1b31201c": {
+    "other": "查詢家庭成員失敗"
+  },
+  "legacy.error.23d632877267b2a6": {
+    "other": "申請加入家庭失敗"
+  },
+  "legacy.error.64a899119b294512": {
+    "other": "審核加入家庭的申請失敗"
+  },
+  "legacy.error.8c4d312d77e58fab": {
+    "other": "撤回加入家庭的申請失敗"
+  },
+  "legacy.error.8c2cbaf9a332dc52": {
+    "other": "移除家庭成員失敗"
+  },
+  "legacy.error.46e396707a7d50cc": {
+    "other": "退出家庭失敗"
+  },
+  "openapi.app.ledger_family.915de64066e41727": {
+    "other": "家庭基本資訊服務。"
+  },
+  "openapi.app.ledger_family.ae63c52ed89878ea": {
+    "other": "查詢目前使用者所屬的家庭。"
+  },
+  "openapi.app.ledger_family.98065a2eb3b4c9d0": {
+    "other": "查詢家庭的回應。"
+  },
+  "openapi.app.ledger_family.18baaa223ae2ffdc": {
+    "other": "目前使用者在家庭中的角色"
+  },
+  "openapi.app.ledger_family.ac82c8d60f4f6b08": {
+    "other": "加入申請對應的成員關係 ID"
+  },
+  "openapi.app.ledger_family.f31c28aebd11b38e": {
+    "other": "待審核的加入申請所對應的家庭名稱"
+  },
+  "openapi.app.ledger_family.7c77ac2d04a1e349": {
+    "other": "申請版本號"
+  },
+  "openapi.app.ledger_family.79bbb8038bcc1a0d": {
+    "other": "建立家庭。"
+  },
+  "openapi.app.ledger_family.9cd5387020640d29": {
+    "other": "要寫入的家庭資料。"
+  },
+  "openapi.app.ledger_family.d112248fd6589c1e": {
+    "other": "建立家庭的回應。"
+  },
+  "openapi.app.ledger_family.6a152cd7ad1c56e9": {
+    "other": "取得家庭邀請 QR 碼。"
+  },
+  "openapi.app.ledger_family.8bf8a1f25f635fbe": {
+    "other": "取得家庭邀請 QR 碼的請求。"
+  },
+  "openapi.app.ledger_family.78e64ffeccdcad7a": {
+    "other": "是否更新邀請 QR 碼"
+  },
+  "openapi.app.ledger_family.dd0cafcf7aac63c1": {
+    "other": "取得家庭邀請 QR 碼的回應。"
+  },
+  "openapi.app.ledger_family.221ceab78be083cf": {
+    "other": "邀請權杖"
+  },
+  "openapi.app.ledger_family.a8e5f1716600cb98": {
+    "other": "到期時間"
+  },
+  "openapi.app.ledger_family.be0d2631b39203ce": {
+    "other": "剩餘有效秒數"
+  },
+  "openapi.app.ledger_family.1e148e63847ed2de": {
+    "other": "預覽受邀加入的家庭。"
+  },
+  "openapi.app.ledger_family.1f65b4230945d5bc": {
+    "other": "預覽受邀加入的家庭的請求。"
+  },
+  "openapi.app.ledger_family.a802242d4d95bc73": {
+    "other": "預覽受邀加入的家庭的回應。"
+  },
+  "openapi.app.ledger_family.cf8196be63387d56": {
+    "other": "家庭名稱"
+  },
+  "openapi.app.ledger_family.4f69bc8b10206e93": {
+    "other": "家庭建立者名稱"
+  },
+  "openapi.app.ledger_family.218cc6d46c80c7f4": {
+    "other": "家庭成員服務。"
+  },
+  "openapi.app.ledger_family.fb443677570d2e0e": {
+    "other": "查詢家庭成員。"
+  },
+  "openapi.app.ledger_family.214988794327d6b5": {
+    "other": "查詢成員的回應。"
+  },
+  "openapi.app.ledger_family.635cd8acb5a1a9f2": {
+    "other": "家庭成員清單"
+  },
+  "openapi.app.ledger_family.6174ee30c3397412": {
+    "other": "加入家庭的申請清單"
+  },
+  "openapi.app.ledger_family.9b05342dc3955f1b": {
+    "other": "成員項目。"
+  },
+  "openapi.app.ledger_family.206bb32992bab428": {
+    "other": "申請加入家庭。"
+  },
+  "openapi.app.ledger_family.eeaa7cab24869177": {
+    "other": "申請加入家庭的請求。"
+  },
+  "openapi.app.ledger_family.37a25c6922cab110": {
+    "other": "申請加入家庭的回應。"
+  },
+  "openapi.app.ledger_family.888a3c37bab0b94b": {
+    "other": "審核加入家庭的申請。"
+  },
+  "openapi.app.ledger_family.ecc94f91d9b90f36": {
+    "other": "審核加入家庭申請的請求。"
+  },
+  "openapi.app.ledger_family.14b5322a31d37754": {
+    "other": "成員關係 ID"
+  },
+  "openapi.app.ledger_family.2acab4fb6a68a077": {
+    "other": "是否核准申請"
+  },
+  "openapi.app.ledger_family.62f6d81680b92b53": {
+    "other": "審核加入家庭申請的回應。"
+  },
+  "openapi.app.ledger_family.82e4761147601503": {
+    "other": "撤回加入家庭的申請。"
+  },
+  "openapi.app.ledger_family.6857934ca93dcddf": {
+    "other": "撤回加入家庭申請的請求。"
+  },
+  "openapi.app.ledger_family.61978c1473d08c29": {
+    "other": "撤回加入家庭申請的回應。"
+  },
+  "openapi.app.ledger_family.34696f9e8ecec558": {
+    "other": "移除家庭成員。"
+  },
+  "openapi.app.ledger_family.1ca8608dd623ddd4": {
+    "other": "移除家庭成員的請求。"
+  },
+  "openapi.app.ledger_family.615fb433820dd472": {
+    "other": "移除家庭成員的回應。"
+  },
+  "openapi.app.ledger_family.8b9e28be5b60633b": {
+    "other": "目前使用者退出家庭。"
+  },
+  "openapi.app.ledger_family.a47a75429fb9de65": {
+    "other": "退出家庭的回應。"
+  },
+  "legacy.error.d0c0e310293d1edb": {
+    "other": "起始日期和結束日期必須同時填寫"
+  },
+  "legacy.error.c0a9e4b566765d72": {
+    "other": "起始日期格式無效"
+  },
+  "legacy.error.92d5ef5ac37d5929": {
+    "other": "結束日期格式無效"
+  },
+  "legacy.error.b11a93445da150f3": {
+    "other": "結束日期不得早於起始日期，日期範圍最多一年"
+  },
+  "legacy.error.64f6340d49e2c6de": {
+    "other": "結束日期不得早於起始日期"
+  },
+  "openapi.app.ledger_statistics.9369278f65fc188f": {
+    "other": "查詢帳單統計。"
+  },
+  "openapi.app.ledger_statistics.dd5f4edc1e7a2322": {
+    "other": "個人帳每日收支，僅含有交易的日期"
+  },
+  "openapi.app.ledger_statistics.83c9672c1d5af2c9": {
+    "other": "個人帳支出管道統計"
+  },
+  "openapi.app.ledger_statistics.669f934911e7b644": {
+    "other": "個人帳金額最高的五筆支出"
+  },
+  "openapi.app.ledger_statistics.80af391a3addc2da": {
+    "other": "支出管道統計項目。"
+  },
+  "openapi.app.ledger_statistics.ff26f804900cf69f": {
+    "other": "支付管道 ID"
+  },
+  "openapi.app.ledger_statistics.39791d222be32703": {
+    "other": "支付管道名稱"
+  },
+  "openapi.app.ledger_statistics.f95e9626d73b4e9f": {
+    "other": "支出金額，單位分"
+  },
+  "openapi.app.ledger_statistics.0cf6073d4dd6cad2": {
+    "other": "交易筆數"
+  },
+  "openapi.app.ledger_statistics.4249888854347699": {
+    "other": "每日收支統計項目。"
+  },
+  "openapi.app.ledger_statistics.14cdbfdbe7756dc1": {
+    "other": "日期，格式 YYYY-MM-DD"
+  },
+  "openapi.app.ledger_statistics.bae7f79daf34af01": {
+    "other": "支出，單位分"
+  },
+  "openapi.app.ledger_statistics.023bc76a5ccb3512": {
+    "other": "收入，單位分"
+  },
+  "openapi.app.ledger_statistics.da80e54086984f91": {
+    "other": "大額支出明細。"
+  },
+  "openapi.app.ledger_statistics.34e4dd23f222865b": {
+    "other": "交易 ID"
+  },
+  "openapi.app.ledger_statistics.5125a908a4c71cc7": {
+    "other": "類目 ID"
+  },
+  "openapi.app.ledger_statistics.81a54d6edff7fb48": {
+    "other": "發生時間"
+  },
+  "openapi.app.ledger_statistics.a87e82ddf1561698": {
+    "other": "查詢帳單統計的回應。"
+  },
+  "openapi.app.ledger_statistics.2d0f8c499509ca9b": {
+    "other": "帳單統計服務。"
+  },
+  "openapi.app.ledger_statistics.634d7c102281bad9": {
+    "other": "支出分類統計項目。"
+  },
+  "legacy.error.916996c773dd983b": {
+    "other": "修改家庭名稱失敗"
+  },
+  "legacy.error.038cb44e0b64548d": {
+    "other": "解散家庭失敗"
+  },
+  "openapi.app.ledger_family.5fb966a911ff4a44": {
+    "other": "修改家庭名稱。"
+  },
+  "openapi.app.ledger_family.3a35355c8a7c5a37": {
+    "other": "解散家庭。"
+  },
+  "openapi.app.ledger_family.223c0ac98e8f1c2a": {
+    "other": "家庭 ID"
+  },
+  "openapi.app.ledger_family.9c15a9cf5dd56feb": {
+    "other": "修改家庭名稱回應。"
+  },
+  "openapi.app.ledger_family.1dde0cb062ed41bc": {
+    "other": "解散家庭回應。"
+  },
+  "openapi.app.ledger_transaction.91b847c3dfb44774": {
+    "other": "家庭流水歸屬人的成員關係 ID"
+  },
+  "legacy.error.6db87ac3e49d7b2c": {
+    "other": "只能刪除自己建立的類目"
+  },
+  "legacy.error.01b2698a0bd3e3d8": {
+    "other": "只能刪除自己建立的支付渠道"
+  },
+  "legacy.error.b6a80d66df07cc69": {
+    "other": "只能刪除自己的固定支出規則"
+  },
+  "legacy.error.50e91195f69b76ab": {
+    "other": "刪除類目失敗"
+  },
+  "legacy.error.b1a4a78d86aa7fef": {
+    "other": "刪除支付渠道失敗"
+  },
+  "legacy.error.170bd6ea3465501c": {
+    "other": "刪除固定支出規則失敗"
+  },
+  "legacy.error.5d35e0e6b5d2dcd1": {
+    "other": "記帳類目不存在"
+  },
+  "legacy.error.3d123bba6dc1f8fb": {
+    "other": "記帳類目無法使用"
+  },
+  "legacy.error.84a6905f2b952540": {
+    "other": "支付渠道不存在"
+  },
+  "legacy.error.9a6e422332155835": {
+    "other": "支付渠道無法使用"
+  },
+  "legacy.error.12aaee76f112c519": {
+    "other": "類別移轉參數無效"
+  },
+  "legacy.error.eeee1c14374a7c6b": {
+    "other": "請至少選擇一筆交易"
+  },
+  "legacy.error.f26d18a09d9bc2d8": {
+    "other": "類別移轉範圍無效"
+  },
+  "legacy.error.9f4a7e87e08305be": {
+    "other": "來源類別無法使用"
+  },
+  "legacy.error.1d92a76194de5e2c": {
+    "other": "目標類別無法使用"
+  },
+  "legacy.error.dd1dc12a4461ec57": {
+    "other": "沒有可移轉的交易"
+  },
+  "legacy.error.63b044b22efe9691": {
+    "other": "您沒有權限查看此移轉批次"
+  },
+  "legacy.error.01fea6614630d305": {
+    "other": "您沒有權限查看此交易紀錄"
+  },
+  "legacy.error.aca16be32df7b26e": {
+    "other": "您沒有權限查看此固定支出規則"
+  },
+  "legacy.error.3e8c2a0be1a9cfe6": {
+    "other": "固定支出規則參數無效"
+  },
+  "legacy.error.d7bc8366f1e821be": {
+    "other": "您只能修改自己的固定支出規則"
+  },
+  "legacy.error.18566dea5e424b9b": {
+    "other": "請輸入類別名稱"
+  },
+  "legacy.error.57c0359bb052f1eb": {
+    "other": "類別收支類型無效"
+  },
+  "legacy.error.e1f773b6ddebf741": {
+    "other": "此類別名稱已存在"
+  },
+  "legacy.error.48c80541d5562339": {
+    "other": "您只能修改自己建立的類別"
+  },
+  "legacy.error.569e812b5ddf6dbb": {
+    "other": "請輸入付款方式名稱"
+  },
+  "legacy.error.31b222efa55f0d39": {
+    "other": "此付款方式名稱已存在"
+  },
+  "legacy.error.ce09615ed6aeb68e": {
+    "other": "您只能修改自己建立的付款方式"
+  },
+  "legacy.error.1d1a0c424336378e": {
+    "other": "此固定支出規則不存在"
+  },
+  "legacy.error.644ca95672ee39d6": {
+    "other": "您只能處理自己的固定支出"
+  },
+  "legacy.error.25bc2db0c00c3757": {
+    "other": "此固定支出紀錄已處理"
+  },
+  "legacy.error.befea2d612a70e48": {
+    "other": "您沒有權限查看此交易"
+  },
+  "legacy.error.edf97f9d36613af6": {
+    "other": "請輸入交易資料"
+  },
+  "legacy.error.5131ce2cc9d40504": {
+    "other": "您只能修改自己的交易"
+  },
+  "legacy.error.a92f5809cb90a0d6": {
+    "other": "您只能刪除自己的交易"
+  },
+  "legacy.error.d42bf490d3349fcf": {
+    "other": "交易收支類型無效"
+  },
+  "legacy.error.4a7d94a0fc7e6f63": {
+    "other": "交易金額必須大於 0"
+  },
+  "legacy.error.2dbbd2e35ec9265f": {
+    "other": "分頁游標無效"
+  },
+  "legacy.error.301e8d87f011969e": {
+    "other": "請輸入時間"
+  },
+  "legacy.error.817a080a33d52cc5": {
+    "other": "時間格式無效"
+  },
+  "legacy.error.43a62783b267909a": {
+    "other": "附件格式無效"
+  },
+  "legacy.error.6b6404e11266c371": {
+    "other": "尚未設定家庭預算"
+  },
+  "legacy.error.0c1ad5eb65f4ada0": {
+    "other": "僅支援個人預算"
+  },
+  "legacy.error.b3cf220e53a119e6": {
+    "other": "預算金額必須大於 0"
+  },
+  "legacy.error.e8b885c831437445": {
+    "other": "月份格式無效"
+  },
+  "legacy.error.9928d60f5fc8fa0a": {
+    "other": "此家庭帳本不存在"
+  },
+  "legacy.error.77ef11bf8f545d45": {
+    "other": "請選擇收入或支出"
+  },
+  "legacy.error.3face02ebe1a9471": {
+    "other": "系統類別名稱重複"
+  },
+  "legacy.error.3589781b255b1449": {
+    "other": "類別 ID 無效"
+  },
+  "legacy.error.b7209e4c1c8dbedf": {
+    "other": "類別狀態無效"
+  },
+  "legacy.error.7a5042aa11f32601": {
+    "other": "此系統類別不存在"
+  },
+  "legacy.error.d5722b7434a60914": {
+    "other": "請輸入付款方式名稱"
+  },
+  "legacy.error.c29fb59f4e8fa89e": {
+    "other": "系統付款方式名稱重複"
+  },
+  "legacy.error.9da820a4737aafeb": {
+    "other": "付款方式 ID 無效"
+  },
+  "legacy.error.29a5b772ed2ec548": {
+    "other": "付款方式狀態無效"
+  },
+  "legacy.error.e3347a0174549f6d": {
+    "other": "此系統付款方式不存在"
+  },
+  "legacy.error.2d14986216f698d2": {
+    "other": "此交易紀錄不存在"
+  },
+  "legacy.error.f8c9b75f7e79a0d0": {
+    "other": "載入帳單首頁失敗"
+  },
+  "legacy.error.157428be702082a7": {
+    "other": "查詢帳單統計失敗"
+  },
+  "legacy.error.2c513b4bc0746579": {
+    "other": "查詢記帳類別失敗"
+  },
+  "legacy.error.303ead4cf85a5b20": {
+    "other": "建立記帳類別失敗"
+  },
+  "legacy.error.91a4fa28933d056c": {
+    "other": "更新記帳類別失敗"
+  },
+  "legacy.error.3f753356e10e3344": {
+    "other": "查詢付款方式失敗"
+  },
+  "legacy.error.1fcc4ecd1ea72d5f": {
+    "other": "建立付款方式失敗"
+  },
+  "legacy.error.1be82b2174bad6fe": {
+    "other": "更新付款方式失敗"
+  },
+  "legacy.error.ab9196bc8091da63": {
+    "other": "查詢交易紀錄失敗"
+  },
+  "legacy.error.56b2fca535ac1e03": {
+    "other": "查詢交易詳情失敗"
+  },
+  "legacy.error.5731a71fc7284a8c": {
+    "other": "建立交易紀錄失敗"
+  },
+  "legacy.error.2d9d32f0604a8794": {
+    "other": "更新交易紀錄失敗"
+  },
+  "legacy.error.3eed2fd2cab605ae": {
+    "other": "刪除交易紀錄失敗"
+  },
+  "legacy.error.b80c5cbbdf003ab1": {
+    "other": "查詢每月預算失敗"
+  },
+  "legacy.error.7d1462df00e60b7d": {
+    "other": "儲存每月預算失敗"
+  },
+  "legacy.error.92c3e234bd974f6d": {
+    "other": "查詢固定支出規則失敗"
+  },
+  "legacy.error.67bafd98f051e16a": {
+    "other": "查詢固定支出規則詳情失敗"
+  },
+  "legacy.error.ebddcdf20e0e3556": {
+    "other": "建立固定支出規則失敗"
+  },
+  "legacy.error.b00596fa62895ac0": {
+    "other": "更新固定支出規則失敗"
+  },
+  "legacy.error.8391cfb99e548bbc": {
+    "other": "設定固定支出規則狀態失敗"
+  },
+  "legacy.error.ceb55bbb435fb382": {
+    "other": "查詢固定支出紀錄失敗"
+  },
+  "legacy.error.fd864ce0f283f637": {
+    "other": "確認固定支出紀錄失敗"
+  },
+  "legacy.error.249724688dde1bad": {
+    "other": "略過此次固定支出失敗"
+  },
+  "legacy.error.ae2c73d8cea5c84c": {
+    "other": "查詢交易歷史失敗"
+  },
+  "legacy.error.ec056bfc7fd96c25": {
+    "other": "建立類別移轉作業失敗"
+  },
+  "legacy.error.9d5cbe78b62d0b67": {
+    "other": "查詢類別移轉作業失敗"
+  },
+  "legacy.error.e6fd8f290a127adb": {
+    "other": "查詢家庭成員清單失敗"
+  },
+  "legacy.error.75d0a388d2089459": {
+    "other": "查詢系統記帳類別清單失敗"
+  },
+  "legacy.error.9d9a0c661c51a72f": {
+    "other": "查詢系統記帳類別失敗"
+  },
+  "legacy.error.7f6f576a576870f0": {
+    "other": "建立系統記帳類別失敗"
+  },
+  "legacy.error.1f75b76ab3420f1d": {
+    "other": "更新系統記帳類別失敗"
+  },
+  "legacy.error.9fd128c0154becab": {
+    "other": "刪除系統記帳類別失敗"
+  },
+  "legacy.error.f3e065d632aa6cde": {
+    "other": "設定系統記帳類別狀態失敗"
+  },
+  "legacy.error.f64c5c6f757503c8": {
+    "other": "查詢系統付款方式清單失敗"
+  },
+  "legacy.error.b10ef19bde26646c": {
+    "other": "查詢系統付款方式失敗"
+  },
+  "legacy.error.4a6df3f294aec543": {
+    "other": "建立系統付款方式失敗"
+  },
+  "legacy.error.7176685b07ff4fdb": {
+    "other": "更新系統付款方式失敗"
+  },
+  "legacy.error.7fe809362f00e3b7": {
+    "other": "刪除系統付款方式失敗"
+  },
+  "legacy.error.c180287416bb72ec": {
+    "other": "設定系統付款方式狀態失敗"
+  },
+  "legacy.error.4f5dff9ee16eecb6": {
+    "other": "查詢交易清單失敗"
+  },
+  "legacy.error.92855c13484826bc": {
+    "other": "查詢交易紀錄詳情失敗"
+  },
+  "legacy.error.985ef7b1598767e1": {
+    "other": "查詢家庭帳本清單失敗"
+  },
+  "legacy.error.9492c81c85a7481c": {
+    "other": "查詢家庭帳本詳情失敗"
+  }
+}

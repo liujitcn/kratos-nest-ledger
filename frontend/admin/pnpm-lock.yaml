@@ -120,17 +120,17 @@ importers:
   apps/admin:
     dependencies:
       '@liujitcn/kratos-admin-bi':
-        specifier: ^0.1.38
-        version: 0.1.38(@element-plus/icons-vue@2.3.2(vue@3.5.42(typescript@6.0.3)))(@types/node@26.5.1)(@vue/compiler-sfc@3.5.48)(@vue/devtools-api@8.2.1)(@vueuse/core@14.4.0(vue@3.5.42(typescript@6.0.3)))(element-plus@2.14.5(vue@3.5.42(typescript@6.0.3)))(jiti@2.7.0)(rolldown@1.5.1)(rollup@4.71.1)(sass@1.109.0)(typescript@6.0.3)(vue-router@5.3.1(@vue/compiler-sfc@3.5.48)(pinia@4.1.1(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.42(typescript@6.0.3)))(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.5.1)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.42(typescript@6.0.3)))(vue@3.5.42(typescript@6.0.3))(workbox-build@7.4.1)(workbox-window@7.4.1)(yaml@2.9.1)
+        specifier: ^0.1.44
+        version: 0.1.44(@element-plus/icons-vue@2.3.2(vue@3.5.42(typescript@6.0.3)))(@types/node@26.5.1)(@vue/compiler-sfc@3.5.48)(@vue/devtools-api@8.2.1)(@vueuse/core@14.4.0(vue@3.5.42(typescript@6.0.3)))(element-plus@2.14.5(vue@3.5.42(typescript@6.0.3)))(jiti@2.7.0)(rolldown@1.5.1)(rollup@4.71.1)(sass@1.109.0)(typescript@6.0.3)(vue-router@5.3.1(@vue/compiler-sfc@3.5.48)(pinia@4.1.1(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.42(typescript@6.0.3)))(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.5.1)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.42(typescript@6.0.3)))(vue@3.5.42(typescript@6.0.3))(workbox-build@7.4.1)(workbox-window@7.4.1)(yaml@2.9.1)
       '@liujitcn/kratos-admin-core':
-        specifier: ^0.1.38
-        version: 0.1.38(@types/node@26.5.1)(@vue/compiler-sfc@3.5.48)(@vue/devtools-api@8.2.1)(jiti@2.7.0)(rolldown@1.5.1)(rollup@4.71.1)(sass@1.109.0)(typescript@6.0.3)(workbox-build@7.4.1)(workbox-window@7.4.1)(yaml@2.9.1)
+        specifier: ^0.1.44
+        version: 0.1.44(@types/node@26.5.1)(@vue/compiler-sfc@3.5.48)(@vue/devtools-api@8.2.1)(jiti@2.7.0)(rolldown@1.5.1)(rollup@4.71.1)(sass@1.109.0)(typescript@6.0.3)(workbox-build@7.4.1)(workbox-window@7.4.1)(yaml@2.9.1)
       '@liujitcn/kratos-admin-rag':
-        specifier: ^0.1.38
-        version: 0.1.38(@element-plus/icons-vue@2.3.2(vue@3.5.42(typescript@6.0.3)))(@types/node@26.5.1)(@vue/compiler-sfc@3.5.48)(@vue/devtools-api@8.2.1)(@vueuse/core@14.4.0(vue@3.5.42(typescript@6.0.3)))(element-plus@2.14.5(vue@3.5.42(typescript@6.0.3)))(jiti@2.7.0)(rolldown@1.5.1)(rollup@4.71.1)(sass@1.109.0)(typescript@6.0.3)(vue-router@5.3.1(@vue/compiler-sfc@3.5.48)(pinia@4.1.1(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.42(typescript@6.0.3)))(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.5.1)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.42(typescript@6.0.3)))(vue@3.5.42(typescript@6.0.3))(workbox-build@7.4.1)(workbox-window@7.4.1)(yaml@2.9.1)
+        specifier: ^0.1.44
+        version: 0.1.44(@element-plus/icons-vue@2.3.2(vue@3.5.42(typescript@6.0.3)))(@types/node@26.5.1)(@vue/compiler-sfc@3.5.48)(@vue/devtools-api@8.2.1)(@vueuse/core@14.4.0(vue@3.5.42(typescript@6.0.3)))(element-plus@2.14.5(vue@3.5.42(typescript@6.0.3)))(jiti@2.7.0)(rolldown@1.5.1)(rollup@4.71.1)(sass@1.109.0)(typescript@6.0.3)(vue-router@5.3.1(@vue/compiler-sfc@3.5.48)(pinia@4.1.1(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.42(typescript@6.0.3)))(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.5.1)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.42(typescript@6.0.3)))(vue@3.5.42(typescript@6.0.3))(workbox-build@7.4.1)(workbox-window@7.4.1)(yaml@2.9.1)
       '@liujitcn/kratos-admin-system':
-        specifier: ^0.1.38
-        version: 0.1.38(@element-plus/icons-vue@2.3.2(vue@3.5.42(typescript@6.0.3)))(@types/node@26.5.1)(@vue/compiler-sfc@3.5.48)(@vue/devtools-api@8.2.1)(@vueuse/core@14.4.0(vue@3.5.42(typescript@6.0.3)))(element-plus@2.14.5(vue@3.5.42(typescript@6.0.3)))(jiti@2.7.0)(rolldown@1.5.1)(rollup@4.71.1)(sass@1.109.0)(typescript@6.0.3)(vue-router@5.3.1(@vue/compiler-sfc@3.5.48)(pinia@4.1.1(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.42(typescript@6.0.3)))(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.5.1)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.42(typescript@6.0.3)))(vue@3.5.42(typescript@6.0.3))(workbox-build@7.4.1)(workbox-window@7.4.1)(yaml@2.9.1)
+        specifier: ^0.1.44
+        version: 0.1.44(@element-plus/icons-vue@2.3.2(vue@3.5.42(typescript@6.0.3)))(@types/node@26.5.1)(@vue/compiler-sfc@3.5.48)(@vue/devtools-api@8.2.1)(@vueuse/core@14.4.0(vue@3.5.42(typescript@6.0.3)))(element-plus@2.14.5(vue@3.5.42(typescript@6.0.3)))(jiti@2.7.0)(rolldown@1.5.1)(rollup@4.71.1)(sass@1.109.0)(typescript@6.0.3)(vue-router@5.3.1(@vue/compiler-sfc@3.5.48)(pinia@4.1.1(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.42(typescript@6.0.3)))(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.5.1)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.42(typescript@6.0.3)))(vue@3.5.42(typescript@6.0.3))(workbox-build@7.4.1)(workbox-window@7.4.1)(yaml@2.9.1)
       '@manager/admin-module':
         specifier: workspace:*
         version: link:../../packages/modules/manager
@@ -151,8 +151,8 @@ importers:
         version: 3.5.42(typescript@6.0.3)
     devDependencies:
       '@liujitcn/kratos-admin-core':
-        specifier: ^0.1.38
-        version: 0.1.38(@types/node@26.5.1)(@vue/compiler-sfc@3.5.48)(@vue/devtools-api@8.2.1)(jiti@2.7.0)(rolldown@1.5.1)(rollup@4.71.1)(sass@1.109.0)(typescript@6.0.3)(workbox-build@7.4.1)(workbox-window@7.4.1)(yaml@2.9.1)
+        specifier: ^0.1.44
+        version: 0.1.44(@types/node@26.5.1)(@vue/compiler-sfc@3.5.48)(@vue/devtools-api@8.2.1)(jiti@2.7.0)(rolldown@1.5.1)(rollup@4.71.1)(sass@1.109.0)(typescript@6.0.3)(workbox-build@7.4.1)(workbox-window@7.4.1)(yaml@2.9.1)
 
 packages:
 
@@ -1074,8 +1074,8 @@ packages:
   '@lezer/yaml@1.1.0':
     resolution: {integrity: sha512-BQYEPmT/2aOJM5mJ0dwDmGp33CyQb9XBAEh389zSnsvO/4WgPx1HGNqz5ZwP8hYkZaDNf757XyHIjAf2gUu49w==}
 
-  '@liujitcn/kratos-admin-bi@0.1.38':
-    resolution: {integrity: sha512-+w4HyOyxWA8OfiTzi18YG62Jmj0bzYgyd54XaRa0nJ49Fz5EbDQJ5kR4yxMhrLPABVPIyNDoxL7PhMGt+q10SA==}
+  '@liujitcn/kratos-admin-bi@0.1.44':
+    resolution: {integrity: sha512-C3cfCi3Ua8OP8BbOcy75zl41Jde8IYjkpxjUeUQzPBFppZXEfviI1L6tW6oFEW8mICnuZ4uS1aQTtKwY+HnN2A==}
     engines: {node: ^24.0.0}
     peerDependencies:
       '@element-plus/icons-vue': ^2.3.1
@@ -1084,12 +1084,12 @@ packages:
       vue: 3.5.42
       vue-router: 5.3.1
 
-  '@liujitcn/kratos-admin-core@0.1.38':
-    resolution: {integrity: sha512-zzP4ulSYMXNALrzdFuoYIHIGUPg/7QK+Z1hlPdQxM2jtNBiHA6P3i6pwQSm4pjQptaaSH9XPjTxVonkekx5HOw==}
+  '@liujitcn/kratos-admin-core@0.1.44':
+    resolution: {integrity: sha512-wJntky1ItfalZQ3fRj8rDA1MNDQd73PrTPEqIiKy1P0l7Nkkn/uk5Wx7BA25i0BS/cC2AGlHJkW/nBxS2miqiQ==}
     engines: {node: ^24.0.0}
 
-  '@liujitcn/kratos-admin-rag@0.1.38':
-    resolution: {integrity: sha512-OLB0jH84ofL01VAmDCVhpDM85/RCUX0hDSkzrT6m/L1nnKGezYaFDmnaIo5Ywmko59tUzmffsy6IhOo5mzTAaA==}
+  '@liujitcn/kratos-admin-rag@0.1.44':
+    resolution: {integrity: sha512-QMjE/xwnp16T4RhL34JFK4rtEt8YMjtnUIeoF16dPXoncCUTUhC6QBCfZ7J5ZDRI++BI035jsetbZdf3DDuoKw==}
     engines: {node: ^24.0.0}
     peerDependencies:
       '@element-plus/icons-vue': ^2.3.1
@@ -1098,8 +1098,8 @@ packages:
       vue: 3.5.42
       vue-router: 5.3.1
 
-  '@liujitcn/kratos-admin-system@0.1.38':
-    resolution: {integrity: sha512-yFOifvfHUlpAfnYVVuIPETyfEUop9UUx4YaCq0vFWd1j2WJuroB/ViQ9SYXiGzbhUnOKoqcXxGUMQ2j6A7UhUA==}
+  '@liujitcn/kratos-admin-system@0.1.44':
+    resolution: {integrity: sha512-EJ0AHJ/0JZt8B0qyquSjqHI4asYwofUJAe/Zd8bR4VAD6OIQwl+KWjANk2VVytudpaysLgSavHEj+Ir59pxuFQ==}
     engines: {node: ^24.0.0}
     peerDependencies:
       '@element-plus/icons-vue': ^2.3.1
@@ -6146,7 +6146,7 @@ snapshots:
   '@code-inspector/core@1.6.6':
     dependencies:
       '@vue/compiler-dom': 3.5.48
-      chalk: 4.1.1
+      chalk: 4.1.2
       dotenv: 16.6.1
       launch-ide: 1.4.5
       portfinder: 1.0.38
@@ -6748,11 +6748,11 @@ snapshots:
       '@lezer/highlight': 1.2.5
       '@lezer/lr': 1.4.14
 
-  '@liujitcn/kratos-admin-bi@0.1.38(@element-plus/icons-vue@2.3.2(vue@3.5.42(typescript@6.0.3)))(@types/node@26.5.1)(@vue/compiler-sfc@3.5.48)(@vue/devtools-api@8.2.1)(@vueuse/core@14.4.0(vue@3.5.42(typescript@6.0.3)))(element-plus@2.14.5(vue@3.5.42(typescript@6.0.3)))(jiti@2.7.0)(rolldown@1.5.1)(rollup@4.71.1)(sass@1.109.0)(typescript@6.0.3)(vue-router@5.3.1(@vue/compiler-sfc@3.5.48)(pinia@4.1.1(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.42(typescript@6.0.3)))(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.5.1)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.42(typescript@6.0.3)))(vue@3.5.42(typescript@6.0.3))(workbox-build@7.4.1)(workbox-window@7.4.1)(yaml@2.9.1)':
+  '@liujitcn/kratos-admin-bi@0.1.44(@element-plus/icons-vue@2.3.2(vue@3.5.42(typescript@6.0.3)))(@types/node@26.5.1)(@vue/compiler-sfc@3.5.48)(@vue/devtools-api@8.2.1)(@vueuse/core@14.4.0(vue@3.5.42(typescript@6.0.3)))(element-plus@2.14.5(vue@3.5.42(typescript@6.0.3)))(jiti@2.7.0)(rolldown@1.5.1)(rollup@4.71.1)(sass@1.109.0)(typescript@6.0.3)(vue-router@5.3.1(@vue/compiler-sfc@3.5.48)(pinia@4.1.1(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.42(typescript@6.0.3)))(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.5.1)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.42(typescript@6.0.3)))(vue@3.5.42(typescript@6.0.3))(workbox-build@7.4.1)(workbox-window@7.4.1)(yaml@2.9.1)':
     dependencies:
       '@element-plus/icons-vue': 2.3.2(vue@3.5.42(typescript@6.0.3))
-      '@liujitcn/kratos-admin-core': 0.1.38(@types/node@26.5.1)(@vue/compiler-sfc@3.5.48)(@vue/devtools-api@8.2.1)(jiti@2.7.0)(rolldown@1.5.1)(rollup@4.71.1)(sass@1.109.0)(typescript@6.0.3)(workbox-build@7.4.1)(workbox-window@7.4.1)(yaml@2.9.1)
-      '@liujitcn/kratos-admin-system': 0.1.38(@element-plus/icons-vue@2.3.2(vue@3.5.42(typescript@6.0.3)))(@types/node@26.5.1)(@vue/compiler-sfc@3.5.48)(@vue/devtools-api@8.2.1)(@vueuse/core@14.4.0(vue@3.5.42(typescript@6.0.3)))(element-plus@2.14.5(vue@3.5.42(typescript@6.0.3)))(jiti@2.7.0)(rolldown@1.5.1)(rollup@4.71.1)(sass@1.109.0)(typescript@6.0.3)(vue-router@5.3.1(@vue/compiler-sfc@3.5.48)(pinia@4.1.1(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.42(typescript@6.0.3)))(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.5.1)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.42(typescript@6.0.3)))(vue@3.5.42(typescript@6.0.3))(workbox-build@7.4.1)(workbox-window@7.4.1)(yaml@2.9.1)
+      '@liujitcn/kratos-admin-core': 0.1.44(@types/node@26.5.1)(@vue/compiler-sfc@3.5.48)(@vue/devtools-api@8.2.1)(jiti@2.7.0)(rolldown@1.5.1)(rollup@4.71.1)(sass@1.109.0)(typescript@6.0.3)(workbox-build@7.4.1)(workbox-window@7.4.1)(yaml@2.9.1)
+      '@liujitcn/kratos-admin-system': 0.1.44(@element-plus/icons-vue@2.3.2(vue@3.5.42(typescript@6.0.3)))(@types/node@26.5.1)(@vue/compiler-sfc@3.5.48)(@vue/devtools-api@8.2.1)(@vueuse/core@14.4.0(vue@3.5.42(typescript@6.0.3)))(element-plus@2.14.5(vue@3.5.42(typescript@6.0.3)))(jiti@2.7.0)(rolldown@1.5.1)(rollup@4.71.1)(sass@1.109.0)(typescript@6.0.3)(vue-router@5.3.1(@vue/compiler-sfc@3.5.48)(pinia@4.1.1(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.42(typescript@6.0.3)))(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.5.1)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.42(typescript@6.0.3)))(vue@3.5.42(typescript@6.0.3))(workbox-build@7.4.1)(workbox-window@7.4.1)(yaml@2.9.1)
       '@vue-flow/background': 1.3.2(@vue-flow/core@1.48.2(vue@3.5.42(typescript@6.0.3)))(vue@3.5.42(typescript@6.0.3))
       '@vue-flow/controls': 1.1.3(@vue-flow/core@1.48.2(vue@3.5.42(typescript@6.0.3)))(vue@3.5.42(typescript@6.0.3))
       '@vue-flow/core': 1.48.2(vue@3.5.42(typescript@6.0.3))
@@ -6797,7 +6797,7 @@ snapshots:
       - workbox-window
       - yaml
 
-  '@liujitcn/kratos-admin-core@0.1.38(@types/node@26.5.1)(@vue/compiler-sfc@3.5.48)(@vue/devtools-api@8.2.1)(jiti@2.7.0)(rolldown@1.5.1)(rollup@4.71.1)(sass@1.109.0)(typescript@6.0.3)(workbox-build@7.4.1)(workbox-window@7.4.1)(yaml@2.9.1)':
+  '@liujitcn/kratos-admin-core@0.1.44(@types/node@26.5.1)(@vue/compiler-sfc@3.5.48)(@vue/devtools-api@8.2.1)(jiti@2.7.0)(rolldown@1.5.1)(rollup@4.71.1)(sass@1.109.0)(typescript@6.0.3)(workbox-build@7.4.1)(workbox-window@7.4.1)(yaml@2.9.1)':
     dependencies:
       '@codemirror/lang-yaml': 6.1.4
       '@codemirror/language': 6.13.1
@@ -6882,11 +6882,11 @@ snapshots:
       - workbox-window
       - yaml
 
-  '@liujitcn/kratos-admin-rag@0.1.38(@element-plus/icons-vue@2.3.2(vue@3.5.42(typescript@6.0.3)))(@types/node@26.5.1)(@vue/compiler-sfc@3.5.48)(@vue/devtools-api@8.2.1)(@vueuse/core@14.4.0(vue@3.5.42(typescript@6.0.3)))(element-plus@2.14.5(vue@3.5.42(typescript@6.0.3)))(jiti@2.7.0)(rolldown@1.5.1)(rollup@4.71.1)(sass@1.109.0)(typescript@6.0.3)(vue-router@5.3.1(@vue/compiler-sfc@3.5.48)(pinia@4.1.1(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.42(typescript@6.0.3)))(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.5.1)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.42(typescript@6.0.3)))(vue@3.5.42(typescript@6.0.3))(workbox-build@7.4.1)(workbox-window@7.4.1)(yaml@2.9.1)':
+  '@liujitcn/kratos-admin-rag@0.1.44(@element-plus/icons-vue@2.3.2(vue@3.5.42(typescript@6.0.3)))(@types/node@26.5.1)(@vue/compiler-sfc@3.5.48)(@vue/devtools-api@8.2.1)(@vueuse/core@14.4.0(vue@3.5.42(typescript@6.0.3)))(element-plus@2.14.5(vue@3.5.42(typescript@6.0.3)))(jiti@2.7.0)(rolldown@1.5.1)(rollup@4.71.1)(sass@1.109.0)(typescript@6.0.3)(vue-router@5.3.1(@vue/compiler-sfc@3.5.48)(pinia@4.1.1(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.42(typescript@6.0.3)))(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.5.1)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.42(typescript@6.0.3)))(vue@3.5.42(typescript@6.0.3))(workbox-build@7.4.1)(workbox-window@7.4.1)(yaml@2.9.1)':
     dependencies:
       '@element-plus/icons-vue': 2.3.2(vue@3.5.42(typescript@6.0.3))
-      '@liujitcn/kratos-admin-core': 0.1.38(@types/node@26.5.1)(@vue/compiler-sfc@3.5.48)(@vue/devtools-api@8.2.1)(jiti@2.7.0)(rolldown@1.5.1)(rollup@4.71.1)(sass@1.109.0)(typescript@6.0.3)(workbox-build@7.4.1)(workbox-window@7.4.1)(yaml@2.9.1)
-      '@liujitcn/kratos-admin-system': 0.1.38(@element-plus/icons-vue@2.3.2(vue@3.5.42(typescript@6.0.3)))(@types/node@26.5.1)(@vue/compiler-sfc@3.5.48)(@vue/devtools-api@8.2.1)(@vueuse/core@14.4.0(vue@3.5.42(typescript@6.0.3)))(element-plus@2.14.5(vue@3.5.42(typescript@6.0.3)))(jiti@2.7.0)(rolldown@1.5.1)(rollup@4.71.1)(sass@1.109.0)(typescript@6.0.3)(vue-router@5.3.1(@vue/compiler-sfc@3.5.48)(pinia@4.1.1(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.42(typescript@6.0.3)))(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.5.1)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.42(typescript@6.0.3)))(vue@3.5.42(typescript@6.0.3))(workbox-build@7.4.1)(workbox-window@7.4.1)(yaml@2.9.1)
+      '@liujitcn/kratos-admin-core': 0.1.44(@types/node@26.5.1)(@vue/compiler-sfc@3.5.48)(@vue/devtools-api@8.2.1)(jiti@2.7.0)(rolldown@1.5.1)(rollup@4.71.1)(sass@1.109.0)(typescript@6.0.3)(workbox-build@7.4.1)(workbox-window@7.4.1)(yaml@2.9.1)
+      '@liujitcn/kratos-admin-system': 0.1.44(@element-plus/icons-vue@2.3.2(vue@3.5.42(typescript@6.0.3)))(@types/node@26.5.1)(@vue/compiler-sfc@3.5.48)(@vue/devtools-api@8.2.1)(@vueuse/core@14.4.0(vue@3.5.42(typescript@6.0.3)))(element-plus@2.14.5(vue@3.5.42(typescript@6.0.3)))(jiti@2.7.0)(rolldown@1.5.1)(rollup@4.71.1)(sass@1.109.0)(typescript@6.0.3)(vue-router@5.3.1(@vue/compiler-sfc@3.5.48)(pinia@4.1.1(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.42(typescript@6.0.3)))(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.5.1)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.42(typescript@6.0.3)))(vue@3.5.42(typescript@6.0.3))(workbox-build@7.4.1)(workbox-window@7.4.1)(yaml@2.9.1)
       '@vueuse/core': 14.4.0(vue@3.5.42(typescript@6.0.3))
       element-plus: 2.14.5(vue@3.5.42(typescript@6.0.3))
       vue: 3.5.42(typescript@6.0.3)
@@ -6925,10 +6925,10 @@ snapshots:
       - workbox-window
       - yaml
 
-  '@liujitcn/kratos-admin-system@0.1.38(@element-plus/icons-vue@2.3.2(vue@3.5.42(typescript@6.0.3)))(@types/node@26.5.1)(@vue/compiler-sfc@3.5.48)(@vue/devtools-api@8.2.1)(@vueuse/core@14.4.0(vue@3.5.42(typescript@6.0.3)))(element-plus@2.14.5(vue@3.5.42(typescript@6.0.3)))(jiti@2.7.0)(rolldown@1.5.1)(rollup@4.71.1)(sass@1.109.0)(typescript@6.0.3)(vue-router@5.3.1(@vue/compiler-sfc@3.5.48)(pinia@4.1.1(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.42(typescript@6.0.3)))(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.5.1)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.42(typescript@6.0.3)))(vue@3.5.42(typescript@6.0.3))(workbox-build@7.4.1)(workbox-window@7.4.1)(yaml@2.9.1)':
+  '@liujitcn/kratos-admin-system@0.1.44(@element-plus/icons-vue@2.3.2(vue@3.5.42(typescript@6.0.3)))(@types/node@26.5.1)(@vue/compiler-sfc@3.5.48)(@vue/devtools-api@8.2.1)(@vueuse/core@14.4.0(vue@3.5.42(typescript@6.0.3)))(element-plus@2.14.5(vue@3.5.42(typescript@6.0.3)))(jiti@2.7.0)(rolldown@1.5.1)(rollup@4.71.1)(sass@1.109.0)(typescript@6.0.3)(vue-router@5.3.1(@vue/compiler-sfc@3.5.48)(pinia@4.1.1(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.42(typescript@6.0.3)))(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.5.1)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.42(typescript@6.0.3)))(vue@3.5.42(typescript@6.0.3))(workbox-build@7.4.1)(workbox-window@7.4.1)(yaml@2.9.1)':
     dependencies:
       '@element-plus/icons-vue': 2.3.2(vue@3.5.42(typescript@6.0.3))
-      '@liujitcn/kratos-admin-core': 0.1.38(@types/node@26.5.1)(@vue/compiler-sfc@3.5.48)(@vue/devtools-api@8.2.1)(jiti@2.7.0)(rolldown@1.5.1)(rollup@4.71.1)(sass@1.109.0)(typescript@6.0.3)(workbox-build@7.4.1)(workbox-window@7.4.1)(yaml@2.9.1)
+      '@liujitcn/kratos-admin-core': 0.1.44(@types/node@26.5.1)(@vue/compiler-sfc@3.5.48)(@vue/devtools-api@8.2.1)(jiti@2.7.0)(rolldown@1.5.1)(rollup@4.71.1)(sass@1.109.0)(typescript@6.0.3)(workbox-build@7.4.1)(workbox-window@7.4.1)(yaml@2.9.1)
       '@lucide/vue': 1.95.0(vue@3.5.42(typescript@6.0.3))
       '@microsoft/fetch-event-source': 2.0.1
       '@vue-flow/background': 1.3.2(@vue-flow/core@1.48.2(vue@3.5.42(typescript@6.0.3)))(vue@3.5.42(typescript@6.0.3))
@@ -9359,7 +9359,7 @@ snapshots:
 
   launch-ide@1.4.5:
     dependencies:
-      chalk: 4.1.1
+      chalk: 4.1.2
       dotenv: 16.6.1
 
   leven@3.1.0: {}

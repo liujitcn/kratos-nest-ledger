@@ -1,0 +1,113 @@
+syntax = "proto3";
+
+package manager.app.v1;
+
+import "buf/validate/validate.proto";
+import "gnostic/openapi/v3/annotations.proto";
+import "google/api/annotations.proto";
+
+// 家庭基础信息服务。
+service LedgerFamilyService {
+  // 查询当前家庭。
+  rpc GetFamily(GetLedgerFamilyRequest) returns (GetLedgerFamilyResponse) {
+    option (google.api.http) = {get: "/api/v1/app/ledger/family"};
+  }
+  // 创建家庭。
+  rpc CreateFamily(CreateLedgerFamilyRequest) returns (CreateLedgerFamilyResponse) {
+    option (google.api.http) = {post: "/api/v1/app/ledger/family" body: "family"};
+  }
+  // 修改家庭名称。
+  rpc RenameFamily(RenameLedgerFamilyRequest) returns (RenameLedgerFamilyResponse) {
+    option (google.api.http) = {put: "/api/v1/app/ledger/family/{family_id}" body: "family"};
+  }
+  // 解散家庭。
+  rpc DissolveFamily(DissolveLedgerFamilyRequest) returns (DissolveLedgerFamilyResponse) {
+    option (google.api.http) = {delete: "/api/v1/app/ledger/family/{family_id}"};
+  }
+  // 获取家庭邀请二维码。
+  rpc GetInviteQr(GetInviteQrRequest) returns (GetInviteQrResponse) {
+    option (google.api.http) = {post: "/api/v1/app/ledger/family/qr" body: "*"};
+  }
+  // 预览受邀家庭。
+  rpc PreviewFamily(PreviewFamilyRequest) returns (PreviewFamilyResponse) {
+    option (google.api.http) = {post: "/api/v1/app/ledger/family/preview" body: "*"};
+  }
+}
+
+// 查询家庭请求。
+message GetLedgerFamilyRequest {}
+// 查询家庭响应。
+message GetLedgerFamilyResponse {
+  reserved 5;
+  int64 family_id = 1; // 家庭 ID
+  string name = 2; // 名称
+  int32 status = 3; // 状态
+  int32 member_count = 4; // 成员数
+  int32 role = 6 [(gnostic.openapi.v3.property) = {description: "当前用户的家庭角色"}]; // 当前用户的家庭角色
+  int64 application_id = 7 [(gnostic.openapi.v3.property) = {description: "加入申请的成员关系 ID"}]; // 加入申请的成员关系 ID
+  string pending_family_name = 8 [(gnostic.openapi.v3.property) = {description: "待审批的家庭名称"}]; // 待审批的家庭名称
+  int64 application_version = 9 [(gnostic.openapi.v3.property) = {description: "申请版本号"}]; // 申请版本号
+}
+// 创建家庭请求。
+message CreateLedgerFamilyRequest { LedgerFamilyData family = 1; }
+// 家庭写入数据。
+message LedgerFamilyData {
+  string name = 1 [
+    (gnostic.openapi.v3.property) = {description: "家庭名称"},
+    (buf.validate.field).string = {min_len: 1, max_len: 128}
+  ]; // 家庭名称
+}
+// 创建家庭响应。
+message CreateLedgerFamilyResponse {
+  int64 family_id = 1; // 家庭 ID
+  string name = 2; // 名称
+  int32 status = 3; // 状态
+}
+
+// 修改家庭名称请求。
+message RenameLedgerFamilyRequest {
+  int64 family_id = 1 [
+    (gnostic.openapi.v3.property) = {description: "家庭 ID"},
+    (buf.validate.field).int64 = {gt: 0}
+  ]; // 家庭 ID
+  LedgerFamilyData family = 2 [
+    (gnostic.openapi.v3.property) = {description: "家庭写入数据"},
+    (buf.validate.field).required = true
+  ]; // 家庭写入数据
+}
+// 修改家庭名称响应。
+message RenameLedgerFamilyResponse {}
+
+// 解散家庭请求。
+message DissolveLedgerFamilyRequest {
+  int64 family_id = 1 [
+    (gnostic.openapi.v3.property) = {description: "家庭 ID"},
+    (buf.validate.field).int64 = {gt: 0}
+  ]; // 家庭 ID
+}
+// 解散家庭响应。
+message DissolveLedgerFamilyResponse {}
+
+// 获取家庭邀请二维码请求。
+message GetInviteQrRequest {
+  bool refresh = 1 [(gnostic.openapi.v3.property) = {description: "是否刷新邀请二维码"}]; // 是否刷新邀请二维码
+}
+// 获取家庭邀请二维码响应。
+message GetInviteQrResponse {
+  string token = 1 [(gnostic.openapi.v3.property) = {description: "邀请令牌"}]; // 邀请令牌
+  string expires_at = 2 [(gnostic.openapi.v3.property) = {description: "过期时间"}]; // 过期时间
+  int32 valid_seconds = 3 [(gnostic.openapi.v3.property) = {description: "有效秒数"}]; // 有效秒数
+}
+
+// 预览受邀家庭请求。
+message PreviewFamilyRequest {
+  string token = 1 [
+    (gnostic.openapi.v3.property) = {description: "邀请令牌"},
+    (buf.validate.field).string = {min_len: 1}
+  ]; // 邀请令牌
+}
+// 预览受邀家庭响应。
+message PreviewFamilyResponse {
+  string name = 1 [(gnostic.openapi.v3.property) = {description: "家庭名称"}]; // 家庭名称
+  string owner_name = 2 [(gnostic.openapi.v3.property) = {description: "家庭创建者名称"}]; // 家庭创建者名称
+}

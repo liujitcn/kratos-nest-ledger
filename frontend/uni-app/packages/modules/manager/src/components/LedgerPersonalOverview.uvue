@@ -1,0 +1,213 @@
+<script setup lang="ts">
+import { t } from '@liujitcn/kratos-uni-app-core'
+import { useThemeStore } from '@liujitcn/kratos-uni-app-core/stores'
+import { computed } from 'vue'
+import type { GetLedgerOverviewResponse } from '../rpc/manager/app/v1/ledger_overview'
+import {
+  LedgerTransactionDirection,
+  type LedgerTransactionListItem,
+} from '../rpc/manager/app/v1/ledger_transaction'
+import { dateKey, money } from '../utils/ledger'
+import LedgerIcon from './LedgerIcon.uvue'
+
+const props = defineProps<{
+  month: string
+  today: string
+  loading: boolean
+  overview?: GetLedgerOverviewResponse
+  transactions: LedgerTransactionListItem[]
+}>()
+
+const emit = defineEmits<{ editBudget: [] }>()
+
+const themeStore = useThemeStore()
+const showToday = computed(() => props.month === props.today.slice(0, 7))
+const expense = computed(() => props.overview?.expense ?? 0)
+/** 首页概览只返回最近几笔，今日支出需从未筛选的整月流水计算。 */
+const mainExpense = computed(() => {
+  if (!showToday.value) return expense.value
+  return props.transactions.reduce((sum, item) => {
+    if (
+      item.direction === LedgerTransactionDirection.LEDGER_TRANSACTION_DIRECTION_EXPENSE &&
+      dateKey(item.occurred_at) === props.today
+    )
+      return sum + item.amount
+    return sum
+  }, 0)
+})
+const budget = computed(() => props.overview?.budget ?? 0)
+const budgetUsed = computed(() => props.overview?.budget_used ?? 0)
+const overBudget = computed(() => budget.value > 0 && budgetUsed.value > budget.value)
+const budgetPercent = computed(() =>
+  budget.value ? Math.min(100, (budgetUsed.value / budget.value) * 100) : 0,
+)
+</script>
+
+<template>
+  <view v-if="overview || loading" class="hero" :aria-busy="!overview">
+    <text class="hero-label-text">
+      {{ t(showToday ? 'module.ledger.bills.today_expense' : 'module.ledger.bills.month_expense') }}
+    </text>
+    <text v-if="overview" class="hero-amount">{{ money(mainExpense) }}</text>
+    <view v-else class="skeleton skeleton-amount" aria-hidden="true" />
+    <view class="hero-foot">
+      <view v-if="showToday" class="hero-foot-col">
+        <text class="hero-foot-span">{{ t('module.ledger.bills.current_expense') }}</text>
+        <text v-if="overview" class="hero-foot-strong">{{ money(expense) }}</text>
+        <view v-else class="skeleton skeleton-number" aria-hidden="true" />
+      </view>
+      <view class="hero-foot-col">
+        <text class="hero-foot-span">
+          {{ t(showToday ? 'module.ledger.bills.current_income' : 'module.ledger.family.income') }}
+        </text>
+        <text v-if="overview" class="hero-foot-strong hero-foot-strong--primary">{{
+          money(overview.income)
+        }}</text>
+        <view v-else class="skeleton skeleton-number" aria-hidden="true" />
+      </view>
+      <view v-if="!showToday" class="hero-foot-col">
+        <text class="hero-foot-span">{{ t('module.ledger.family.balance') }}</text>
+        <text v-if="overview" class="hero-foot-strong">{{ money(overview.balance) }}</text>
+        <view v-else class="skeleton skeleton-number" aria-hidden="true" />
+      </view>
+    </view>
+    <view
+      v-if="overview"
+      class="budget-row"
+      role="button"
+      hover-class="budget-row--pressed"
+      @tap="emit('editBudget')"
+    >
+      <view class="budget-line">
+        <text class="budget-title">{{ t('module.ledger.mine.budget') }}</text>
+        <text v-if="budget" class="budget-caption">
+          {{ t('module.ledger.bills.used', { used: money(budgetUsed), total: money(budget) }) }}
+        </text>
+        <text v-else class="budget-action">{{ t('module.ledger.bills.set_budget') }}</text>
+        <LedgerIcon name="chevron" :size="14" :color="themeStore.colors.textMuted" />
+      </view>
+      <template v-if="budget">
+        <view class="track">
+          <view
+            class="bar-fill"
+            :class="{ 'bar-fill--over': overBudget }"
+            :style="{ width: `${budgetPercent}%` }"
+          />
+        </view>
+        <view class="budget-line">
+          <text class="budget-action" :class="{ 'budget-action--over': overBudget }">
+            {{
+              overBudget
+                ? t('module.ledger.bills.over', { amount: money(budgetUsed - budget) })
+                : t('module.ledger.bills.remaining', { amount: money(overview.budget_remaining) })
+            }}
+          </text>
+          <text v-if="month === today.slice(0, 7)" class="budget-caption">
+            {{ t('module.ledger.bills.daily', { amount: money(overview.daily_available) }) }}
+          </text>
+        </view>
+      </template>
+    </view>
+    <view v-else class="budget-row" aria-hidden="true">
+      <view class="budget-line">
+        <text class="budget-title">{{ t('module.ledger.mine.budget') }}</text>
+        <view class="skeleton skeleton-label" />
+      </view>
+      <view class="track" />
+      <view class="budget-line">
+        <view class="skeleton skeleton-label" />
+        <view class="skeleton skeleton-label" />
+      </view>
+    </view>
+  </view>
+</template>
+
+<style lang="scss" scoped>
+@use '../styles/ledger-shared';
+@use '../styles/ledger-skeleton';
+
+.hero {
+  padding: 16px 16px 0;
+  background: var(--kratos-color-surface);
+  border-color: var(--kratos-color-border);
+}
+.hero-label-text,
+.hero-foot-span,
+.budget-caption {
+  color: var(--kratos-color-text-muted);
+  font-size: 12px;
+}
+.hero-amount,
+.hero-foot-strong,
+.budget-title {
+  color: var(--kratos-color-text);
+  overflow-wrap: anywhere;
+}
+.hero-amount {
+  margin: 4px 0 10px;
+  font-size: 36px;
+}
+.hero-foot {
+  padding-top: 0;
+  border-top: 0;
+}
+.hero-foot-col {
+  min-width: 0;
+}
+.hero-foot-strong {
+  line-height: 21px;
+}
+.hero-foot-strong--primary,
+.budget-action {
+  color: var(--kratos-color-primary);
+}
+.budget-row {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 76px;
+  margin-top: 12px;
+  padding: 11px 0;
+  border-top: 1px solid var(--kratos-color-border);
+}
+.budget-row--pressed {
+  opacity: 0.7;
+}
+.budget-line {
+  min-height: 17px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.budget-title {
+  flex-shrink: 0;
+  margin-right: auto;
+  font-size: 13px;
+  font-weight: 650;
+}
+.budget-caption {
+  flex: 1;
+  text-align: right;
+  font-size: 11px;
+}
+.budget-action {
+  font-size: 12px;
+  font-weight: 600;
+}
+.track {
+  height: 4px;
+  margin: 7px 0;
+  background: var(--kratos-color-track);
+}
+.bar-fill {
+  background: var(--kratos-color-primary);
+}
+.bar-fill--over {
+  background: var(--kratos-color-danger);
+}
+.budget-action--over {
+  color: var(--kratos-color-danger);
+}
+</style>

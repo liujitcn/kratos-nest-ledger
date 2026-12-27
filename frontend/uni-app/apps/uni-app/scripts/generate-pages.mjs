@@ -7,7 +7,7 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs'
-import { dirname, relative, resolve } from 'node:path'
+import { basename, dirname, relative, resolve } from 'node:path'
 
 const appRoot = resolve(import.meta.dirname, '..')
 const workspaceRoot = resolve(appRoot, '../..')
@@ -21,19 +21,38 @@ const pageStyles = {
   'pages/webview/webview': { navigationBarTitleText: '' },
 }
 
+// 公共登录回跳使用 pages/index/index，宿主将它映射到首个业务页「账单」。
+// 需要在记账后刷新数据的页面自行挂载底栏，直接接收弹窗的保存事件。
+const pageOverrides = {
+  '@manager/uni-app-module/views/pages/ledger/bills/index.uvue': {
+    route: 'pages/index/index',
+    titleKey: 'module.ledger.bills.title',
+    tabBar: null,
+  },
+  '@manager/uni-app-module/views/pages/ledger/statistics/index.uvue': { tabBar: null },
+  '@manager/uni-app-module/views/pages/ledger/family/index.uvue': { tabBar: null },
+  '@manager/uni-app-module/views/pages/ledger/mine/index.uvue': { tabBar: null },
+  '@manager/uni-app-module/views/pages/ledger/categories/index.uvue': { tabBar: null },
+  '@manager/uni-app-module/views/pages/ledger/category-migration/index.uvue': { tabBar: null },
+  '@manager/uni-app-module/views/pages/ledger/entry/index.uvue': { tabBar: null },
+}
+
 const pages = [
-  { route: 'pages/bootstrap/index', packageName: null },
+  { route: 'pages/bootstrap/index' },
   ...modules.flatMap((module) =>
-    scanViews(module.sourceRoot).map((route) => ({ route, packageName: module.packageName })),
+    scanViews(module.sourceRoot).map((view) => {
+      const source = `${module.packageName}/views/${view}.uvue`
+      return { route: view, source, ...pageOverrides[source] }
+    }),
   ),
 ]
 
 const uniquePages = new Map(pages.map((page) => [page.route, page]))
 for (const page of uniquePages.values()) {
-  if (page.packageName === null) continue
+  if (!page.source) continue
   const target = resolve(appRoot, `${page.route}.uvue`)
   mkdirSync(dirname(target), { recursive: true })
-  writeFileSync(target, createPageWrapper(page.route, page.packageName), 'utf8')
+  writeFileSync(target, createPageWrapper(page), 'utf8')
 }
 
 const pagesManifest = {
@@ -70,21 +89,30 @@ const staticRoot = resolve(appRoot, 'static')
 rmSync(staticRoot, { recursive: true, force: true })
 for (const module of modules) copyStatic(module.staticRoot, staticRoot)
 
-function createPageWrapper(route, packageName) {
-  const source = `${packageName}/views/${route}.uvue`
+/** 生成指定路由的宿主页面，业务实现由模块提供。 */
+function createPageWrapper({
+  route,
+  source,
+  titleKey,
+  tabBar = '@manager/uni-app-module/views/pages/ledger/components/LedgerTabBar.uvue',
+}) {
+  const tabImport = tabBar ? `\nimport KratosTabBar from '${tabBar}'` : ''
+  const tabView = tabBar ? `\n  <KratosTabBar route="${route}" />` : ''
+  const titleImport = titleKey ? 't' : 'setAppPageTitle'
+  const setTitle = titleKey
+    ? `uni.setNavigationBarTitle({ title: t('${titleKey}') })`
+    : `setAppPageTitle('${route}')`
   return `<script setup lang="ts">
 import { onShow } from '@dcloudio/uni-app'
-import { setAppPageTitle } from '@liujitcn/kratos-uni-app-core'
-import KratosPage from '${source}'
-import KratosTabBar from '@liujitcn/kratos-uni-app-core/components/KratosTabBar.uvue'
+import { ${titleImport} } from '@liujitcn/kratos-uni-app-core'
+import KratosPage from '${source}'${tabImport}
 
 defineOptions({ inheritAttrs: false })
-onShow(() => setAppPageTitle('${route}'))
+onShow(() => ${setTitle})
 </script>
 
 <template>
-  <KratosPage v-bind="$attrs" />
-  <KratosTabBar route="${route}" />
+  <KratosPage v-bind="$attrs" />${tabView}
 </template>
 `
 }
@@ -118,6 +146,7 @@ function scanViews(root) {
   )
 }
 
+/** 复制模块静态资源，排除隐藏的本地工具文件。 */
 function copyStatic(source, target) {
   if (!existsSync(source)) return
   for (const entry of readdirSync(source, { withFileTypes: true })) {
@@ -125,7 +154,7 @@ function copyStatic(source, target) {
     const to = resolve(target, entry.name)
     if (existsSync(to)) continue
     mkdirSync(dirname(to), { recursive: true })
-    cpSync(from, to, { recursive: true })
+    cpSync(from, to, { recursive: true, filter: (path) => !basename(path).startsWith('.') })
   }
 }
 

@@ -1,7 +1,2727 @@
+# Generated with protoc-gen-openapi
+# https://github.com/google/gnostic/tree/master/cmd/protoc-gen-openapi
+
 openapi: 3.0.3
 info:
-  title: kratos-nest-ledger
-  version: 1.0.0
-paths: {}
-components: {}
-tags: []
+    title: ""
+    version: 0.0.1
+paths:
+    /api/v1/admin/ledger/category:
+        get:
+            tags:
+                - LedgerCategoryService
+            description: 分页查询系统记账类目。
+            operationId: LedgerCategoryService_PageLedgerCategory
+            parameters:
+                - name: name
+                  in: query
+                  schema:
+                    type: string
+                - name: direction
+                  in: query
+                  schema:
+                    enum:
+                        - LEDGER_DIRECTION_UNSPECIFIED
+                        - LEDGER_DIRECTION_EXPENSE
+                        - LEDGER_DIRECTION_INCOME
+                    type: string
+                    format: enum
+                - name: status
+                  in: query
+                  schema:
+                    enum:
+                        - STATUS_UNSPECIFIED
+                        - STATUS_ACTIVE
+                        - STATUS_ARCHIVED
+                    type: string
+                    format: enum
+                - name: page_num
+                  in: query
+                  schema:
+                    type: string
+                - name: page_size
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.admin.v1.PageLedgerCategoryResponse'
+        post:
+            tags:
+                - LedgerCategoryService
+            description: 创建系统记账类目。
+            operationId: LedgerCategoryService_CreateLedgerCategory
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.admin.v1.LedgerCategory'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.admin.v1.LedgerCategory'
+    /api/v1/admin/ledger/category/{category.id}:
+        put:
+            tags:
+                - LedgerCategoryService
+            description: 更新系统记账类目。
+            operationId: LedgerCategoryService_UpdateLedgerCategory
+            parameters:
+                - name: category.id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.admin.v1.LedgerCategory'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.admin.v1.LedgerCategory'
+    /api/v1/admin/ledger/category/{id}:
+        get:
+            tags:
+                - LedgerCategoryService
+            description: 查询系统记账类目详情。
+            operationId: LedgerCategoryService_GetLedgerCategory
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.admin.v1.LedgerCategory'
+        delete:
+            tags:
+                - LedgerCategoryService
+            description: 删除系统记账类目。
+            operationId: LedgerCategoryService_DeleteLedgerCategory
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /api/v1/admin/ledger/category/{id}/status:
+        put:
+            tags:
+                - LedgerCategoryService
+            description: 设置系统记账类目状态。
+            operationId: LedgerCategoryService_SetLedgerCategoryStatus
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.admin.v1.SetLedgerCategoryStatusRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.admin.v1.LedgerCategory'
+    /api/v1/admin/ledger/families:
+        get:
+            tags:
+                - LedgerFamilyService
+            description: 分页查询家庭账本。
+            operationId: LedgerFamilyService_PageLedgerFamily
+            parameters:
+                - name: name
+                  in: query
+                  schema:
+                    type: string
+                - name: status
+                  in: query
+                  schema:
+                    enum:
+                        - LEDGER_FAMILY_STATUS_UNSPECIFIED
+                        - LEDGER_FAMILY_STATUS_ACTIVE
+                        - LEDGER_FAMILY_STATUS_ARCHIVED
+                    type: string
+                    format: enum
+                - name: created_by
+                  in: query
+                  schema:
+                    type: string
+                - name: page_num
+                  in: query
+                  schema:
+                    type: string
+                - name: page_size
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.admin.v1.PageLedgerFamilyResponse'
+    /api/v1/admin/ledger/families/{id}:
+        get:
+            tags:
+                - LedgerFamilyService
+            description: 查询家庭账本详情。
+            operationId: LedgerFamilyService_GetLedgerFamily
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.admin.v1.LedgerFamily'
+    /api/v1/admin/ledger/family-members:
+        get:
+            tags:
+                - LedgerFamilyMemberService
+            description: 分页查询家庭成员关系。
+            operationId: LedgerFamilyMemberService_PageLedgerFamilyMember
+            parameters:
+                - name: family_id
+                  in: query
+                  schema:
+                    type: string
+                - name: user_id
+                  in: query
+                  schema:
+                    type: string
+                - name: role
+                  in: query
+                  schema:
+                    enum:
+                        - LEDGER_FAMILY_MEMBER_ROLE_UNSPECIFIED
+                        - LEDGER_FAMILY_MEMBER_ROLE_OWNER
+                        - LEDGER_FAMILY_MEMBER_ROLE_MEMBER
+                    type: string
+                    format: enum
+                - name: status
+                  in: query
+                  schema:
+                    enum:
+                        - LEDGER_FAMILY_MEMBER_STATUS_UNSPECIFIED
+                        - LEDGER_FAMILY_MEMBER_STATUS_ACTIVE
+                        - LEDGER_FAMILY_MEMBER_STATUS_LEFT
+                        - LEDGER_FAMILY_MEMBER_STATUS_REVOKED
+                        - LEDGER_FAMILY_MEMBER_STATUS_PENDING
+                        - LEDGER_FAMILY_MEMBER_STATUS_REJECTED
+                        - LEDGER_FAMILY_MEMBER_STATUS_WITHDRAWN
+                        - LEDGER_FAMILY_MEMBER_STATUS_EXPIRED
+                    type: string
+                    format: enum
+                - name: page_num
+                  in: query
+                  schema:
+                    type: string
+                - name: page_size
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.admin.v1.PageLedgerFamilyMemberResponse'
+    /api/v1/admin/ledger/payment-channel:
+        get:
+            tags:
+                - LedgerPaymentChannelService
+            description: 分页查询系统支付渠道。
+            operationId: LedgerPaymentChannelService_PageLedgerPaymentChannel
+            parameters:
+                - name: name
+                  in: query
+                  schema:
+                    type: string
+                - name: status
+                  in: query
+                  schema:
+                    enum:
+                        - STATUS_UNSPECIFIED
+                        - STATUS_ACTIVE
+                        - STATUS_ARCHIVED
+                    type: string
+                    format: enum
+                - name: page_num
+                  in: query
+                  schema:
+                    type: string
+                - name: page_size
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.admin.v1.PageLedgerPaymentChannelResponse'
+        post:
+            tags:
+                - LedgerPaymentChannelService
+            description: 创建系统支付渠道。
+            operationId: LedgerPaymentChannelService_CreateLedgerPaymentChannel
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.admin.v1.LedgerPaymentChannel'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.admin.v1.LedgerPaymentChannel'
+    /api/v1/admin/ledger/payment-channel/{id}:
+        get:
+            tags:
+                - LedgerPaymentChannelService
+            description: 查询系统支付渠道详情。
+            operationId: LedgerPaymentChannelService_GetLedgerPaymentChannel
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.admin.v1.LedgerPaymentChannel'
+        delete:
+            tags:
+                - LedgerPaymentChannelService
+            description: 删除系统支付渠道。
+            operationId: LedgerPaymentChannelService_DeleteLedgerPaymentChannel
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /api/v1/admin/ledger/payment-channel/{id}/status:
+        put:
+            tags:
+                - LedgerPaymentChannelService
+            description: 设置系统支付渠道状态。
+            operationId: LedgerPaymentChannelService_SetLedgerPaymentChannelStatus
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.admin.v1.SetLedgerPaymentChannelStatusRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.admin.v1.LedgerPaymentChannel'
+    /api/v1/admin/ledger/payment-channel/{payment_channel.id}:
+        put:
+            tags:
+                - LedgerPaymentChannelService
+            description: 更新系统支付渠道。
+            operationId: LedgerPaymentChannelService_UpdateLedgerPaymentChannel
+            parameters:
+                - name: payment_channel.id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.admin.v1.LedgerPaymentChannel'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.admin.v1.LedgerPaymentChannel'
+    /api/v1/admin/ledger/transactions:
+        get:
+            tags:
+                - LedgerTransactionService
+            description: 分页查询交易流水。
+            operationId: LedgerTransactionService_PageLedgerTransaction
+            parameters:
+                - name: month
+                  in: query
+                  schema:
+                    type: string
+                - name: direction
+                  in: query
+                  schema:
+                    enum:
+                        - LEDGER_DIRECTION_UNSPECIFIED
+                        - LEDGER_DIRECTION_EXPENSE
+                        - LEDGER_DIRECTION_INCOME
+                    type: string
+                    format: enum
+                - name: category_id
+                  in: query
+                  schema:
+                    type: string
+                - name: payment_channel_id
+                  in: query
+                  schema:
+                    type: string
+                - name: created_by
+                  in: query
+                  schema:
+                    type: string
+                - name: created_at
+                  in: query
+                  schema:
+                    type: array
+                    items:
+                        type: string
+                - name: user_name
+                  in: query
+                  schema:
+                    type: string
+                - name: page_num
+                  in: query
+                  schema:
+                    type: string
+                - name: page_size
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.admin.v1.PageLedgerTransactionResponse'
+    /api/v1/admin/ledger/transactions/{id}:
+        get:
+            tags:
+                - LedgerTransactionService
+            description: 查询交易流水详情。
+            operationId: LedgerTransactionService_GetLedgerTransaction
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.admin.v1.LedgerTransaction'
+    /api/v1/app/ledger/budget:
+        get:
+            tags:
+                - LedgerBudgetService
+            description: 查询预算。
+            operationId: LedgerBudgetService_GetBudget
+            parameters:
+                - name: scope
+                  in: query
+                  schema:
+                    enum:
+                        - LEDGER_BUDGET_SCOPE_UNSPECIFIED
+                        - LEDGER_BUDGET_SCOPE_PERSONAL
+                        - LEDGER_BUDGET_SCOPE_FAMILY
+                    type: string
+                    format: enum
+                - name: month
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.GetLedgerBudgetResponse'
+        put:
+            tags:
+                - LedgerBudgetService
+            description: 保存预算。
+            operationId: LedgerBudgetService_UpsertBudget
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.app.v1.LedgerBudgetData'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.UpsertLedgerBudgetResponse'
+    /api/v1/app/ledger/categories:
+        get:
+            tags:
+                - LedgerCategoryService
+            description: 查询可用类目。
+            operationId: LedgerCategoryService_ListCategories
+            parameters:
+                - name: direction
+                  in: query
+                  schema:
+                    enum:
+                        - LEDGER_CATEGORY_DIRECTION_UNSPECIFIED
+                        - LEDGER_CATEGORY_DIRECTION_EXPENSE
+                        - LEDGER_CATEGORY_DIRECTION_INCOME
+                    type: string
+                    format: enum
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.ListLedgerCategoriesResponse'
+        post:
+            tags:
+                - LedgerCategoryService
+            description: 创建自定义类目。
+            operationId: LedgerCategoryService_CreateCategory
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.app.v1.LedgerCategoryCreateData'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.CreateLedgerCategoryResponse'
+    /api/v1/app/ledger/categories/{category_id}:
+        put:
+            tags:
+                - LedgerCategoryService
+            description: 更新自定义类目。
+            operationId: LedgerCategoryService_UpdateCategory
+            parameters:
+                - name: category_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.app.v1.LedgerCategoryCreateData'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.UpdateLedgerCategoryResponse'
+        delete:
+            tags:
+                - LedgerCategoryService
+            description: 删除自定义类目。
+            operationId: LedgerCategoryService_DeleteCategory
+            parameters:
+                - name: category_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.DeleteLedgerCategoryResponse'
+    /api/v1/app/ledger/category-migrations:
+        post:
+            tags:
+                - LedgerCategoryMigrationService
+            description: 创建类目迁移批次。
+            operationId: LedgerCategoryMigrationService_CreateMigration
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.app.v1.LedgerCategoryMigrationData'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.CreateLedgerCategoryMigrationResponse'
+    /api/v1/app/ledger/category-migrations/{migration_id}:
+        get:
+            tags:
+                - LedgerCategoryMigrationService
+            description: 查询类目迁移批次。
+            operationId: LedgerCategoryMigrationService_GetMigration
+            parameters:
+                - name: migration_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.GetLedgerCategoryMigrationResponse'
+    /api/v1/app/ledger/family:
+        get:
+            tags:
+                - LedgerFamilyService
+            description: 查询当前家庭。
+            operationId: LedgerFamilyService_GetFamily
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.GetLedgerFamilyResponse'
+        post:
+            tags:
+                - LedgerFamilyService
+            description: 创建家庭。
+            operationId: LedgerFamilyService_CreateFamily
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.app.v1.LedgerFamilyData'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.CreateLedgerFamilyResponse'
+    /api/v1/app/ledger/family/apply:
+        post:
+            tags:
+                - LedgerFamilyMemberService
+            description: 申请加入家庭。
+            operationId: LedgerFamilyMemberService_ApplyFamily
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.app.v1.ApplyFamilyRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.ApplyFamilyResponse'
+    /api/v1/app/ledger/family/members:
+        get:
+            tags:
+                - LedgerFamilyMemberService
+            description: 查询家庭成员。
+            operationId: LedgerFamilyMemberService_ListMembers
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.ListLedgerFamilyMembersResponse'
+    /api/v1/app/ledger/family/members/me:
+        delete:
+            tags:
+                - LedgerFamilyMemberService
+            description: 当前用户退出家庭。
+            operationId: LedgerFamilyMemberService_LeaveFamily
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.LeaveLedgerFamilyResponse'
+    /api/v1/app/ledger/family/preview:
+        post:
+            tags:
+                - LedgerFamilyService
+            description: 预览受邀家庭。
+            operationId: LedgerFamilyService_PreviewFamily
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.app.v1.PreviewFamilyRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.PreviewFamilyResponse'
+    /api/v1/app/ledger/family/qr:
+        post:
+            tags:
+                - LedgerFamilyService
+            description: 获取家庭邀请二维码。
+            operationId: LedgerFamilyService_GetInviteQr
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.app.v1.GetInviteQrRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.GetInviteQrResponse'
+    /api/v1/app/ledger/family/remove:
+        post:
+            tags:
+                - LedgerFamilyMemberService
+            description: 移除家庭成员。
+            operationId: LedgerFamilyMemberService_RemoveMember
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.app.v1.RemoveMemberRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.RemoveMemberResponse'
+    /api/v1/app/ledger/family/review:
+        post:
+            tags:
+                - LedgerFamilyMemberService
+            description: 审批加入家庭申请。
+            operationId: LedgerFamilyMemberService_ReviewApplication
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.app.v1.ReviewApplicationRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.ReviewApplicationResponse'
+    /api/v1/app/ledger/family/withdraw:
+        post:
+            tags:
+                - LedgerFamilyMemberService
+            description: 撤回加入家庭申请。
+            operationId: LedgerFamilyMemberService_WithdrawApplication
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.app.v1.WithdrawApplicationRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.WithdrawApplicationResponse'
+    /api/v1/app/ledger/family/{family_id}:
+        put:
+            tags:
+                - LedgerFamilyService
+            description: 修改家庭名称。
+            operationId: LedgerFamilyService_RenameFamily
+            parameters:
+                - name: family_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.app.v1.LedgerFamilyData'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.RenameLedgerFamilyResponse'
+        delete:
+            tags:
+                - LedgerFamilyService
+            description: 解散家庭。
+            operationId: LedgerFamilyService_DissolveFamily
+            parameters:
+                - name: family_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.DissolveLedgerFamilyResponse'
+    /api/v1/app/ledger/fixed-occurrences:
+        get:
+            tags:
+                - LedgerFixedOccurrenceService
+            description: 查询发生记录。
+            operationId: LedgerFixedOccurrenceService_ListOccurrences
+            parameters:
+                - name: status
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: start_date
+                  in: query
+                  schema:
+                    type: string
+                - name: end_date
+                  in: query
+                  schema:
+                    type: string
+                - name: page_size
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: page_token
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.ListLedgerFixedOccurrencesResponse'
+    /api/v1/app/ledger/fixed-occurrences/{occurrence_id}/confirm:
+        post:
+            tags:
+                - LedgerFixedOccurrenceService
+            description: 确认发生记录并记账。
+            operationId: LedgerFixedOccurrenceService_ConfirmOccurrence
+            parameters:
+                - name: occurrence_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.app.v1.ConfirmLedgerFixedOccurrenceRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.ConfirmLedgerFixedOccurrenceResponse'
+    /api/v1/app/ledger/fixed-occurrences/{occurrence_id}/skip:
+        post:
+            tags:
+                - LedgerFixedOccurrenceService
+            description: 跳过发生记录。
+            operationId: LedgerFixedOccurrenceService_SkipOccurrence
+            parameters:
+                - name: occurrence_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.app.v1.SkipLedgerFixedOccurrenceRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.SkipLedgerFixedOccurrenceResponse'
+    /api/v1/app/ledger/fixed-rules:
+        get:
+            tags:
+                - LedgerFixedRuleService
+            description: 查询固定支出规则。
+            operationId: LedgerFixedRuleService_ListRules
+            parameters:
+                - name: include_disabled
+                  in: query
+                  schema:
+                    type: boolean
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.ListLedgerFixedRulesResponse'
+        post:
+            tags:
+                - LedgerFixedRuleService
+            description: 创建固定支出规则。
+            operationId: LedgerFixedRuleService_CreateRule
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.app.v1.LedgerFixedRuleData'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.CreateLedgerFixedRuleResponse'
+    /api/v1/app/ledger/fixed-rules/{rule_id}:
+        get:
+            tags:
+                - LedgerFixedRuleService
+            description: 查询固定支出规则详情。
+            operationId: LedgerFixedRuleService_GetRule
+            parameters:
+                - name: rule_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.GetLedgerFixedRuleResponse'
+        put:
+            tags:
+                - LedgerFixedRuleService
+            description: 更新固定支出规则。
+            operationId: LedgerFixedRuleService_UpdateRule
+            parameters:
+                - name: rule_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.app.v1.LedgerFixedRuleData'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.UpdateLedgerFixedRuleResponse'
+        delete:
+            tags:
+                - LedgerFixedRuleService
+            description: 删除固定支出规则。
+            operationId: LedgerFixedRuleService_DeleteRule
+            parameters:
+                - name: rule_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.DeleteLedgerFixedRuleResponse'
+    /api/v1/app/ledger/fixed-rules/{rule_id}/status:
+        put:
+            tags:
+                - LedgerFixedRuleService
+            description: 设置固定支出规则状态。
+            operationId: LedgerFixedRuleService_SetRuleStatus
+            parameters:
+                - name: rule_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.app.v1.SetLedgerFixedRuleStatusRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.SetLedgerFixedRuleStatusResponse'
+    /api/v1/app/ledger/overview:
+        get:
+            tags:
+                - LedgerOverviewService
+            description: 查询账单首页月度概览。
+            operationId: LedgerOverviewService_GetOverview
+            parameters:
+                - name: scope
+                  in: query
+                  schema:
+                    enum:
+                        - LEDGER_OVERVIEW_SCOPE_UNSPECIFIED
+                        - LEDGER_OVERVIEW_SCOPE_PERSONAL
+                        - LEDGER_OVERVIEW_SCOPE_FAMILY
+                    type: string
+                    format: enum
+                - name: month
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.GetLedgerOverviewResponse'
+    /api/v1/app/ledger/payment-channels:
+        get:
+            tags:
+                - LedgerPaymentChannelService
+            description: 查询可用支付渠道。
+            operationId: LedgerPaymentChannelService_ListPaymentChannels
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.ListLedgerPaymentChannelsResponse'
+        post:
+            tags:
+                - LedgerPaymentChannelService
+            description: 创建自定义支付渠道。
+            operationId: LedgerPaymentChannelService_CreatePaymentChannel
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.app.v1.LedgerPaymentChannelData'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.CreateLedgerPaymentChannelResponse'
+    /api/v1/app/ledger/payment-channels/{payment_channel_id}:
+        put:
+            tags:
+                - LedgerPaymentChannelService
+            description: 更新自定义支付渠道。
+            operationId: LedgerPaymentChannelService_UpdatePaymentChannel
+            parameters:
+                - name: payment_channel_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.app.v1.LedgerPaymentChannelData'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.UpdateLedgerPaymentChannelResponse'
+        delete:
+            tags:
+                - LedgerPaymentChannelService
+            description: 删除自定义支付渠道。
+            operationId: LedgerPaymentChannelService_DeletePaymentChannel
+            parameters:
+                - name: payment_channel_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.DeleteLedgerPaymentChannelResponse'
+    /api/v1/app/ledger/statistics:
+        get:
+            tags:
+                - LedgerStatisticsService
+            description: 查询账单统计。
+            operationId: LedgerStatisticsService_GetStatistics
+            parameters:
+                - name: scope
+                  in: query
+                  schema:
+                    enum:
+                        - LEDGER_STATISTICS_SCOPE_UNSPECIFIED
+                        - LEDGER_STATISTICS_SCOPE_PERSONAL
+                        - LEDGER_STATISTICS_SCOPE_FAMILY
+                    type: string
+                    format: enum
+                - name: month
+                  in: query
+                  schema:
+                    type: string
+                - name: start_date
+                  in: query
+                  schema:
+                    type: string
+                - name: end_date
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.GetLedgerStatisticsResponse'
+    /api/v1/app/ledger/transactions:
+        get:
+            tags:
+                - LedgerTransactionService
+            description: 查询交易列表。
+            operationId: LedgerTransactionService_ListTransactions
+            parameters:
+                - name: scope
+                  in: query
+                  schema:
+                    enum:
+                        - LEDGER_TRANSACTION_SCOPE_UNSPECIFIED
+                        - LEDGER_TRANSACTION_SCOPE_PERSONAL
+                        - LEDGER_TRANSACTION_SCOPE_FAMILY
+                    type: string
+                    format: enum
+                - name: month
+                  in: query
+                  schema:
+                    type: string
+                - name: start_date
+                  in: query
+                  schema:
+                    type: string
+                - name: end_date
+                  in: query
+                  schema:
+                    type: string
+                - name: direction
+                  in: query
+                  schema:
+                    enum:
+                        - LEDGER_TRANSACTION_DIRECTION_UNSPECIFIED
+                        - LEDGER_TRANSACTION_DIRECTION_EXPENSE
+                        - LEDGER_TRANSACTION_DIRECTION_INCOME
+                    type: string
+                    format: enum
+                - name: category_id
+                  in: query
+                  schema:
+                    type: string
+                - name: page_size
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: page_token
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.ListLedgerTransactionsResponse'
+        post:
+            tags:
+                - LedgerTransactionService
+            description: 创建交易。
+            operationId: LedgerTransactionService_CreateTransaction
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.app.v1.LedgerTransactionData'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.CreateLedgerTransactionResponse'
+    /api/v1/app/ledger/transactions/{transaction_id}:
+        get:
+            tags:
+                - LedgerTransactionService
+            description: 查询交易详情。
+            operationId: LedgerTransactionService_GetTransaction
+            parameters:
+                - name: transaction_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.GetLedgerTransactionResponse'
+        put:
+            tags:
+                - LedgerTransactionService
+            description: 更新交易。
+            operationId: LedgerTransactionService_UpdateTransaction
+            parameters:
+                - name: transaction_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: change_reason
+                  in: query
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/manager.app.v1.LedgerTransactionData'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.UpdateLedgerTransactionResponse'
+        delete:
+            tags:
+                - LedgerTransactionService
+            description: 删除交易。
+            operationId: LedgerTransactionService_DeleteTransaction
+            parameters:
+                - name: transaction_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.DeleteLedgerTransactionResponse'
+    /api/v1/app/ledger/transactions/{transaction_id}/histories:
+        get:
+            tags:
+                - LedgerTransactionHistoryService
+            description: 查询交易修改历史。
+            operationId: LedgerTransactionHistoryService_ListHistories
+            parameters:
+                - name: transaction_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: page_size
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: page_token
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/manager.app.v1.ListLedgerTransactionHistoriesResponse'
+components:
+    schemas:
+        manager.admin.v1.LedgerCategory:
+            type: object
+            properties:
+                id:
+                    type: string
+                    description: 类目ID
+                owner_type:
+                    enum:
+                        - OWNER_TYPE_UNSPECIFIED
+                        - OWNER_TYPE_SYSTEM
+                        - OWNER_TYPE_USER
+                    type: string
+                    description: 数据归属类型：枚举【OwnerType】
+                    format: enum
+                direction:
+                    enum:
+                        - LEDGER_DIRECTION_UNSPECIFIED
+                        - LEDGER_DIRECTION_EXPENSE
+                        - LEDGER_DIRECTION_INCOME
+                    type: string
+                    description: 收支方向：枚举【LedgerDirection】
+                    format: enum
+                name:
+                    type: string
+                    description: 类目名称
+                icon_type:
+                    enum:
+                        - ICON_TYPE_UNSPECIFIED
+                        - ICON_TYPE_ICON
+                        - ICON_TYPE_IMAGE
+                    type: string
+                    description: 图标类型：枚举【IconType】
+                    format: enum
+                icon:
+                    type: string
+                    description: 图标键或图片路径
+                sort_order:
+                    type: integer
+                    description: 排序值
+                    format: int32
+                status:
+                    enum:
+                        - STATUS_UNSPECIFIED
+                        - STATUS_ACTIVE
+                        - STATUS_ARCHIVED
+                    type: string
+                    description: 状态：枚举【Status】
+                    format: enum
+                created_at:
+                    type: string
+                    description: 创建时间
+                updated_at:
+                    type: string
+                    description: 更新时间
+                deleted_at:
+                    type: string
+                    description: 删除时间
+            description: 系统类目。
+        manager.admin.v1.LedgerFamily:
+            type: object
+            properties:
+                id:
+                    type: string
+                    description: 家庭ID
+                tenant_id:
+                    type: string
+                    description: 租户ID
+                name:
+                    type: string
+                    description: 家庭名称
+                status:
+                    enum:
+                        - LEDGER_FAMILY_STATUS_UNSPECIFIED
+                        - LEDGER_FAMILY_STATUS_ACTIVE
+                        - LEDGER_FAMILY_STATUS_ARCHIVED
+                    type: string
+                    description: 家庭状态：枚举【LedgerFamilyStatus】
+                    format: enum
+                member_count:
+                    type: integer
+                    description: 有效成员数量
+                    format: int32
+                created_by:
+                    type: string
+                    description: 创建用户ID
+                created_at:
+                    type: string
+                    description: 创建时间
+                updated_at:
+                    type: string
+                    description: 更新时间
+            description: 管理端家庭账本。
+        manager.admin.v1.LedgerFamilyMember:
+            type: object
+            properties:
+                id:
+                    type: string
+                    description: 关系ID
+                tenant_id:
+                    type: string
+                    description: 租户ID
+                family_id:
+                    type: string
+                    description: 家庭ID
+                user_id:
+                    type: string
+                    description: 用户ID
+                role:
+                    enum:
+                        - LEDGER_FAMILY_MEMBER_ROLE_UNSPECIFIED
+                        - LEDGER_FAMILY_MEMBER_ROLE_OWNER
+                        - LEDGER_FAMILY_MEMBER_ROLE_MEMBER
+                    type: string
+                    description: 成员角色：枚举【LedgerFamilyMemberRole】
+                    format: enum
+                status:
+                    enum:
+                        - LEDGER_FAMILY_MEMBER_STATUS_UNSPECIFIED
+                        - LEDGER_FAMILY_MEMBER_STATUS_ACTIVE
+                        - LEDGER_FAMILY_MEMBER_STATUS_LEFT
+                        - LEDGER_FAMILY_MEMBER_STATUS_REVOKED
+                        - LEDGER_FAMILY_MEMBER_STATUS_PENDING
+                        - LEDGER_FAMILY_MEMBER_STATUS_REJECTED
+                        - LEDGER_FAMILY_MEMBER_STATUS_WITHDRAWN
+                        - LEDGER_FAMILY_MEMBER_STATUS_EXPIRED
+                    type: string
+                    description: 成员状态：枚举【LedgerFamilyMemberStatus】
+                    format: enum
+                visible_from:
+                    type: string
+                    description: 可见起始日期
+                visible_until:
+                    type: string
+                    description: 可见结束日期
+                joined_at:
+                    type: string
+                    description: 加入时间
+                left_at:
+                    type: string
+                    description: 退出时间
+                user_name:
+                    type: string
+                    description: 用户名
+            description: 管理端家庭成员关系。
+        manager.admin.v1.LedgerPaymentChannel:
+            type: object
+            properties:
+                id:
+                    type: string
+                    description: 支付渠道ID
+                owner_type:
+                    enum:
+                        - OWNER_TYPE_UNSPECIFIED
+                        - OWNER_TYPE_SYSTEM
+                        - OWNER_TYPE_USER
+                    type: string
+                    description: 数据归属类型：枚举【OwnerType】
+                    format: enum
+                name:
+                    type: string
+                    description: 渠道名称
+                icon_type:
+                    enum:
+                        - ICON_TYPE_UNSPECIFIED
+                        - ICON_TYPE_ICON
+                        - ICON_TYPE_IMAGE
+                    type: string
+                    description: 图标类型：枚举【IconType】
+                    format: enum
+                icon:
+                    type: string
+                    description: 图标键或图片路径
+                sort_order:
+                    type: integer
+                    description: 排序值
+                    format: int32
+                status:
+                    enum:
+                        - STATUS_UNSPECIFIED
+                        - STATUS_ACTIVE
+                        - STATUS_ARCHIVED
+                    type: string
+                    description: 状态：枚举【Status】
+                    format: enum
+                created_at:
+                    type: string
+                    description: 创建时间
+                updated_at:
+                    type: string
+                    description: 更新时间
+                deleted_at:
+                    type: string
+                    description: 删除时间
+            description: 系统支付渠道。
+        manager.admin.v1.LedgerTransaction:
+            type: object
+            properties:
+                id:
+                    type: string
+                    description: 交易ID
+                tenant_id:
+                    type: string
+                    description: 租户ID
+                created_by:
+                    type: string
+                    description: 交易归属用户ID
+                updated_by:
+                    type: string
+                    description: 最后修改用户ID
+                direction:
+                    enum:
+                        - LEDGER_DIRECTION_UNSPECIFIED
+                        - LEDGER_DIRECTION_EXPENSE
+                        - LEDGER_DIRECTION_INCOME
+                    type: string
+                    description: 收支方向：枚举【LedgerDirection】
+                    format: enum
+                category_id:
+                    type: string
+                    description: 类目ID
+                category_name:
+                    type: string
+                    description: 类目名称
+                category_icon:
+                    type: string
+                    description: 类目图标
+                payment_channel_id:
+                    type: string
+                    description: 支付渠道ID
+                payment_channel_name:
+                    type: string
+                    description: 支付渠道名称
+                amount:
+                    type: string
+                    description: 金额，单位分
+                attachment_paths:
+                    type: array
+                    items:
+                        type: string
+                    description: 附件路径数组
+                created_at:
+                    type: string
+                    description: 交易日期
+                updated_at:
+                    type: string
+                    description: 更新时间
+                user_name:
+                    type: string
+                    description: 用户名
+            description: 管理端交易流水。
+        manager.admin.v1.PageLedgerCategoryResponse:
+            type: object
+            properties:
+                categories:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/manager.admin.v1.LedgerCategory'
+                    description: 类目列表
+                total:
+                    type: integer
+                    description: 总数
+                    format: int32
+            description: 系统类目分页响应。
+        manager.admin.v1.PageLedgerFamilyMemberResponse:
+            type: object
+            properties:
+                members:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/manager.admin.v1.LedgerFamilyMember'
+                    description: 家庭成员列表
+                total:
+                    type: integer
+                    description: 总数
+                    format: int32
+            description: 管理端家庭成员分页响应。
+        manager.admin.v1.PageLedgerFamilyResponse:
+            type: object
+            properties:
+                families:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/manager.admin.v1.LedgerFamily'
+                    description: 家庭列表
+                total:
+                    type: integer
+                    description: 总数
+                    format: int32
+            description: 管理端家庭分页响应。
+        manager.admin.v1.PageLedgerPaymentChannelResponse:
+            type: object
+            properties:
+                payment_channels:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/manager.admin.v1.LedgerPaymentChannel'
+                    description: 支付渠道列表
+                total:
+                    type: integer
+                    description: 总数
+                    format: int32
+            description: 系统支付渠道分页响应。
+        manager.admin.v1.PageLedgerTransactionResponse:
+            type: object
+            properties:
+                transactions:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/manager.admin.v1.LedgerTransaction'
+                    description: 交易列表
+                total:
+                    type: integer
+                    description: 总数
+                    format: int32
+            description: 管理端交易分页响应。
+        manager.admin.v1.SetLedgerCategoryStatusRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                    description: 类目ID
+                status:
+                    enum:
+                        - STATUS_UNSPECIFIED
+                        - STATUS_ACTIVE
+                        - STATUS_ARCHIVED
+                    type: string
+                    description: 状态：枚举【Status】
+                    format: enum
+            description: 设置系统类目状态请求。
+        manager.admin.v1.SetLedgerPaymentChannelStatusRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                    description: 支付渠道ID
+                status:
+                    enum:
+                        - STATUS_UNSPECIFIED
+                        - STATUS_ACTIVE
+                        - STATUS_ARCHIVED
+                    type: string
+                    description: 状态：枚举【Status】
+                    format: enum
+            description: 设置系统支付渠道状态请求。
+        manager.app.v1.ApplyFamilyRequest:
+            type: object
+            properties:
+                token:
+                    type: string
+                    description: 邀请令牌
+            description: 申请加入家庭请求。
+        manager.app.v1.ApplyFamilyResponse:
+            type: object
+            properties: {}
+            description: 申请加入家庭响应。
+        manager.app.v1.ConfirmLedgerFixedOccurrenceRequest:
+            type: object
+            properties:
+                occurrence_id:
+                    type: string
+                request_id:
+                    type: string
+            description: 确认请求。
+        manager.app.v1.ConfirmLedgerFixedOccurrenceResponse:
+            type: object
+            properties:
+                occurrence_id:
+                    type: string
+                status:
+                    type: integer
+                    format: int32
+                transaction_id:
+                    type: string
+                amount:
+                    type: string
+            description: 确认响应。
+        manager.app.v1.CreateLedgerCategoryMigrationResponse:
+            type: object
+            properties:
+                migration_id:
+                    type: string
+                status:
+                    type: integer
+                    format: int32
+                total_count:
+                    type: integer
+                    format: int32
+                success_count:
+                    type: integer
+                    format: int32
+                failed_count:
+                    type: integer
+                    format: int32
+            description: 创建迁移响应。
+        manager.app.v1.CreateLedgerCategoryResponse:
+            type: object
+            properties:
+                category:
+                    $ref: '#/components/schemas/manager.app.v1.LedgerCategoryItem'
+            description: 创建类目响应。
+        manager.app.v1.CreateLedgerFamilyResponse:
+            type: object
+            properties:
+                family_id:
+                    type: string
+                name:
+                    type: string
+                status:
+                    type: integer
+                    format: int32
+            description: 创建家庭响应。
+        manager.app.v1.CreateLedgerFixedRuleResponse:
+            type: object
+            properties:
+                rule:
+                    $ref: '#/components/schemas/manager.app.v1.LedgerFixedRuleItem'
+            description: 创建规则响应。
+        manager.app.v1.CreateLedgerPaymentChannelResponse:
+            type: object
+            properties:
+                payment_channel:
+                    $ref: '#/components/schemas/manager.app.v1.LedgerPaymentChannelItem'
+            description: 创建支付渠道响应。
+        manager.app.v1.CreateLedgerTransactionResponse:
+            type: object
+            properties:
+                transaction:
+                    $ref: '#/components/schemas/manager.app.v1.LedgerTransactionListItem'
+            description: 创建交易响应。
+        manager.app.v1.DeleteLedgerCategoryResponse:
+            type: object
+            properties: {}
+            description: 删除类目响应。
+        manager.app.v1.DeleteLedgerFixedRuleResponse:
+            type: object
+            properties: {}
+            description: 删除固定支出规则响应。
+        manager.app.v1.DeleteLedgerPaymentChannelResponse:
+            type: object
+            properties: {}
+            description: 删除支付渠道响应。
+        manager.app.v1.DeleteLedgerTransactionResponse:
+            type: object
+            properties:
+                transaction_id:
+                    type: string
+                deleted:
+                    type: boolean
+            description: 删除交易响应。
+        manager.app.v1.DissolveLedgerFamilyResponse:
+            type: object
+            properties: {}
+            description: 解散家庭响应。
+        manager.app.v1.GetInviteQrRequest:
+            type: object
+            properties:
+                refresh:
+                    type: boolean
+                    description: 是否刷新邀请二维码
+            description: 获取家庭邀请二维码请求。
+        manager.app.v1.GetInviteQrResponse:
+            type: object
+            properties:
+                token:
+                    type: string
+                    description: 邀请令牌
+                expires_at:
+                    type: string
+                    description: 过期时间
+                valid_seconds:
+                    type: integer
+                    description: 有效秒数
+                    format: int32
+            description: 获取家庭邀请二维码响应。
+        manager.app.v1.GetLedgerBudgetResponse:
+            type: object
+            properties:
+                scope:
+                    enum:
+                        - LEDGER_BUDGET_SCOPE_UNSPECIFIED
+                        - LEDGER_BUDGET_SCOPE_PERSONAL
+                        - LEDGER_BUDGET_SCOPE_FAMILY
+                    type: string
+                    format: enum
+                month:
+                    type: string
+                amount:
+                    type: string
+                used:
+                    type: string
+                remaining:
+                    type: string
+                daily_available:
+                    type: string
+                configured:
+                    type: boolean
+            description: 查询预算响应。
+        manager.app.v1.GetLedgerCategoryMigrationResponse:
+            type: object
+            properties:
+                migration_id:
+                    type: string
+                source_category_id:
+                    type: string
+                target_category_id:
+                    type: string
+                mode:
+                    type: integer
+                    format: int32
+                status:
+                    type: integer
+                    format: int32
+                total_count:
+                    type: integer
+                    format: int32
+                success_count:
+                    type: integer
+                    format: int32
+                failed_count:
+                    type: integer
+                    format: int32
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/manager.app.v1.LedgerCategoryMigrationItemResult'
+            description: 查询迁移响应。
+        manager.app.v1.GetLedgerFamilyResponse:
+            type: object
+            properties:
+                family_id:
+                    type: string
+                name:
+                    type: string
+                status:
+                    type: integer
+                    format: int32
+                member_count:
+                    type: integer
+                    format: int32
+                role:
+                    type: integer
+                    description: 当前用户的家庭角色
+                    format: int32
+                application_id:
+                    type: string
+                    description: 加入申请的成员关系 ID
+                pending_family_name:
+                    type: string
+                    description: 待审批的家庭名称
+                application_version:
+                    type: string
+                    description: 申请版本号
+            description: 查询家庭响应。
+        manager.app.v1.GetLedgerFixedRuleResponse:
+            type: object
+            properties:
+                rule:
+                    $ref: '#/components/schemas/manager.app.v1.LedgerFixedRuleItem'
+            description: 查询规则响应。
+        manager.app.v1.GetLedgerOverviewResponse:
+            type: object
+            properties:
+                scope:
+                    enum:
+                        - LEDGER_OVERVIEW_SCOPE_UNSPECIFIED
+                        - LEDGER_OVERVIEW_SCOPE_PERSONAL
+                        - LEDGER_OVERVIEW_SCOPE_FAMILY
+                    type: string
+                    format: enum
+                month:
+                    type: string
+                expense:
+                    type: string
+                income:
+                    type: string
+                balance:
+                    type: string
+                budget:
+                    type: string
+                budget_used:
+                    type: string
+                budget_remaining:
+                    type: string
+                daily_available:
+                    type: string
+                entries:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/manager.app.v1.LedgerOverviewEntry'
+            description: 查询首页概览响应。
+        manager.app.v1.GetLedgerStatisticsResponse:
+            type: object
+            properties:
+                scope:
+                    enum:
+                        - LEDGER_STATISTICS_SCOPE_UNSPECIFIED
+                        - LEDGER_STATISTICS_SCOPE_PERSONAL
+                        - LEDGER_STATISTICS_SCOPE_FAMILY
+                    type: string
+                    format: enum
+                month:
+                    type: string
+                expense:
+                    type: string
+                income:
+                    type: string
+                balance:
+                    type: string
+                categories:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/manager.app.v1.LedgerStatisticsCategory'
+                daily:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/manager.app.v1.LedgerStatisticsDaily'
+                    description: 个人账每日收支，仅含有交易的日期
+                channels:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/manager.app.v1.LedgerStatisticsChannel'
+                    description: 个人账支出渠道统计
+                top_expenses:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/manager.app.v1.LedgerStatisticsTopExpense'
+                    description: 个人账金额最高的五笔支出
+            description: 查询账单统计响应。
+        manager.app.v1.GetLedgerTransactionResponse:
+            type: object
+            properties:
+                id:
+                    type: string
+                direction:
+                    enum:
+                        - LEDGER_TRANSACTION_DIRECTION_UNSPECIFIED
+                        - LEDGER_TRANSACTION_DIRECTION_EXPENSE
+                        - LEDGER_TRANSACTION_DIRECTION_INCOME
+                    type: string
+                    format: enum
+                category_id:
+                    type: string
+                category_name:
+                    type: string
+                category_icon:
+                    type: string
+                payment_channel_id:
+                    type: string
+                payment_channel_name:
+                    type: string
+                amount:
+                    type: string
+                occurred_at:
+                    type: string
+                attachment_paths:
+                    type: array
+                    items:
+                        type: string
+                owner_name:
+                    type: string
+                editable:
+                    type: boolean
+                created_at:
+                    type: string
+                updated_at:
+                    type: string
+            description: 交易详情响应。
+        manager.app.v1.LeaveLedgerFamilyResponse:
+            type: object
+            properties:
+                family_id:
+                    type: string
+                left:
+                    type: boolean
+            description: 退出家庭响应。
+        manager.app.v1.LedgerBudgetData:
+            type: object
+            properties:
+                scope:
+                    enum:
+                        - LEDGER_BUDGET_SCOPE_UNSPECIFIED
+                        - LEDGER_BUDGET_SCOPE_PERSONAL
+                        - LEDGER_BUDGET_SCOPE_FAMILY
+                    type: string
+                    format: enum
+                month:
+                    type: string
+                amount:
+                    type: string
+            description: 预算写入数据。
+        manager.app.v1.LedgerCategoryCreateData:
+            type: object
+            properties:
+                direction:
+                    enum:
+                        - LEDGER_CATEGORY_DIRECTION_UNSPECIFIED
+                        - LEDGER_CATEGORY_DIRECTION_EXPENSE
+                        - LEDGER_CATEGORY_DIRECTION_INCOME
+                    type: string
+                    format: enum
+                name:
+                    type: string
+                icon_type:
+                    type: integer
+                    format: int32
+                icon:
+                    type: string
+                sort_order:
+                    type: integer
+                    format: int32
+            description: 创建类目数据。
+        manager.app.v1.LedgerCategoryItem:
+            type: object
+            properties:
+                id:
+                    type: string
+                owner_type:
+                    type: integer
+                    format: int32
+                direction:
+                    enum:
+                        - LEDGER_CATEGORY_DIRECTION_UNSPECIFIED
+                        - LEDGER_CATEGORY_DIRECTION_EXPENSE
+                        - LEDGER_CATEGORY_DIRECTION_INCOME
+                    type: string
+                    format: enum
+                name:
+                    type: string
+                icon_type:
+                    type: integer
+                    format: int32
+                icon:
+                    type: string
+                sort_order:
+                    type: integer
+                    format: int32
+                status:
+                    type: integer
+                    format: int32
+                editable:
+                    type: boolean
+            description: 类目项。
+        manager.app.v1.LedgerCategoryMigrationData:
+            type: object
+            properties:
+                source_category_id:
+                    type: string
+                target_category_id:
+                    type: string
+                mode:
+                    enum:
+                        - LEDGER_CATEGORY_MIGRATION_MODE_UNSPECIFIED
+                        - LEDGER_CATEGORY_MIGRATION_MODE_ALL
+                        - LEDGER_CATEGORY_MIGRATION_MODE_SELECTED
+                    type: string
+                    format: enum
+                transaction_ids:
+                    type: array
+                    items:
+                        type: string
+                request_id:
+                    type: string
+            description: 创建迁移数据。
+        manager.app.v1.LedgerCategoryMigrationItemResult:
+            type: object
+            properties:
+                transaction_id:
+                    type: string
+                status:
+                    type: integer
+                    format: int32
+                error_message:
+                    type: string
+            description: 迁移明细结果。
+        manager.app.v1.LedgerFamilyData:
+            type: object
+            properties:
+                name:
+                    type: string
+                    description: 家庭名称
+            description: 家庭写入数据。
+        manager.app.v1.LedgerFamilyMemberItem:
+            type: object
+            properties:
+                id:
+                    type: string
+                user_id:
+                    type: string
+                display_name:
+                    type: string
+                role:
+                    type: integer
+                    format: int32
+                status:
+                    type: integer
+                    format: int32
+                visible_from:
+                    type: string
+                visible_until:
+                    type: string
+                is_current_user:
+                    type: boolean
+                application_version:
+                    type: string
+                    description: 申请版本号
+            description: 成员项。
+        manager.app.v1.LedgerFixedOccurrenceItem:
+            type: object
+            properties:
+                id:
+                    type: string
+                rule_id:
+                    type: string
+                rule_name:
+                    type: string
+                amount:
+                    type: string
+                occurrence_on:
+                    type: string
+                status:
+                    type: integer
+                    format: int32
+                transaction_id:
+                    type: string
+                error_message:
+                    type: string
+            description: 发生记录项。
+        manager.app.v1.LedgerFixedRuleData:
+            type: object
+            properties:
+                name:
+                    type: string
+                amount:
+                    type: string
+                category_id:
+                    type: string
+                payment_channel_id:
+                    type: string
+                frequency:
+                    enum:
+                        - LEDGER_FIXED_RULE_FREQUENCY_UNSPECIFIED
+                        - LEDGER_FIXED_RULE_FREQUENCY_DAILY
+                        - LEDGER_FIXED_RULE_FREQUENCY_WEEKLY
+                        - LEDGER_FIXED_RULE_FREQUENCY_MONTHLY
+                        - LEDGER_FIXED_RULE_FREQUENCY_YEARLY
+                    type: string
+                    format: enum
+                rule_text:
+                    type: string
+                next_occurrence_on:
+                    type: string
+                action:
+                    enum:
+                        - LEDGER_FIXED_RULE_ACTION_UNSPECIFIED
+                        - LEDGER_FIXED_RULE_ACTION_CONFIRM
+                        - LEDGER_FIXED_RULE_ACTION_AUTO
+                    type: string
+                    format: enum
+            description: 规则写入数据。
+        manager.app.v1.LedgerFixedRuleItem:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                amount:
+                    type: string
+                category_id:
+                    type: string
+                category_name:
+                    type: string
+                payment_channel_id:
+                    type: string
+                payment_channel_name:
+                    type: string
+                frequency:
+                    enum:
+                        - LEDGER_FIXED_RULE_FREQUENCY_UNSPECIFIED
+                        - LEDGER_FIXED_RULE_FREQUENCY_DAILY
+                        - LEDGER_FIXED_RULE_FREQUENCY_WEEKLY
+                        - LEDGER_FIXED_RULE_FREQUENCY_MONTHLY
+                        - LEDGER_FIXED_RULE_FREQUENCY_YEARLY
+                    type: string
+                    format: enum
+                rule_text:
+                    type: string
+                next_occurrence_on:
+                    type: string
+                action:
+                    enum:
+                        - LEDGER_FIXED_RULE_ACTION_UNSPECIFIED
+                        - LEDGER_FIXED_RULE_ACTION_CONFIRM
+                        - LEDGER_FIXED_RULE_ACTION_AUTO
+                    type: string
+                    format: enum
+                enabled:
+                    type: boolean
+            description: 固定支出规则项。
+        manager.app.v1.LedgerOverviewEntry:
+            type: object
+            properties:
+                id:
+                    type: string
+                direction:
+                    type: integer
+                    format: int32
+                category_name:
+                    type: string
+                category_icon:
+                    type: string
+                amount:
+                    type: string
+                occurred_at:
+                    type: string
+                owner_name:
+                    type: string
+                editable:
+                    type: boolean
+                has_attachment:
+                    type: boolean
+            description: 首页最近账目。
+        manager.app.v1.LedgerPaymentChannelData:
+            type: object
+            properties:
+                name:
+                    type: string
+                icon_type:
+                    type: integer
+                    format: int32
+                icon:
+                    type: string
+                sort_order:
+                    type: integer
+                    format: int32
+            description: 支付渠道数据。
+        manager.app.v1.LedgerPaymentChannelItem:
+            type: object
+            properties:
+                id:
+                    type: string
+                owner_type:
+                    type: integer
+                    format: int32
+                name:
+                    type: string
+                icon_type:
+                    type: integer
+                    format: int32
+                icon:
+                    type: string
+                sort_order:
+                    type: integer
+                    format: int32
+                status:
+                    type: integer
+                    format: int32
+                editable:
+                    type: boolean
+            description: 支付渠道项。
+        manager.app.v1.LedgerStatisticsCategory:
+            type: object
+            properties:
+                category_id:
+                    type: string
+                category_name:
+                    type: string
+                category_icon:
+                    type: string
+                amount:
+                    type: string
+                ratio_basis_points:
+                    type: integer
+                    format: int32
+                transaction_count:
+                    type: integer
+                    format: int32
+            description: 支出分类统计项。
+        manager.app.v1.LedgerStatisticsChannel:
+            type: object
+            properties:
+                payment_channel_id:
+                    type: string
+                    description: 支付渠道 ID
+                payment_channel_name:
+                    type: string
+                    description: 支付渠道名称
+                amount:
+                    type: string
+                    description: 支出金额，单位分
+                transaction_count:
+                    type: integer
+                    description: 交易笔数
+                    format: int32
+            description: 支出渠道统计项。
+        manager.app.v1.LedgerStatisticsDaily:
+            type: object
+            properties:
+                date:
+                    type: string
+                    description: 日期，格式 YYYY-MM-DD
+                expense:
+                    type: string
+                    description: 支出，单位分
+                income:
+                    type: string
+                    description: 收入，单位分
+            description: 每日收支统计项。
+        manager.app.v1.LedgerStatisticsTopExpense:
+            type: object
+            properties:
+                id:
+                    type: string
+                    description: 交易 ID
+                category_id:
+                    type: string
+                    description: 类目 ID
+                category_name:
+                    type: string
+                    description: 类目名称
+                occurred_at:
+                    type: string
+                    description: 发生时间
+                amount:
+                    type: string
+                    description: 支出金额，单位分
+                payment_channel_name:
+                    type: string
+                    description: 支付渠道名称
+            description: 大额支出明细。
+        manager.app.v1.LedgerTransactionData:
+            type: object
+            properties:
+                direction:
+                    enum:
+                        - LEDGER_TRANSACTION_DIRECTION_UNSPECIFIED
+                        - LEDGER_TRANSACTION_DIRECTION_EXPENSE
+                        - LEDGER_TRANSACTION_DIRECTION_INCOME
+                    type: string
+                    format: enum
+                category_id:
+                    type: string
+                payment_channel_id:
+                    type: string
+                amount:
+                    type: string
+                occurred_at:
+                    type: string
+                attachment_paths:
+                    type: array
+                    items:
+                        type: string
+            description: 交易写入数据。
+        manager.app.v1.LedgerTransactionHistoryItem:
+            type: object
+            properties:
+                id:
+                    type: string
+                transaction_id:
+                    type: string
+                action:
+                    type: integer
+                    format: int32
+                before_snapshot:
+                    type: string
+                after_snapshot:
+                    type: string
+                changed_at:
+                    type: string
+                change_reason:
+                    type: string
+            description: 修改历史项。
+        manager.app.v1.LedgerTransactionListItem:
+            type: object
+            properties:
+                id:
+                    type: string
+                direction:
+                    enum:
+                        - LEDGER_TRANSACTION_DIRECTION_UNSPECIFIED
+                        - LEDGER_TRANSACTION_DIRECTION_EXPENSE
+                        - LEDGER_TRANSACTION_DIRECTION_INCOME
+                    type: string
+                    format: enum
+                category_id:
+                    type: string
+                category_name:
+                    type: string
+                category_icon:
+                    type: string
+                payment_channel_id:
+                    type: string
+                payment_channel_name:
+                    type: string
+                amount:
+                    type: string
+                occurred_at:
+                    type: string
+                owner_name:
+                    type: string
+                editable:
+                    type: boolean
+                has_attachment:
+                    type: boolean
+                family_member_id:
+                    type: string
+                    description: 家庭流水归属人的成员关系 ID
+            description: 交易列表项。
+        manager.app.v1.ListLedgerCategoriesResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/manager.app.v1.LedgerCategoryItem'
+            description: 查询类目响应。
+        manager.app.v1.ListLedgerFamilyMembersResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/manager.app.v1.LedgerFamilyMemberItem'
+                    description: 家庭成员列表
+                applications:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/manager.app.v1.LedgerFamilyMemberItem'
+                    description: 加入家庭申请列表
+            description: 查询成员响应。
+        manager.app.v1.ListLedgerFixedOccurrencesResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/manager.app.v1.LedgerFixedOccurrenceItem'
+                next_page_token:
+                    type: string
+            description: 查询发生记录响应。
+        manager.app.v1.ListLedgerFixedRulesResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/manager.app.v1.LedgerFixedRuleItem'
+            description: 查询规则响应。
+        manager.app.v1.ListLedgerPaymentChannelsResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/manager.app.v1.LedgerPaymentChannelItem'
+            description: 查询支付渠道响应。
+        manager.app.v1.ListLedgerTransactionHistoriesResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/manager.app.v1.LedgerTransactionHistoryItem'
+                next_page_token:
+                    type: string
+            description: 查询修改历史响应。
+        manager.app.v1.ListLedgerTransactionsResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/manager.app.v1.LedgerTransactionListItem'
+                next_page_token:
+                    type: string
+                total:
+                    type: integer
+                    format: int32
+            description: 交易列表响应。
+        manager.app.v1.PreviewFamilyRequest:
+            type: object
+            properties:
+                token:
+                    type: string
+                    description: 邀请令牌
+            description: 预览受邀家庭请求。
+        manager.app.v1.PreviewFamilyResponse:
+            type: object
+            properties:
+                name:
+                    type: string
+                    description: 家庭名称
+                owner_name:
+                    type: string
+                    description: 家庭创建者名称
+            description: 预览受邀家庭响应。
+        manager.app.v1.RemoveMemberRequest:
+            type: object
+            properties:
+                member_id:
+                    type: string
+                    description: 成员关系 ID
+            description: 移除家庭成员请求。
+        manager.app.v1.RemoveMemberResponse:
+            type: object
+            properties: {}
+            description: 移除家庭成员响应。
+        manager.app.v1.RenameLedgerFamilyResponse:
+            type: object
+            properties: {}
+            description: 修改家庭名称响应。
+        manager.app.v1.ReviewApplicationRequest:
+            type: object
+            properties:
+                member_id:
+                    type: string
+                    description: 成员关系 ID
+                application_version:
+                    type: string
+                    description: 申请版本号
+                approve:
+                    type: boolean
+                    description: 是否通过申请
+            description: 审批加入家庭申请请求。
+        manager.app.v1.ReviewApplicationResponse:
+            type: object
+            properties: {}
+            description: 审批加入家庭申请响应。
+        manager.app.v1.SetLedgerFixedRuleStatusRequest:
+            type: object
+            properties:
+                rule_id:
+                    type: string
+                enabled:
+                    type: boolean
+            description: 设置状态请求。
+        manager.app.v1.SetLedgerFixedRuleStatusResponse:
+            type: object
+            properties:
+                rule_id:
+                    type: string
+                enabled:
+                    type: boolean
+            description: 设置状态响应。
+        manager.app.v1.SkipLedgerFixedOccurrenceRequest:
+            type: object
+            properties:
+                occurrence_id:
+                    type: string
+                request_id:
+                    type: string
+            description: 跳过请求。
+        manager.app.v1.SkipLedgerFixedOccurrenceResponse:
+            type: object
+            properties:
+                occurrence_id:
+                    type: string
+                status:
+                    type: integer
+                    format: int32
+            description: 跳过响应。
+        manager.app.v1.UpdateLedgerCategoryResponse:
+            type: object
+            properties:
+                category:
+                    $ref: '#/components/schemas/manager.app.v1.LedgerCategoryItem'
+            description: 更新类目响应。
+        manager.app.v1.UpdateLedgerFixedRuleResponse:
+            type: object
+            properties:
+                rule:
+                    $ref: '#/components/schemas/manager.app.v1.LedgerFixedRuleItem'
+            description: 更新规则响应。
+        manager.app.v1.UpdateLedgerPaymentChannelResponse:
+            type: object
+            properties:
+                payment_channel:
+                    $ref: '#/components/schemas/manager.app.v1.LedgerPaymentChannelItem'
+            description: 更新支付渠道响应。
+        manager.app.v1.UpdateLedgerTransactionResponse:
+            type: object
+            properties:
+                transaction:
+                    $ref: '#/components/schemas/manager.app.v1.LedgerTransactionListItem'
+            description: 更新交易响应。
+        manager.app.v1.UpsertLedgerBudgetResponse:
+            type: object
+            properties:
+                scope:
+                    enum:
+                        - LEDGER_BUDGET_SCOPE_UNSPECIFIED
+                        - LEDGER_BUDGET_SCOPE_PERSONAL
+                        - LEDGER_BUDGET_SCOPE_FAMILY
+                    type: string
+                    format: enum
+                month:
+                    type: string
+                amount:
+                    type: string
+                used:
+                    type: string
+                remaining:
+                    type: string
+            description: 保存预算响应。
+        manager.app.v1.WithdrawApplicationRequest:
+            type: object
+            properties:
+                member_id:
+                    type: string
+                    description: 成员关系 ID
+                application_version:
+                    type: string
+                    description: 申请版本号
+            description: 撤回加入家庭申请请求。
+        manager.app.v1.WithdrawApplicationResponse:
+            type: object
+            properties: {}
+            description: 撤回加入家庭申请响应。
+tags:
+    - name: LedgerBudgetService
+      description: 月度预算服务。
+    - name: LedgerCategoryMigrationService
+      description: 类目迁移服务。
+    - name: LedgerCategoryService
+      description: 系统记账类目管理服务。
+    - name: LedgerCategoryService
+      description: 移动端记账类目服务。
+    - name: LedgerFamilyMemberService
+      description: 管理端家庭成员查询服务。
+    - name: LedgerFamilyMemberService
+      description: 家庭成员服务。
+    - name: LedgerFamilyService
+      description: 管理端家庭账本查询服务。
+    - name: LedgerFamilyService
+      description: 家庭基础信息服务。
+    - name: LedgerFixedOccurrenceService
+      description: 固定支出发生记录服务。
+    - name: LedgerFixedRuleService
+      description: 固定支出规则服务。
+    - name: LedgerOverviewService
+      description: 账单首页聚合服务。
+    - name: LedgerPaymentChannelService
+      description: 系统支付渠道管理服务。
+    - name: LedgerPaymentChannelService
+      description: 移动端支付渠道服务。
+    - name: LedgerStatisticsService
+      description: 账单统计服务。
+    - name: LedgerTransactionHistoryService
+      description: 交易修改历史服务。
+    - name: LedgerTransactionService
+      description: 管理端交易流水查询服务。
+    - name: LedgerTransactionService
+      description: 移动端交易流水服务。

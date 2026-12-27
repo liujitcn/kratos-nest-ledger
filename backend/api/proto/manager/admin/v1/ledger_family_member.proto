@@ -1,0 +1,83 @@
+syntax = "proto3";
+
+package manager.admin.v1;
+
+import "buf/validate/validate.proto";
+import "gnostic/openapi/v3/annotations.proto";
+import "google/api/annotations.proto";
+import "manager/common/v1/common.proto";
+
+// 管理端家庭成员查询服务。
+service LedgerFamilyMemberService {
+  // 分页查询家庭成员关系。
+  rpc PageLedgerFamilyMember(PageLedgerFamilyMemberRequest) returns (PageLedgerFamilyMemberResponse) {
+    option (google.api.http) = {get: "/api/v1/admin/ledger/family-members"};
+  }
+}
+
+// 管理端家庭成员分页查询条件。
+message PageLedgerFamilyMemberRequest {
+  int64 family_id = 1 [
+    (gnostic.openapi.v3.property) = {description: "家庭ID"},
+    (buf.validate.field).int64 = {gte: 0}
+  ]; // 家庭ID
+  int64 user_id = 2 [
+    (gnostic.openapi.v3.property) = {description: "用户ID"},
+    (buf.validate.field).int64 = {gte: 0}
+  ]; // 用户ID
+  manager.common.v1.LedgerFamilyMemberRole role = 3 [
+    (gnostic.openapi.v3.property) = {description: "成员角色：枚举【LedgerFamilyMemberRole】"},
+    (buf.validate.field).enum = {defined_only: true}
+  ]; // 成员角色
+  manager.common.v1.LedgerFamilyMemberStatus status = 4 [
+    (gnostic.openapi.v3.property) = {description: "成员状态：枚举【LedgerFamilyMemberStatus】"},
+    (buf.validate.field).enum = {defined_only: true}
+  ]; // 成员状态
+  int64 page_num = 101 [
+    (gnostic.openapi.v3.property) = {
+      description: "页码"
+      default: {number: 1}
+    },
+    (buf.validate.field).int64 = {
+      gte: 1
+      lte: 1000000
+    }
+  ]; // 页码
+  int64 page_size = 102 [
+    (gnostic.openapi.v3.property) = {
+      description: "每页数量"
+      default: {number: 20}
+    },
+    (buf.validate.field).int64 = {
+      gte: 1
+      lte: 100
+    }
+  ]; // 每页数量
+}
+
+// 管理端家庭成员分页响应。
+message PageLedgerFamilyMemberResponse {
+  repeated LedgerFamilyMember members = 1 [(gnostic.openapi.v3.property) = {description: "家庭成员列表"}]; // 家庭成员列表
+  int32 total = 2 [(gnostic.openapi.v3.property) = {description: "总数"}]; // 总数
+}
+
+// 管理端家庭成员关系。
+message LedgerFamilyMember {
+  int64 id = 1 [(gnostic.openapi.v3.property) = {description: "关系ID"}]; // 关系ID
+  int64 tenant_id = 2 [(gnostic.openapi.v3.property) = {description: "租户ID"}]; // 租户ID
+  int64 family_id = 3 [(gnostic.openapi.v3.property) = {description: "家庭ID"}]; // 家庭ID
+  int64 user_id = 4 [(gnostic.openapi.v3.property) = {description: "用户ID"}]; // 用户ID
+  manager.common.v1.LedgerFamilyMemberRole role = 5 [
+    (gnostic.openapi.v3.property) = {description: "成员角色：枚举【LedgerFamilyMemberRole】"},
+    (buf.validate.field).enum = {defined_only: true}
+  ]; // 成员角色
+  manager.common.v1.LedgerFamilyMemberStatus status = 6 [
+    (gnostic.openapi.v3.property) = {description: "成员状态：枚举【LedgerFamilyMemberStatus】"},
+    (buf.validate.field).enum = {defined_only: true}
+  ]; // 成员状态
+  string visible_from = 7 [(gnostic.openapi.v3.property) = {description: "可见起始日期"}]; // 可见起始日期
+  string visible_until = 8 [(gnostic.openapi.v3.property) = {description: "可见结束日期"}]; // 可见结束日期
+  string joined_at = 9 [(gnostic.openapi.v3.property) = {description: "加入时间"}]; // 加入时间
+  string left_at = 10 [(gnostic.openapi.v3.property) = {description: "退出时间"}]; // 退出时间
+  string user_name = 11 [(gnostic.openapi.v3.property) = {description: "用户名"}]; // 用户名
+}

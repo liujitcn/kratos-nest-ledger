@@ -1,0 +1,53 @@
+// 首帧直接占位，慢请求才开始轻微呼吸。原生端保留静态骨架。
+.skeleton {
+  flex-shrink: 0;
+  height: 12px;
+  border-radius: 5px;
+  background-color: var(--kratos-color-text-muted, #5a7083);
+  opacity: 0.16;
+  /* #ifdef H5 || MP-WEIXIN */
+  animation: ledger-pulse 1.6s ease-in-out 240ms infinite;
+  /* #endif */
+}
+
+.skeleton-label {
+  width: 72px;
+}
+
+.skeleton-number {
+  width: 68%;
+  max-width: 98px;
+  height: 17px;
+  margin: 4px 0 2px;
+}
+
+.skeleton-amount {
+  width: 44%;
+  max-width: 168px;
+  height: 32px;
+  margin: 10px 0 17px;
+}
+
+.skeleton-heading {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  height: 38px;
+}
+
+/* #ifdef H5 || MP-WEIXIN */
+@keyframes ledger-pulse {
+  50% {
+    opacity: 0.26;
+  }
+}
+/* #endif */
+
+/* #ifdef H5 */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+/* #endif */

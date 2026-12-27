@@ -146,7 +146,7 @@ SQL_FIXED_I18NS = {
     "ja": {
         "Copyright © 2025 - 2030 Admin All Rights Reserved.": "著作権 © 2025 - 2030 Admin All Rights Reserved.",
         "Admin 管理系统": "Admin 管理システム",
-        "应用框架示例": "アプリケーションフレームワークの例",
+        "应用首页": "アプリケーションフレームワークの例",
         "保留通用导航与个人中心体验": "共通ナビゲーションと個人センターの体験を維持",
         "<h2>隐私政策</h2><p>感谢您使用本应用。我们重视并保护您的个人信息，仅在提供账号登录、应用功能和客户服务所必需的范围内处理相关信息。</p><h3>一、信息使用</h3><p>我们会按照法律法规和本协议约定使用您的信息，不会将其用于无关目的。</p><h3>二、您的权利</h3><p>您可以依法查询、更正、删除个人信息，或通过应用内公布的渠道联系我们。</p>": "<h2>プライバシーポリシー</h2><p>本アプリをご利用いただきありがとうございます。お客様の個人情報を尊重して保護し、アカウントへのログイン、アプリ機能、カスタマーサービスの提供に必要な範囲でのみ取り扱います。</p><h3>1. 情報の利用</h3><p>適用される法令および本ポリシーに従って情報を利用し、関係のない目的には使用しません。</p><h3>2. お客様の権利</h3><p>法令に従って個人情報の確認、訂正、削除を行うか、アプリに掲載された窓口からお問い合わせいただけます。</p>",
         "<h2>服务条款</h2><p>欢迎使用本应用。使用本应用前，请您阅读并理解本协议。您开始使用应用服务，即表示同意遵守本协议及相关规则。</p><h3>一、服务使用</h3><p>请您依法、合规并按照页面提示使用各项功能，不得利用本应用从事违法或损害他人权益的活动。</p><h3>二、协议变更</h3><p>我们会根据业务和法律法规变化更新本协议，并在应用内向您展示更新后的内容。</p>": "<h2>利用規約</h2><p>本アプリへようこそ。ご利用前に本規約と関連ルールをお読みいただき、内容をご理解ください。アプリサービスを利用することで、本規約に同意したものとみなされます。</p><h3>1. サービスの利用</h3><p>各機能を法令に従い、ページの案内に沿って適切にご利用ください。本アプリを違法行為や他者の権利を侵害する行為に利用してはなりません。</p><h3>2. 規約の変更</h3><p>事業や法令の変更に応じて本規約を更新し、更新内容をアプリ内に表示します。</p>",
@@ -162,7 +162,7 @@ SQL_FIXED_I18NS = {
         "隐私协议": "プライバシーポリシー",
         "服务条款": "利用規約",
         "微信未绑定自动注册": "未連携WeChatユーザーの自動登録",
-        "登录显示租户编号": "ログイン時にテナント番号を表示",
+        "启用多租户": "マルチテナントを有効化",
         "状态": "ステータス",
         "系统配置位置": "システム設定の場所",
         "系统配置类型": "システム設定の種類",
@@ -213,7 +213,7 @@ SQL_FIXED_I18NS = {
     "ko": {
         "Copyright © 2025 - 2030 Admin All Rights Reserved.": "저작권 © 2025 - 2030 Admin 판권 소유.",
         "Admin 管理系统": "Admin 관리 시스템",
-        "应用框架示例": "애플리케이션 프레임워크 예제",
+        "应用首页": "애플리케이션 프레임워크 예제",
         "保留通用导航与个人中心体验": "공통 탐색과 개인 센터 경험 유지",
         "<h2>隐私政策</h2><p>感谢您使用本应用。我们重视并保护您的个人信息，仅在提供账号登录、应用功能和客户服务所必需的范围内处理相关信息。</p><h3>一、信息使用</h3><p>我们会按照法律法规和本协议约定使用您的信息，不会将其用于无关目的。</p><h3>二、您的权利</h3><p>您可以依法查询、更正、删除个人信息，或通过应用内公布的渠道联系我们。</p>": "<h2>개인정보 보호정책</h2><p>애플리케이션을 이용해 주셔서 감사합니다. 개인정보를 소중히 보호하며 계정 로그인, 애플리케이션 기능과 고객 지원에 필요한 범위에서만 처리합니다.</p><h3>1. 정보 이용</h3><p>관련 법령과 본 정책에 따라 정보를 이용하며 관련 없는 목적으로 사용하지 않습니다.</p><h3>2. 이용자의 권리</h3><p>법률에 따라 개인정보를 조회, 정정 또는 삭제하거나 애플리케이션에 공개된 채널로 문의할 수 있습니다.</p>",
         "<h2>服务条款</h2><p>欢迎使用本应用。使用本应用前，请您阅读并理解本协议。您开始使用应用服务，即表示同意遵守本协议及相关规则。</p><h3>一、服务使用</h3><p>请您依法、合规并按照页面提示使用各项功能，不得利用本应用从事违法或损害他人权益的活动。</p><h3>二、协议变更</h3><p>我们会根据业务和法律法规变化更新本协议，并在应用内向您展示更新后的内容。</p>": "<h2>서비스 약관</h2><p>애플리케이션에 오신 것을 환영합니다. 사용하기 전에 본 약관과 관련 규칙을 읽고 이해해 주세요. 애플리케이션 서비스를 이용하면 본 약관에 동의한 것으로 봅니다.</p><h3>1. 서비스 이용</h3><p>각 기능을 법령과 페이지 안내에 따라 적법하게 이용해야 하며, 불법 행위나 타인의 권리를 침해하는 활동에 사용할 수 없습니다.</p><h3>2. 약관 변경</h3><p>사업 및 법령의 변경에 따라 약관을 업데이트하고 변경된 내용을 애플리케이션에 표시합니다.</p>",
@@ -229,7 +229,7 @@ SQL_FIXED_I18NS = {
         "隐私协议": "개인정보 보호정책",
         "服务条款": "서비스 약관",
         "微信未绑定自动注册": "연결되지 않은 WeChat 사용자 자동 등록",
-        "登录显示租户编号": "로그인 시 테넌트 번호 표시",
+        "启用多租户": "멀티 테넌시 활성화",
         "状态": "상태",
         "系统配置位置": "시스템 설정 위치",
         "系统配置类型": "시스템 설정 유형",
@@ -279,7 +279,7 @@ SQL_FIXED_I18NS = {
     "fr": {
         "Copyright © 2025 - 2030 Admin All Rights Reserved.": "Droits d’auteur © 2025 - 2030 Admin. Tous droits réservés.",
         "Admin 管理系统": "Système d’administration Admin",
-        "应用框架示例": "Exemple de framework applicatif",
+        "应用首页": "Exemple de framework applicatif",
         "保留通用导航与个人中心体验": "Conserver l’expérience de navigation commune et du centre personnel",
         "<h2>隐私政策</h2><p>感谢您使用本应用。我们重视并保护您的个人信息，仅在提供账号登录、应用功能和客户服务所必需的范围内处理相关信息。</p><h3>一、信息使用</h3><p>我们会按照法律法规和本协议约定使用您的信息，不会将其用于无关目的。</p><h3>二、您的权利</h3><p>您可以依法查询、更正、删除个人信息，或通过应用内公布的渠道联系我们。</p>": "<h2>Politique de confidentialité</h2><p>Merci d’utiliser cette application. Nous respectons et protégeons vos données personnelles et ne les traitons que dans la mesure nécessaire à la connexion au compte, aux fonctionnalités de l’application et au service client.</p><h3>I. Utilisation des informations</h3><p>Nous utilisons vos informations conformément aux lois applicables et à cette politique, et ne les utilisons pas à des fins étrangères.</p><h3>II. Vos droits</h3><p>Vous pouvez consulter, rectifier ou supprimer vos données personnelles conformément à la loi, ou nous contacter via les canaux publiés dans l’application.</p>",
         "<h2>服务条款</h2><p>欢迎使用本应用。使用本应用前，请您阅读并理解本协议。您开始使用应用服务，即表示同意遵守本协议及相关规则。</p><h3>一、服务使用</h3><p>请您依法、合规并按照页面提示使用各项功能，不得利用本应用从事违法或损害他人权益的活动。</p><h3>二、协议变更</h3><p>我们会根据业务和法律法规变化更新本协议，并在应用内向您展示更新后的内容。</p>": "<h2>Conditions d’utilisation</h2><p>Bienvenue dans cette application. Veuillez lire et comprendre le présent accord et les règles associées avant de l’utiliser. L’utilisation des services de l’application vaut acceptation de ces conditions.</p><h3>I. Utilisation du service</h3><p>Utilisez chaque fonctionnalité légalement et conformément aux indications de la page. Il est interdit d’utiliser cette application pour des activités illégales ou portant atteinte aux droits d’autrui.</p><h3>II. Modification de l’accord</h3><p>Nous pouvons mettre à jour cet accord selon l’évolution de l’activité et de la réglementation, puis afficher la version mise à jour dans l’application.</p>",
@@ -295,7 +295,7 @@ SQL_FIXED_I18NS = {
         "隐私协议": "Politique de confidentialité",
         "服务条款": "Conditions d’utilisation",
         "微信未绑定自动注册": "Inscription automatique des utilisateurs WeChat non liés",
-        "登录显示租户编号": "Afficher le numéro du locataire à la connexion",
+        "启用多租户": "Activer le mode multi-tenant",
         "状态": "Statut",
         "系统配置位置": "Emplacement de la configuration système",
         "系统配置类型": "Type de configuration système",
@@ -345,7 +345,7 @@ SQL_FIXED_I18NS = {
     "es": {
         "Copyright © 2025 - 2030 Admin All Rights Reserved.": "Copyright © 2025 - 2030 Admin. Todos los derechos reservados.",
         "Admin 管理系统": "Sistema de administración Admin",
-        "应用框架示例": "Ejemplo de framework de aplicación",
+        "应用首页": "Ejemplo de framework de aplicación",
         "保留通用导航与个人中心体验": "Mantener la experiencia de navegación común y centro personal",
         "<h2>隐私政策</h2><p>感谢您使用本应用。我们重视并保护您的个人信息，仅在提供账号登录、应用功能和客户服务所必需的范围内处理相关信息。</p><h3>一、信息使用</h3><p>我们会按照法律法规和本协议约定使用您的信息，不会将其用于无关目的。</p><h3>二、您的权利</h3><p>您可以依法查询、更正、删除个人信息，或通过应用内公布的渠道联系我们。</p>": "<h2>Política de privacidad</h2><p>Gracias por utilizar esta aplicación. Valoramos y protegemos tus datos personales y solo los tratamos cuando es necesario para el inicio de sesión, las funciones de la aplicación y la atención al cliente.</p><h3>I. Uso de la información</h3><p>Utilizamos tus datos conforme a la legislación aplicable y a esta política, y no los destinamos a fines ajenos.</p><h3>II. Tus derechos</h3><p>Puedes consultar, corregir o eliminar tus datos personales conforme a la ley, o contactarnos mediante los canales publicados en la aplicación.</p>",
         "<h2>服务条款</h2><p>欢迎使用本应用。使用本应用前，请您阅读并理解本协议。您开始使用应用服务，即表示同意遵守本协议及相关规则。</p><h3>一、服务使用</h3><p>请您依法、合规并按照页面提示使用各项功能，不得利用本应用从事违法或损害他人权益的活动。</p><h3>二、协议变更</h3><p>我们会根据业务和法律法规变化更新本协议，并在应用内向您展示更新后的内容。</p>": "<h2>Términos del servicio</h2><p>Te damos la bienvenida a esta aplicación. Lee y comprende este acuerdo y sus reglas antes de utilizarla. Al usar los servicios de la aplicación aceptas cumplirlos.</p><h3>I. Uso del servicio</h3><p>Utiliza cada función de forma legal y conforme a las indicaciones de la página. No uses esta aplicación para actividades ilegales o que infrinjan los derechos de otras personas.</p><h3>II. Cambios del acuerdo</h3><p>Podemos actualizar este acuerdo según los cambios del negocio y de la legislación, y mostraremos la versión actualizada en la aplicación.</p>",
@@ -361,7 +361,7 @@ SQL_FIXED_I18NS = {
         "隐私协议": "Política de privacidad",
         "服务条款": "Términos del servicio",
         "微信未绑定自动注册": "Registro automático de usuarios de WeChat no vinculados",
-        "登录显示租户编号": "Mostrar el código del inquilino al iniciar sesión",
+        "启用多租户": "Activar el modo multiinquilino",
         "状态": "Estado",
         "系统配置位置": "Ubicación de la configuración del sistema",
         "系统配置类型": "Tipo de configuración del sistema",
@@ -412,7 +412,7 @@ SQL_FIXED_I18NS = {
 
 SQL_MENU_CATEGORIES = {
     "ja": {
-        "首页": "ホーム", "AI助手": "AIアシスタント", "个人信息": "プロフィール", "系统管理": "システム管理",
+        "首页": "ホーム", "AI助手": "AIアシスタント", "个人信息": "プロフィール", "系统管理": "システム管理", "项目管理": "プロジェクト管理",
         "菜单管理": "メニュー管理", "字典管理": "辞書管理", "字典属性": "辞書項目", "字典数据": "辞書データ",
         "系统配置": "システム設定", "定时任务": "スケジュールタスク", "定时任务日志": "スケジュールジョブログ",
         "API管理": "API管理", "区域管理": "地域管理", "系统日志": "システムログ", "升级历史": "アップグレード履歴",
@@ -424,7 +424,7 @@ SQL_MENU_CATEGORIES = {
         "登录": "ログイン", "协议详情": "規約の詳細",
     },
     "ko": {
-        "首页": "홈", "AI助手": "AI 어시스턴트", "个人信息": "개인 정보", "系统管理": "시스템 관리",
+        "首页": "홈", "AI助手": "AI 어시스턴트", "个人信息": "개인 정보", "系统管理": "시스템 관리", "项目管理": "프로젝트 관리",
         "菜单管理": "메뉴 관리", "字典管理": "사전 관리", "字典属性": "사전 항목", "字典数据": "사전 데이터",
         "系统配置": "시스템 설정", "定时任务": "예약 작업", "定时任务日志": "예약 작업 로그", "API管理": "API 관리",
         "区域管理": "지역 관리", "系统日志": "시스템 로그", "升级历史": "업그레이드 기록", "语言管理": "언어 관리",
@@ -436,7 +436,7 @@ SQL_MENU_CATEGORIES = {
         "登录": "로그인", "协议详情": "약관 상세",
     },
     "fr": {
-        "首页": "Accueil", "AI助手": "Assistant IA", "个人信息": "Profil", "系统管理": "Gestion du système",
+        "首页": "Accueil", "AI助手": "Assistant IA", "个人信息": "Profil", "系统管理": "Gestion du système", "项目管理": "Gestion de projets",
         "菜单管理": "Gestion des menus", "字典管理": "Gestion des dictionnaires", "字典属性": "Éléments du dictionnaire",
         "字典数据": "Données du dictionnaire", "系统配置": "Configuration système", "定时任务": "Tâches planifiées",
         "定时任务日志": "Journaux des tâches planifiées", "API管理": "Gestion des API", "区域管理": "Gestion des régions",
@@ -451,7 +451,7 @@ SQL_MENU_CATEGORIES = {
         "登录": "Connexion", "协议详情": "Détails des conditions",
     },
     "es": {
-        "首页": "Inicio", "AI助手": "Asistente de IA", "个人信息": "Perfil", "系统管理": "Gestión del sistema",
+        "首页": "Inicio", "AI助手": "Asistente de IA", "个人信息": "Perfil", "系统管理": "Gestión del sistema", "项目管理": "Gestión de proyectos",
         "菜单管理": "Gestión de menús", "字典管理": "Gestión de diccionarios", "字典属性": "Elementos del diccionario",
         "字典数据": "Datos del diccionario", "系统配置": "Configuración del sistema", "定时任务": "Tareas programadas",
         "定时任务日志": "Registros de tareas programadas", "API管理": "Gestión de API", "区域管理": "Gestión de regiones",
@@ -851,7 +851,7 @@ def generate_json(
 
 def parse_sql_values(line: str) -> list[str | None] | None:
     """解析 INSERT 语句中的值，兼容逗号、SQL 双单引号和反斜杠。"""
-    values_match = re.search(r"VALUES\s*\((.*)\)\s*;\s*$", line)
+    values_match = re.search(r"VALUES\s*\((.*)\)\s*(?:ON CONFLICT DO NOTHING\s*)?;\s*$", line, re.DOTALL)
     if not values_match:
         return None
     values: list[str | None] = []
@@ -892,23 +892,23 @@ def parse_sql_values(line: str) -> list[str | None] | None:
     return values
 
 
-def i18n_record(line: str) -> tuple[int, int, str, str] | None:
-    """读取统一翻译表 INSERT，返回目标类型、资源编号、语言和文本。"""
+def i18n_record(line: str) -> tuple[str, int, str, str] | None:
+    """读取统一翻译表 INSERT，返回目标键、资源编号、语言和文本。"""
     table_match = re.search(r"INSERT IGNORE INTO `([^`]+)`", line)
     values = parse_sql_values(line)
     if not table_match or table_match.group(1) != "base_i18n" or not values or len(values) < 4:
         return None
     try:
-        return int(values[0] or 0), int(values[1] or 0), str(values[2] or ""), str(values[3] or "")
+        return str(values[0] or ""), int(values[1] or 0), str(values[2] or ""), str(values[3] or "")
     except (TypeError, ValueError):
         return None
 
 
-def parse_primary_i18n_sources(default_data: Path) -> dict[tuple[int, int], str]:
-    """从主数据 SQL 提取统一翻译表各目标类型对应的简体中文源文。"""
-    sources: dict[tuple[int, int], str] = {}
+def parse_primary_i18n_sources(default_data: Path) -> dict[tuple[str, int], str]:
+    """从 MySQL 或 PostgreSQL 主数据 SQL 提取翻译目标和简体中文源文。"""
+    sources: dict[tuple[str, int], str] = {}
     for line in default_data.read_text(encoding="utf-8").splitlines():
-        table_match = re.search(r"INSERT IGNORE INTO `([^`]+)`", line)
+        table_match = re.search(r'INSERT(?: IGNORE)? INTO [`"]([^`"]+)[`"]', line)
         values = parse_sql_values(line)
         if not table_match or not values:
             continue
@@ -918,21 +918,27 @@ def parse_primary_i18n_sources(default_data: Path) -> dict[tuple[int, int], str]
         except (TypeError, ValueError):
             continue
         if table == "base_config" and len(values) > 5:
-            sources[(1, resource_id)] = str(values[5] or "")
-            sources[(2, resource_id)] = str(values[2] or "")
+            sources[("base_config.value", resource_id)] = str(values[5] or "")
+            sources[("base_config.name", resource_id)] = str(values[2] or "")
         elif table == "base_dict" and len(values) > 2:
-            sources[(3, resource_id)] = str(values[2] or "")
+            sources[("base_dict.name", resource_id)] = str(values[2] or "")
         elif table == "base_dict_item" and len(values) > 3:
-            sources[(4, resource_id)] = str(values[3] or "")
+            sources[("base_dict_item.label", resource_id)] = str(values[3] or "")
         elif table == "base_menu" and len(values) > 7:
             try:
                 metadata = json.loads(str(values[7] or ""))
             except json.JSONDecodeError:
                 continue
             if isinstance(metadata, dict) and isinstance(metadata.get("title"), str):
-                sources[(5, resource_id)] = metadata["title"]
+                sources[("base_menu.meta.title", resource_id)] = metadata["title"]
         elif table == "base_job" and len(values) > 1:
-            sources[(6, resource_id)] = str(values[1] or "")
+            sources[("base_job.name", resource_id)] = str(values[1] or "")
+        elif table == "base_oauth_provider" and len(values) > 3:
+            sources[("base_oauth_provider.name", resource_id)] = str(values[2] or "")
+            sources[("base_oauth_provider.description", resource_id)] = str(values[3] or "")
+        elif table == "base_message_provider" and len(values) > 3:
+            sources[("base_message_provider.name", resource_id)] = str(values[2] or "")
+            sources[("base_message_provider.description", resource_id)] = str(values[3] or "")
     return sources
 
 
@@ -947,19 +953,19 @@ def replace_i18n(line: str, locale: str, translated: str) -> str:
     record = i18n_record(line)
     if not record:
         return line
-    target_type, target_id, _, _ = record
+    target_key, target_id, _, _ = record
     escaped = translated.replace("\\", "\\\\").replace("'", "\\'")
     return (
-        "INSERT IGNORE INTO `base_i18n` (`target_type`, `target_id`, `locale`, `name`) "
-        f"VALUES ({target_type}, {target_id}, '{locale}', '{escaped}');"
+        "INSERT IGNORE INTO `base_i18n` (`target_key`, `target_id`, `locale`, `name`) "
+        f"VALUES ('{target_key}', {target_id}, '{locale}', '{escaped}');"
     )
 
 
-def load_existing_i18n(path: Path) -> dict[tuple[int, int], str]:
+def load_existing_i18n(path: Path) -> dict[tuple[str, int], str]:
     """读取已有语言 SQL，供增量生成时保留人工译文。"""
     if not path.exists():
         return {}
-    records: dict[tuple[int, int], str] = {}
+    records: dict[tuple[str, int], str] = {}
     for line in path.read_text(encoding="utf-8").splitlines():
         record = i18n_record(line)
         if record and record[3].strip():

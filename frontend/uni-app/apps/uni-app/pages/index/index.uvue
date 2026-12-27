@@ -1,0 +1,12 @@
+<script setup lang="ts">
+import { onShow } from '@dcloudio/uni-app'
+import { t } from '@liujitcn/kratos-uni-app-core'
+import KratosPage from '@manager/uni-app-module/views/pages/ledger/bills/index.uvue'
+
+defineOptions({ inheritAttrs: false })
+onShow(() => uni.setNavigationBarTitle({ title: t('module.ledger.bills.title') }))
+</script>
+
+<template>
+  <KratosPage v-bind="$attrs" />
+</template>

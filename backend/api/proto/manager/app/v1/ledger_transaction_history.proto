@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+package manager.app.v1;
+
+import "google/api/annotations.proto";
+
+// 交易修改历史服务。
+service LedgerTransactionHistoryService {
+  // 查询交易修改历史。
+  rpc ListHistories(ListLedgerTransactionHistoriesRequest) returns (ListLedgerTransactionHistoriesResponse) {
+    option (google.api.http) = {get: "/api/v1/app/ledger/transactions/{transaction_id}/histories"};
+  }
+}
+
+// 查询修改历史请求。
+message ListLedgerTransactionHistoriesRequest {
+  int64 transaction_id = 1; // 交易 ID
+  int32 page_size = 2; // 页大小
+  string page_token = 3; // 游标
+}
+// 查询修改历史响应。
+message ListLedgerTransactionHistoriesResponse {
+  repeated LedgerTransactionHistoryItem items = 1; // 历史
+  string next_page_token = 2; // 下一页
+}
+// 修改历史项。
+message LedgerTransactionHistoryItem {
+  int64 id = 1; // 历史 ID
+  int64 transaction_id = 2; // 交易 ID
+  int32 action = 3; // 动作
+  string before_snapshot = 4; // 修改前
+  string after_snapshot = 5; // 修改后
+  string changed_at = 6; // 修改时间
+  string change_reason = 7; // 原因
+}

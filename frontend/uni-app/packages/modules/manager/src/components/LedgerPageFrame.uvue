@@ -1,0 +1,111 @@
+<script setup lang="ts">
+import KratosNavBar from '@liujitcn/kratos-uni-app-core/components/KratosNavBar.uvue'
+import { useThemeStore } from '@liujitcn/kratos-uni-app-core/stores'
+
+defineProps<{
+  title: string
+  errorMessage?: string
+  back?: boolean
+}>()
+
+const emit = defineEmits<{ back: [] }>()
+const themeStore = useThemeStore()
+</script>
+
+<template>
+  <view class="ledger-page" :class="themeStore.themeClass">
+    <view class="grid-bg" aria-hidden="true"></view>
+
+    <KratosNavBar
+      :title="title"
+      :back="back ?? false"
+      :on-back="back ? () => emit('back') : undefined"
+    >
+      <template #action>
+        <slot name="nav-action" />
+      </template>
+    </KratosNavBar>
+    <slot name="header" />
+
+    <scroll-view class="main" scroll-y :show-scrollbar="false">
+      <view class="main-inner" :class="{ 'main-inner--with-tab': !back }">
+        <view v-if="errorMessage" class="error-banner">{{ errorMessage }}</view>
+        <slot />
+      </view>
+    </scroll-view>
+    <slot name="overlay" />
+  </view>
+</template>
+
+<style lang="scss" scoped>
+.ledger-page {
+  --primary: #039e8c;
+  --primary-deep: #00b3a0;
+  --on-primary: #ffffff;
+  --muted: #5a7083;
+  --dim: #9aabbb;
+  --info: #1a93d8;
+  --warning: #d9880f;
+  --danger: #e0324f;
+  --line: #e3eaf2;
+  --surface: #ffffff;
+  --surface2: #eef4fa;
+  --text: #102232;
+  --radius: 12px;
+  --violet: #5f4fe0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  background: #eef3f8;
+  color: #102232;
+  font-family:
+    -apple-system, 'system-ui', 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+    sans-serif;
+  font-size: 14px;
+}
+
+.grid-bg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(120, 230, 215, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120, 230, 215, 0.05) 1px, transparent 1px);
+  background-size: 30px 30px;
+  /* #ifdef H5 */
+  -webkit-mask: radial-gradient(130% 80% at 50% 0, #000 35%, transparent 85%);
+  mask: radial-gradient(130% 80% at 50% 0, #000 35%, transparent 85%);
+  /* #endif */
+}
+
+.main {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  height: 0;
+}
+
+.main-inner {
+  padding: 0 12px 16px;
+}
+
+.main-inner--with-tab {
+  padding-bottom: calc(61px + env(safe-area-inset-bottom) + 12px);
+}
+
+.error-banner {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #fff4e5;
+  color: #a15c00;
+  font-size: 12px;
+}
+</style>

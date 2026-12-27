@@ -1,0 +1,106 @@
+syntax = "proto3";
+
+package manager.admin.v1;
+
+import "buf/validate/validate.proto";
+import "gnostic/openapi/v3/annotations.proto";
+import "google/api/annotations.proto";
+import "manager/common/v1/common.proto";
+
+// 管理端交易流水查询服务。
+service LedgerTransactionService {
+  // 分页查询交易流水。
+  rpc PageLedgerTransaction(PageLedgerTransactionRequest) returns (PageLedgerTransactionResponse) {
+    option (google.api.http) = {get: "/api/v1/admin/ledger/transactions"};
+  }
+
+  // 查询交易流水详情。
+  rpc GetLedgerTransaction(GetLedgerTransactionRequest) returns (LedgerTransaction) {
+    option (google.api.http) = {get: "/api/v1/admin/ledger/transactions/{id}"};
+  }
+}
+
+// 管理端交易分页查询条件。
+message PageLedgerTransactionRequest {
+  string month = 1 [(gnostic.openapi.v3.property) = {description: "月份，格式为YYYY-MM"}]; // 月份
+  manager.common.v1.LedgerDirection direction = 2 [
+    (gnostic.openapi.v3.property) = {description: "收支方向：枚举【LedgerDirection】"},
+    (buf.validate.field).enum = {defined_only: true}
+  ]; // 收支方向
+  int64 category_id = 3 [
+    (gnostic.openapi.v3.property) = {description: "类目ID"},
+    (buf.validate.field).int64 = {gte: 0}
+  ]; // 类目ID
+  int64 payment_channel_id = 4 [
+    (gnostic.openapi.v3.property) = {description: "支付渠道ID"},
+    (buf.validate.field).int64 = {gte: 0}
+  ]; // 支付渠道ID
+  int64 created_by = 5 [
+    (gnostic.openapi.v3.property) = {description: "交易归属用户ID"},
+    (buf.validate.field).int64 = {gte: 0}
+  ]; // 交易归属用户ID
+  repeated string created_at = 6 [
+    (gnostic.openapi.v3.property) = {description: "交易日期"},
+    (buf.validate.field).repeated = {max_items: 2}
+  ]; // 交易起止日期，格式为 YYYY-MM-DD，包含首尾两天，优先于月份
+  string user_name = 7 [
+    (gnostic.openapi.v3.property) = {description: "用户名"},
+    (buf.validate.field).string = {max_len: 50}
+  ]; // 交易归属用户名，支持模糊查询
+  int64 page_num = 101 [
+    (gnostic.openapi.v3.property) = {
+      description: "页码"
+      default: {number: 1}
+    },
+    (buf.validate.field).int64 = {
+      gte: 1
+      lte: 1000000
+    }
+  ]; // 页码
+  int64 page_size = 102 [
+    (gnostic.openapi.v3.property) = {
+      description: "每页数量"
+      default: {number: 20}
+    },
+    (buf.validate.field).int64 = {
+      gte: 1
+      lte: 100
+    }
+  ]; // 每页数量
+}
+
+// 管理端交易分页响应。
+message PageLedgerTransactionResponse {
+  repeated LedgerTransaction transactions = 1 [(gnostic.openapi.v3.property) = {description: "交易列表"}]; // 交易列表
+  int32 total = 2 [(gnostic.openapi.v3.property) = {description: "总数"}]; // 总数
+}
+
+// 管理端交易详情查询条件。
+message GetLedgerTransactionRequest {
+  int64 id = 1 [
+    (gnostic.openapi.v3.property) = {description: "交易ID"},
+    (buf.validate.field).int64 = {gt: 0}
+  ]; // 交易ID
+}
+
+// 管理端交易流水。
+message LedgerTransaction {
+  int64 id = 1 [(gnostic.openapi.v3.property) = {description: "交易ID"}]; // 交易ID
+  int64 tenant_id = 2 [(gnostic.openapi.v3.property) = {description: "租户ID"}]; // 租户ID
+  int64 created_by = 3 [(gnostic.openapi.v3.property) = {description: "交易归属用户ID"}]; // 交易归属用户ID
+  int64 updated_by = 4 [(gnostic.openapi.v3.property) = {description: "最后修改用户ID"}]; // 最后修改用户ID
+  manager.common.v1.LedgerDirection direction = 5 [
+    (gnostic.openapi.v3.property) = {description: "收支方向：枚举【LedgerDirection】"},
+    (buf.validate.field).enum = {defined_only: true}
+  ]; // 收支方向
+  int64 category_id = 6 [(gnostic.openapi.v3.property) = {description: "类目ID"}]; // 类目ID
+  string category_name = 7 [(gnostic.openapi.v3.property) = {description: "类目名称"}]; // 类目名称
+  string category_icon = 8 [(gnostic.openapi.v3.property) = {description: "类目图标"}]; // 类目图标
+  int64 payment_channel_id = 9 [(gnostic.openapi.v3.property) = {description: "支付渠道ID"}]; // 支付渠道ID
+  string payment_channel_name = 10 [(gnostic.openapi.v3.property) = {description: "支付渠道名称"}]; // 支付渠道名称
+  int64 amount = 11 [(gnostic.openapi.v3.property) = {description: "金额，单位分"}]; // 金额
+  repeated string attachment_paths = 12 [(gnostic.openapi.v3.property) = {description: "附件路径数组"}]; // 附件路径数组
+  string created_at = 13 [(gnostic.openapi.v3.property) = {description: "交易日期"}]; // 交易日期
+  string updated_at = 14 [(gnostic.openapi.v3.property) = {description: "更新时间"}]; // 更新时间
+  string user_name = 15 [(gnostic.openapi.v3.property) = {description: "用户名"}]; // 交易归属用户名
+}

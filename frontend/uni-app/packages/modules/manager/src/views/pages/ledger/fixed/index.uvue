@@ -1,0 +1,701 @@
+<script setup lang="ts">
+import { onShow } from '@dcloudio/uni-app'
+import { t } from '@liujitcn/kratos-uni-app-core'
+import KratosEmpty from '@liujitcn/kratos-uni-app-core/components/KratosEmpty.uvue'
+import { useThemeStore } from '@liujitcn/kratos-uni-app-core/stores'
+import { computed, ref } from 'vue'
+import { defLedgerFixedOccurrenceService } from '../../../../api/manager/app/v1/ledger_fixed_occurrence'
+import { defLedgerFixedRuleService } from '../../../../api/manager/app/v1/ledger_fixed_rule'
+import LedgerIcon from '../../../../components/LedgerIcon.uvue'
+import LedgerItemIcon from '../../../../components/LedgerItemIcon.uvue'
+import LedgerPageFrame from '../../../../components/LedgerPageFrame.uvue'
+import LedgerSkeletonRows from '../../../../components/LedgerSkeletonRows.uvue'
+import LedgerSwipeDelete from '../../../../components/LedgerSwipeDelete.uvue'
+import { useLedgerDelete } from '../../../../composables/useLedgerDelete'
+import type { LedgerCategoryItem } from '../../../../rpc/manager/app/v1/ledger_category'
+import type { LedgerFixedOccurrenceItem } from '../../../../rpc/manager/app/v1/ledger_fixed_occurrence'
+import {
+  LedgerFixedRuleAction,
+  type LedgerFixedRuleItem,
+} from '../../../../rpc/manager/app/v1/ledger_fixed_rule'
+import type { LedgerPaymentChannelItem } from '../../../../rpc/manager/app/v1/ledger_payment_channel'
+import { LedgerFixedOccurrenceStatus } from '../../../../rpc/manager/common/v1/common'
+import { dateKey, localDateKey, money } from '../../../../utils/ledger'
+import {
+  listFixedRules,
+  listLedgerCategories,
+  listLedgerChannels,
+} from '../../../../utils/ledger-data'
+import { goBackLedgerSettings } from '../../../../utils/ledger-navigation'
+import FixedRuleSheet from './components/FixedRuleSheet.uvue'
+
+const themeStore = useThemeStore()
+const { openedId, deleting, confirmDelete } = useLedgerDelete()
+const tabs = [
+  { value: 'rules', key: 'module.ledger.fixed.rules' },
+  { value: 'records', key: 'module.ledger.fixed.records' },
+] as const
+const tab = ref<'rules' | 'records'>('rules')
+const rules = ref<LedgerFixedRuleItem[]>()
+const categories = ref<LedgerCategoryItem[]>([])
+const channels = ref<LedgerPaymentChannelItem[]>([])
+const loadingRules = ref(true)
+let ruleRequestSeq = 0
+const rulesError = ref('')
+const editingRule = ref<LedgerFixedRuleItem>()
+const showSheet = ref(false)
+const togglingId = ref(0)
+const openingRule = ref(false)
+const ruleBusy = computed(
+  () => loadingRules.value || openingRule.value || !!togglingId.value || deleting.value,
+)
+const processingId = ref(0)
+const pending = LedgerFixedOccurrenceStatus.LEDGER_FIXED_OCCURRENCE_STATUS_PENDING
+const activeCount = computed(() => rules.value?.filter((rule) => rule.enabled).length ?? 0)
+const categoriesById = computed(() => new Map(categories.value.map((item) => [item.id, item])))
+
+const records = ref<LedgerFixedOccurrenceItem[]>()
+const nextToken = ref('')
+const loadingRecords = ref(false)
+const recordsError = ref('')
+const recordStatuses: Record<number, { key: string; className?: string }> = {
+  [LedgerFixedOccurrenceStatus.LEDGER_FIXED_OCCURRENCE_STATUS_PENDING]: {
+    key: 'module.ledger.fixed.pending',
+    className: 'fixed-pending',
+  },
+  [LedgerFixedOccurrenceStatus.LEDGER_FIXED_OCCURRENCE_STATUS_CONFIRMED]: {
+    key: 'module.ledger.fixed.confirmed',
+    className: 'fixed-accent',
+  },
+  [LedgerFixedOccurrenceStatus.LEDGER_FIXED_OCCURRENCE_STATUS_AUTO_BOOKED]: {
+    key: 'module.ledger.fixed.booked',
+    className: 'fixed-accent',
+  },
+  [LedgerFixedOccurrenceStatus.LEDGER_FIXED_OCCURRENCE_STATUS_SKIPPED]: {
+    key: 'module.ledger.fixed.skipped',
+  },
+  [LedgerFixedOccurrenceStatus.LEDGER_FIXED_OCCURRENCE_STATUS_FAILED]: {
+    key: 'module.ledger.fixed.failed',
+    className: 'fixed-error',
+  },
+}
+
+onShow(() => {
+  openedId.value = 0
+  void loadRules()
+  if (tab.value === 'records') void loadRecords()
+})
+
+/** 切换到生成记录时独立加载，避免记录请求影响规则管理。 */
+function changeTab(value: 'rules' | 'records') {
+  if (tab.value === value || deleting.value) return
+  openedId.value = 0
+  tab.value = value
+  if (value === 'records') void loadRecords()
+}
+
+/** 加载全部规则及表单所需的类目和支付渠道。 */
+async function loadRules() {
+  const seq = ++ruleRequestSeq
+  loadingRules.value = true
+  rulesError.value = ''
+  try {
+    const [items, categoryItems, channelItems] = await Promise.all([
+      listFixedRules(),
+      listLedgerCategories(),
+      listLedgerChannels(),
+    ])
+    if (seq !== ruleRequestSeq) return
+    rules.value = items
+    categories.value = categoryItems
+    channels.value = channelItems
+  } catch (error) {
+    if (seq !== ruleRequestSeq) return
+    rulesError.value = error instanceof Error ? error.message : t('common.message.request_error')
+  } finally {
+    if (seq === ruleRequestSeq) loadingRules.value = false
+  }
+}
+
+/** 分页读取生成记录，加载下一页失败时保留已展示的记录。 */
+async function loadRecords(token = '') {
+  if (loadingRecords.value || processingId.value) return
+  loadingRecords.value = true
+  recordsError.value = ''
+  if (!token) nextToken.value = ''
+  try {
+    const result = await defLedgerFixedOccurrenceService.ListOccurrences({
+      status: 0,
+      start_date: '',
+      end_date: '',
+      page_size: 10,
+      page_token: token,
+    })
+    if (token && records.value) records.value.push(...(result.items ?? []))
+    else records.value = result.items ?? []
+    nextToken.value = result.next_page_token ?? ''
+  } catch (error) {
+    recordsError.value = error instanceof Error ? error.message : t('common.message.request_error')
+  } finally {
+    loadingRecords.value = false
+  }
+}
+
+/** 新增时使用空表单，编辑时按 ID 加载最新规则。 */
+async function openRule(rule?: LedgerFixedRuleItem) {
+  if (ruleBusy.value) return
+  openedId.value = 0
+  openingRule.value = true
+  try {
+    if (rule) {
+      const result = await defLedgerFixedRuleService.GetRule({ rule_id: rule.id })
+      if (tab.value !== 'rules') return
+      if (!result.rule) throw new Error(t('common.message.request_error'))
+      editingRule.value = result.rule
+    } else {
+      editingRule.value = undefined
+    }
+    showSheet.value = true
+  } catch (error) {
+    uni.showToast({
+      title: error instanceof Error ? error.message : t('common.message.request_error'),
+      icon: 'none',
+    })
+  } finally {
+    openingRule.value = false
+  }
+}
+
+/** 仅允许已到期的固定支出入账，二次确认后按服务端结果更新当前行。 */
+async function processRecord(record: LedgerFixedOccurrenceItem, action: 'confirm' | 'skip') {
+  if (loadingRecords.value || processingId.value || record.status !== pending) return
+  const confirm = action === 'confirm'
+  if (confirm && dateKey(record.occurrence_on) > localDateKey()) {
+    uni.showToast({ title: t('module.ledger.entry.date_invalid'), icon: 'none' })
+    return
+  }
+  processingId.value = record.id
+  try {
+    const decision = await uni.showModal({
+      title: t(confirm ? 'module.ledger.fixed.book' : 'module.ledger.fixed.skip'),
+      content: t(confirm ? 'module.ledger.fixed.book_prompt' : 'module.ledger.fixed.skip_prompt', {
+        date: dateKey(record.occurrence_on),
+        name: record.rule_name,
+        amount: money(record.amount),
+      }),
+    })
+    if (!decision.confirm) return
+    const request = { occurrence_id: record.id, request_id: action + '-' + record.id }
+    if (confirm) {
+      const result = await defLedgerFixedOccurrenceService.ConfirmOccurrence(request)
+      record.status = result.status
+      record.transaction_id = result.transaction_id
+      record.amount = result.amount
+    } else {
+      const result = await defLedgerFixedOccurrenceService.SkipOccurrence(request)
+      record.status = result.status
+    }
+  } catch (error) {
+    uni.showToast({
+      title: error instanceof Error ? error.message : t('common.message.request_error'),
+      icon: 'none',
+    })
+  } finally {
+    processingId.value = 0
+  }
+}
+
+/** 保存后刷新规则列表，保持在规则页。 */
+function onSaved() {
+  showSheet.value = false
+  void loadRules()
+}
+
+/** 删除规则后保留生成记录，切换到记录页时重新加载处理结果。 */
+async function deleteRule(rule: LedgerFixedRuleItem) {
+  if (ruleBusy.value) return
+  const deleted = await confirmDelete(
+    t('module.ledger.fixed.delete_confirm', { name: rule.name }),
+    () => defLedgerFixedRuleService.DeleteRule({ rule_id: rule.id }),
+  )
+  if (!deleted) return
+  ruleRequestSeq++
+  loadingRules.value = false
+  rules.value = rules.value?.filter((item) => item.id !== rule.id)
+  records.value = undefined
+}
+
+/** 等待服务端确认后更新开关，暂停的规则保留在原位。 */
+async function toggleRule(rule: LedgerFixedRuleItem) {
+  if (ruleBusy.value) return
+  togglingId.value = rule.id
+  try {
+    const result = await defLedgerFixedRuleService.SetRuleStatus({
+      rule_id: rule.id,
+      enabled: !rule.enabled,
+    })
+    rule.enabled = Boolean(result.enabled)
+    uni.showToast({
+      title: t(rule.enabled ? 'module.ledger.fixed.resumed' : 'module.ledger.fixed.paused'),
+      icon: 'none',
+    })
+  } catch (error) {
+    uni.showToast({
+      title: error instanceof Error ? error.message : t('common.message.request_error'),
+      icon: 'none',
+    })
+  } finally {
+    togglingId.value = 0
+  }
+}
+</script>
+
+<template>
+  <LedgerPageFrame
+    class="fixed-page"
+    :title="t('module.ledger.mine.fixed')"
+    :error-message="tab === 'rules' ? rulesError : recordsError"
+    back
+    @back="goBackLedgerSettings"
+  >
+    <template #header>
+      <view class="k-pills fixed-tabs">
+        <button
+          v-for="item in tabs"
+          :key="item.value"
+          class="k-pills__item fixed-tab"
+          :class="{ 'k-pills__item--on': tab === item.value }"
+          :aria-pressed="tab === item.value"
+          hover-class="none"
+          @tap="changeTab(item.value)"
+        >
+          {{ t(item.key) }}
+        </button>
+      </view>
+    </template>
+    <view v-if="tab === 'rules'" class="fixed-content">
+      <button v-if="rulesError" class="fixed-link" @tap="loadRules()">
+        {{ t('module.ledger.fixed.retry') }}
+      </button>
+      <view v-if="loadingRules && !rules" role="status" :aria-label="t('core.status.loading')">
+        <view class="fixed-toolbar skeleton-heading" aria-hidden="true">
+          <view class="skeleton skeleton-label" />
+          <view class="skeleton skeleton-label" />
+        </view>
+        <view v-for="row in 3" :key="row" class="k-glass rule-card" aria-hidden="true">
+          <view class="rule-details">
+            <view class="skeleton rule-icon" />
+            <view class="fixed-copy">
+              <view class="skeleton skeleton-label" />
+              <view class="skeleton skeleton-number" />
+            </view>
+            <view class="skeleton skeleton-label" />
+          </view>
+          <view class="rule-controls skeleton-heading">
+            <view class="skeleton skeleton-label" />
+            <view class="skeleton rule-switch" />
+          </view>
+        </view>
+      </view>
+      <template v-else-if="rules?.length">
+        <view class="fixed-toolbar">
+          <text class="fixed-meta">
+            {{
+              t('module.ledger.fixed.counts', {
+                active: activeCount,
+                paused: rules.length - activeCount,
+              })
+            }}
+          </text>
+          <button
+            class="fixed-add"
+            hover-class="fixed-pressed"
+            :disabled="ruleBusy"
+            @tap="openRule()"
+          >
+            <LedgerIcon name="plus" :size="16" :color="themeStore.colors.onPrimary" />
+            <text>{{ t('module.ledger.fixed.add') }}</text>
+          </button>
+        </view>
+        <view v-for="rule in rules" :key="rule.id" class="k-glass rule-card">
+          <LedgerSwipeDelete
+            v-model="openedId"
+            :item-id="rule.id"
+            :disabled="ruleBusy"
+            @delete="deleteRule(rule)"
+          >
+            <view
+              class="rule-details"
+              role="button"
+              :aria-label="t('module.ledger.fixed.edit_named', { name: rule.name })"
+              hover-class="fixed-pressed"
+              @tap="openRule(rule)"
+            >
+              <view class="rule-icon" :class="{ 'rule-icon--paused': !rule.enabled }">
+                <LedgerItemIcon
+                  :item="categoriesById.get(rule.category_id) || { name: rule.category_name }"
+                  :size="20"
+                  :color="rule.enabled ? themeStore.colors.primary : themeStore.colors.textMuted"
+                />
+              </view>
+              <view class="fixed-copy">
+                <text class="fixed-name">{{ rule.name }}</text>
+                <text class="fixed-meta">
+                  {{ rule.category_name }} ·
+                  {{ rule.payment_channel_name || t('module.ledger.fixed.cash') }}
+                </text>
+              </view>
+              <view class="fixed-values">
+                <text class="fixed-money">{{ money(rule.amount) }}</text>
+                <text class="fixed-meta">{{ rule.rule_text }}</text>
+              </view>
+              <LedgerIcon name="chevron" :size="15" :color="themeStore.colors.textMuted" />
+            </view>
+            <view class="rule-controls">
+              <text class="fixed-meta rule-next">
+                {{
+                  rule.enabled
+                    ? t('module.ledger.fixed.next', { date: dateKey(rule.next_occurrence_on) })
+                    : t('module.ledger.fixed.paused')
+                }}
+              </text>
+              <text
+                class="fixed-meta"
+                :class="{
+                  'fixed-accent':
+                    rule.enabled &&
+                    rule.action === LedgerFixedRuleAction.LEDGER_FIXED_RULE_ACTION_AUTO,
+                }"
+              >
+                {{
+                  t(
+                    rule.action === LedgerFixedRuleAction.LEDGER_FIXED_RULE_ACTION_AUTO
+                      ? 'module.ledger.fixed.auto'
+                      : 'module.ledger.fixed.confirm',
+                  )
+                }}
+              </text>
+              <button
+                class="rule-toggle"
+                role="switch"
+                :aria-checked="rule.enabled"
+                :aria-label="
+                  t(
+                    rule.enabled
+                      ? 'module.ledger.fixed.pause_named'
+                      : 'module.ledger.fixed.resume_named',
+                    { name: rule.name },
+                  )
+                "
+                :disabled="ruleBusy"
+                hover-class="none"
+                @tap="toggleRule(rule)"
+              >
+                <view class="rule-switch" :class="{ 'rule-switch--on': rule.enabled }">
+                  <view class="rule-knob"></view>
+                </view>
+              </button>
+            </view>
+          </LedgerSwipeDelete>
+        </view>
+      </template>
+      <KratosEmpty
+        v-else-if="rules"
+        icon="calendar"
+        :title="t('module.ledger.fixed.empty')"
+        :description="t('module.ledger.fixed.empty_hint')"
+      >
+        <button
+          class="fixed-add fixed-add--first"
+          hover-class="fixed-pressed"
+          :disabled="ruleBusy"
+          @tap="openRule()"
+        >
+          <LedgerIcon name="plus" :size="17" :color="themeStore.colors.onPrimary" />
+          <text>{{ t('module.ledger.fixed.add_first') }}</text>
+        </button>
+      </KratosEmpty>
+    </view>
+    <view v-else class="fixed-content">
+      <view v-if="loadingRecords && !records" class="k-glass records">
+        <LedgerSkeletonRows :row-height="74" />
+      </view>
+      <view v-else-if="records?.length" class="k-glass records">
+        <view v-for="record in records" :key="record.id" class="record-row">
+          <view class="fixed-copy">
+            <text class="fixed-name">{{ record.rule_name }}</text>
+            <text class="fixed-meta">{{ dateKey(record.occurrence_on) }}</text>
+            <text v-if="record.error_message" class="fixed-meta fixed-error">{{
+              record.error_message
+            }}</text>
+          </view>
+          <view class="fixed-values">
+            <text class="fixed-money">{{ money(record.amount) }}</text>
+            <text class="fixed-meta" :class="recordStatuses[record.status]?.className">
+              {{ t(recordStatuses[record.status]?.key || 'module.ledger.fixed.unknown') }}
+            </text>
+          </view>
+          <view v-if="record.status === pending" class="record-actions">
+            <button
+              class="fixed-link"
+              :disabled="loadingRecords || !!processingId"
+              @tap="processRecord(record, 'skip')"
+            >
+              {{ t('module.ledger.fixed.skip') }}
+            </button>
+            <button
+              class="fixed-add"
+              :disabled="loadingRecords || !!processingId"
+              @tap="processRecord(record, 'confirm')"
+            >
+              {{ t('module.ledger.fixed.book') }}
+            </button>
+          </view>
+        </view>
+      </view>
+      <KratosEmpty
+        v-else-if="records"
+        icon="list"
+        :title="t('module.ledger.fixed.records_empty')"
+      />
+      <text v-if="loadingRecords && nextToken" class="fixed-message">{{ t('core.status.loading') }}</text>
+      <button
+        v-else-if="recordsError || nextToken"
+        class="fixed-link"
+        @tap="loadRecords(nextToken)"
+      >
+        {{ t(recordsError ? 'module.ledger.fixed.retry' : 'module.ledger.fixed.more') }}
+      </button>
+    </view>
+    <template #overlay>
+      <FixedRuleSheet
+        v-if="showSheet"
+        :rule="editingRule"
+        :categories="categories"
+        :channels="channels"
+        @close="showSheet = false"
+        @saved="onSaved"
+      />
+    </template>
+  </LedgerPageFrame>
+</template>
+
+<style lang="scss" scoped>
+@use '../../../../styles/ledger-skeleton';
+
+.rule-icon.skeleton,
+.rule-switch.skeleton {
+  background: var(--kratos-color-text-muted);
+}
+.rule-controls.skeleton-heading {
+  height: 45px;
+}
+.rule-details .fixed-copy {
+  min-height: 43px;
+}
+
+.fixed-page {
+  background: var(--kratos-bg-gradient);
+}
+.fixed-tabs {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  margin: 4px 12px 12px;
+}
+.fixed-tab {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 6px;
+  line-height: 1.3;
+  font-size: 14px;
+  background: transparent;
+}
+.fixed-tab::after,
+.rule-toggle::after,
+.fixed-link::after {
+  border: 0;
+}
+.fixed-tab.k-pills__item--on {
+  background: var(--kratos-color-primary);
+}
+.fixed-content {
+  padding-bottom: var(--kratos-tab-bar-space);
+}
+.fixed-toolbar,
+.fixed-add,
+.rule-details,
+.rule-controls,
+.rule-toggle,
+.record-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+.fixed-toolbar {
+  justify-content: space-between;
+  margin: 0 2px 10px;
+}
+.fixed-add {
+  flex-shrink: 0;
+  gap: 4px;
+  margin: 0;
+  padding: 0 13px;
+  border-radius: 8px;
+  background: var(--kratos-color-primary);
+  color: var(--kratos-color-on-primary);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 38px;
+}
+.fixed-add--first {
+  margin-top: 20px;
+  line-height: 44px;
+}
+.fixed-pressed {
+  opacity: 0.75;
+}
+.rule-card {
+  overflow: hidden;
+  margin-bottom: 10px;
+  border-radius: 12px;
+}
+.rule-details {
+  padding: 14px 12px 12px 14px;
+}
+.rule-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--kratos-color-primary-soft);
+}
+.rule-icon--paused {
+  background: var(--kratos-color-surface-2);
+}
+.fixed-copy,
+.fixed-values {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.fixed-copy,
+.rule-next {
+  flex: 1;
+}
+.fixed-values {
+  align-items: flex-end;
+  max-width: 48%;
+  text-align: right;
+}
+.fixed-name,
+.fixed-money,
+.fixed-meta {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fixed-name,
+.fixed-money {
+  color: var(--kratos-color-text);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 21px;
+}
+.fixed-money {
+  font-size: 16px;
+  font-weight: 700;
+}
+.fixed-meta {
+  color: var(--kratos-color-text-muted);
+  font-size: 12px;
+  line-height: 18px;
+}
+.rule-controls {
+  margin: 0 14px;
+  border-top: 1px solid var(--kratos-color-border);
+}
+.rule-toggle {
+  justify-content: flex-end;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+}
+.rule-switch {
+  width: 38px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--kratos-color-text-dim);
+}
+.rule-knob {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform 0.15s;
+}
+.rule-switch--on {
+  background: var(--kratos-color-primary);
+}
+.rule-switch--on .rule-knob {
+  transform: translateX(16px);
+}
+.records {
+  padding: 0 16px;
+}
+.record-actions {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+}
+.record-actions .fixed-link {
+  margin: 0;
+  padding: 10px 0;
+}
+.record-row {
+  flex-wrap: wrap;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--kratos-color-border);
+}
+.record-row:last-child {
+  border-bottom: 0;
+}
+.fixed-accent {
+  color: var(--kratos-color-primary);
+}
+.fixed-pending {
+  color: var(--kratos-color-warning);
+}
+.fixed-error {
+  color: var(--kratos-color-danger);
+}
+.fixed-message,
+.fixed-link {
+  display: block;
+  padding: 18px 0;
+  background: transparent;
+  text-align: center;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--kratos-color-text-muted);
+}
+.fixed-link {
+  color: var(--kratos-color-primary);
+}
+</style>

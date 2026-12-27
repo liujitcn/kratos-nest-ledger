@@ -1,0 +1,65 @@
+syntax = "proto3";
+
+package manager.app.v1;
+
+import "google/api/annotations.proto";
+
+// 类目迁移服务。
+service LedgerCategoryMigrationService {
+  // 创建类目迁移批次。
+  rpc CreateMigration(CreateLedgerCategoryMigrationRequest) returns (CreateLedgerCategoryMigrationResponse) {
+    option (google.api.http) = {post: "/api/v1/app/ledger/category-migrations" body: "migration"};
+  }
+  // 查询类目迁移批次。
+  rpc GetMigration(GetLedgerCategoryMigrationRequest) returns (GetLedgerCategoryMigrationResponse) {
+    option (google.api.http) = {get: "/api/v1/app/ledger/category-migrations/{migration_id}"};
+  }
+}
+
+// 类目迁移范围。
+enum LedgerCategoryMigrationMode {
+  LEDGER_CATEGORY_MIGRATION_MODE_UNSPECIFIED = 0;
+  LEDGER_CATEGORY_MIGRATION_MODE_ALL = 1; // 全部
+  LEDGER_CATEGORY_MIGRATION_MODE_SELECTED = 2; // 选中
+}
+
+// 创建迁移请求。
+message CreateLedgerCategoryMigrationRequest {
+  LedgerCategoryMigrationData migration = 1; // 迁移数据
+}
+// 创建迁移数据。
+message LedgerCategoryMigrationData {
+  int64 source_category_id = 1; // 源类目
+  int64 target_category_id = 2; // 目标类目
+  LedgerCategoryMigrationMode mode = 3; // 范围
+  repeated int64 transaction_ids = 4; // 选中交易
+  string request_id = 5; // 幂等键
+}
+// 创建迁移响应。
+message CreateLedgerCategoryMigrationResponse {
+  int64 migration_id = 1; // 批次 ID
+  int32 status = 2; // 状态
+  int32 total_count = 3; // 总数
+  int32 success_count = 4; // 成功数
+  int32 failed_count = 5; // 失败数
+}
+// 查询迁移请求。
+message GetLedgerCategoryMigrationRequest { int64 migration_id = 1; }
+// 查询迁移响应。
+message GetLedgerCategoryMigrationResponse {
+  int64 migration_id = 1; // 批次 ID
+  int64 source_category_id = 2; // 源类目
+  int64 target_category_id = 3; // 目标类目
+  int32 mode = 4; // 范围
+  int32 status = 5; // 状态
+  int32 total_count = 6; // 总数
+  int32 success_count = 7; // 成功数
+  int32 failed_count = 8; // 失败数
+  repeated LedgerCategoryMigrationItemResult items = 9; // 明细
+}
+// 迁移明细结果。
+message LedgerCategoryMigrationItemResult {
+  int64 transaction_id = 1; // 交易 ID
+  int32 status = 2; // 状态
+  string error_message = 3; // 错误
+}

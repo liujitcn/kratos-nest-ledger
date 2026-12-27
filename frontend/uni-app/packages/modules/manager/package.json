@@ -1,6 +1,9 @@
 {
   "dependencies": {
-    "@liujitcn/kratos-uni-app-core": "^0.1.38"
+    "@liujitcn/kratos-uni-app-core": "^0.1.44",
+    "@liujitcn/kratos-uni-app-system": "^0.1.44",
+    "jsqr": "^1.4.0",
+    "qrcode-generator": "^2.0.4"
   },
   "description": "Local Kratos uni-app module for manager.",
   "exports": {

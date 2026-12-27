@@ -1,0 +1,107 @@
+<script setup lang="ts">
+import { t } from '@liujitcn/kratos-uni-app-core'
+import { computed } from 'vue'
+import { offsetLedgerMonth } from '../utils/ledger'
+import LedgerDatePicker from './LedgerDatePicker.uvue'
+import LedgerIcon from './LedgerIcon.uvue'
+
+const props = defineProps<{
+  month: string
+  today: string
+}>()
+
+const emit = defineEmits<{ changeMonth: [month: string] }>()
+const atCurrentMonth = computed(() => props.month >= props.today.slice(0, 7))
+
+/** 按当前语言显示导航栏月份。 */
+const monthLabel = computed(() => {
+  const [year, value] = props.month.split('-')
+  return t('module.ledger.month.label', { year, month: Number(value) })
+})
+</script>
+
+<template>
+  <view class="month-toolbar">
+    <button
+      class="month-step"
+      hover-class="month-pressed"
+      :aria-label="t('module.ledger.month.previous')"
+      @tap="emit('changeMonth', offsetLedgerMonth(month, -1))"
+    >
+      <LedgerIcon name="left" :size="15" />
+    </button>
+    <LedgerDatePicker
+      fields="month"
+      :value="month"
+      :end="today"
+      @change="emit('changeMonth', $event.slice(0, 7))"
+    >
+      <view
+        class="month-select"
+        hover-class="month-pressed"
+        role="button"
+        :aria-label="t('module.ledger.month.choose', { month: monthLabel })"
+      >
+        <text class="month-select-text">{{ monthLabel }}</text>
+      </view>
+    </LedgerDatePicker>
+    <button
+      class="month-step"
+      hover-class="month-pressed"
+      :aria-label="t('module.ledger.month.next')"
+      :disabled="atCurrentMonth"
+      :aria-disabled="atCurrentMonth"
+      @tap="emit('changeMonth', offsetLedgerMonth(month, 1))"
+    >
+      <LedgerIcon name="right" :size="15" />
+    </button>
+  </view>
+</template>
+
+<style lang="scss" scoped>
+.month-toolbar,
+.month-step,
+.month-select {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+}
+
+.month-toolbar {
+  margin-left: auto;
+  /* #ifdef MP-WEIXIN */
+  margin-left: 0;
+  /* #endif */
+}
+
+.month-step,
+.month-step[disabled] {
+  width: 8vw;
+  max-width: 36px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.month-step[disabled] {
+  opacity: 0.35;
+}
+
+.month-step::after {
+  border: 0;
+}
+
+.month-pressed {
+  opacity: 0.6;
+}
+
+.month-select-text {
+  color: var(--kratos-color-primary);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+</style>

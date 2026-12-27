@@ -90,3 +90,4 @@ prototypes/
 
 __pycache__/
 *.pyc
+/e2e-evidence/

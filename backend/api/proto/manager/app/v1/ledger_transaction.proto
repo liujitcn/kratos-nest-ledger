@@ -1,0 +1,123 @@
+syntax = "proto3";
+
+package manager.app.v1;
+
+import "gnostic/openapi/v3/annotations.proto";
+import "google/api/annotations.proto";
+
+// 移动端交易流水服务。
+service LedgerTransactionService {
+  // 查询交易列表。
+  rpc ListTransactions(ListLedgerTransactionsRequest) returns (ListLedgerTransactionsResponse) {
+    option (google.api.http) = {get: "/api/v1/app/ledger/transactions"};
+  }
+  // 查询交易详情。
+  rpc GetTransaction(GetLedgerTransactionRequest) returns (GetLedgerTransactionResponse) {
+    option (google.api.http) = {get: "/api/v1/app/ledger/transactions/{transaction_id}"};
+  }
+  // 创建交易。
+  rpc CreateTransaction(CreateLedgerTransactionRequest) returns (CreateLedgerTransactionResponse) {
+    option (google.api.http) = {post: "/api/v1/app/ledger/transactions" body: "transaction"};
+  }
+  // 更新交易。
+  rpc UpdateTransaction(UpdateLedgerTransactionRequest) returns (UpdateLedgerTransactionResponse) {
+    option (google.api.http) = {put: "/api/v1/app/ledger/transactions/{transaction_id}" body: "transaction"};
+  }
+  // 删除交易。
+  rpc DeleteTransaction(DeleteLedgerTransactionRequest) returns (DeleteLedgerTransactionResponse) {
+    option (google.api.http) = {delete: "/api/v1/app/ledger/transactions/{transaction_id}"};
+  }
+}
+
+// 交易查询范围。
+enum LedgerTransactionScope {
+  LEDGER_TRANSACTION_SCOPE_UNSPECIFIED = 0;
+  LEDGER_TRANSACTION_SCOPE_PERSONAL = 1; // 个人账
+  LEDGER_TRANSACTION_SCOPE_FAMILY = 2; // 家庭账
+}
+// 交易方向。
+enum LedgerTransactionDirection {
+  LEDGER_TRANSACTION_DIRECTION_UNSPECIFIED = 0;
+  LEDGER_TRANSACTION_DIRECTION_EXPENSE = 1; // 支出
+  LEDGER_TRANSACTION_DIRECTION_INCOME = 2; // 收入
+}
+// 交易列表请求。
+message ListLedgerTransactionsRequest {
+  LedgerTransactionScope scope = 1; // 范围
+  string month = 2; // 月份
+  string start_date = 3; // 起始日期
+  string end_date = 4; // 结束日期
+  LedgerTransactionDirection direction = 5; // 方向
+  int64 category_id = 6; // 类目
+  int32 page_size = 7; // 页大小
+  string page_token = 8; // 游标
+}
+// 交易列表响应。
+message ListLedgerTransactionsResponse {
+  repeated LedgerTransactionListItem items = 1; // 列表
+  string next_page_token = 2; // 下一页
+  int32 total = 3; // 总数
+}
+// 交易列表项。
+message LedgerTransactionListItem {
+  int64 id = 1; // 交易 ID
+  LedgerTransactionDirection direction = 2; // 方向
+  int64 category_id = 3; // 类目 ID
+  string category_name = 4; // 类目名称
+  string category_icon = 5; // 类目图标
+  int64 payment_channel_id = 6; // 支付渠道 ID
+  string payment_channel_name = 7; // 支付渠道名称
+  int64 amount = 8; // 金额，单位分
+  string occurred_at = 9; // 发生时间
+  string owner_name = 10; // 归属人
+  bool editable = 11; // 是否可编辑
+  bool has_attachment = 12; // 是否有附件
+  int64 family_member_id = 13 [(gnostic.openapi.v3.property) = {description: "家庭流水归属人的成员关系 ID"}]; // 家庭流水归属人的成员关系 ID
+}
+// 交易详情请求。
+message GetLedgerTransactionRequest { int64 transaction_id = 1; }
+// 交易详情响应。
+message GetLedgerTransactionResponse {
+  int64 id = 1; // 交易 ID
+  LedgerTransactionDirection direction = 2; // 方向
+  int64 category_id = 3; // 类目 ID
+  string category_name = 4; // 类目名称
+  string category_icon = 5; // 类目图标
+  int64 payment_channel_id = 6; // 支付渠道 ID
+  string payment_channel_name = 7; // 支付渠道名称
+  int64 amount = 8; // 金额，单位分
+  string occurred_at = 9; // 发生时间
+  repeated string attachment_paths = 10; // 附件路径
+  string owner_name = 11; // 归属人
+  bool editable = 12; // 是否可编辑
+  string created_at = 13; // 创建时间
+  string updated_at = 14; // 更新时间
+}
+// 创建交易请求。
+message CreateLedgerTransactionRequest { LedgerTransactionData transaction = 1; }
+// 交易写入数据。
+message LedgerTransactionData {
+  LedgerTransactionDirection direction = 1; // 方向
+  int64 category_id = 2; // 类目
+  int64 payment_channel_id = 3; // 支付渠道
+  int64 amount = 4; // 金额，单位分
+  string occurred_at = 5; // 发生时间
+  repeated string attachment_paths = 6; // 附件
+}
+// 创建交易响应。
+message CreateLedgerTransactionResponse { LedgerTransactionListItem transaction = 1; }
+// 更新交易请求。
+message UpdateLedgerTransactionRequest {
+  int64 transaction_id = 1; // 交易 ID
+  LedgerTransactionData transaction = 2; // 交易数据
+  string change_reason = 3; // 修改原因
+}
+// 更新交易响应。
+message UpdateLedgerTransactionResponse { LedgerTransactionListItem transaction = 1; }
+// 删除交易请求。
+message DeleteLedgerTransactionRequest { int64 transaction_id = 1; }
+// 删除交易响应。
+message DeleteLedgerTransactionResponse {
+  int64 transaction_id = 1; // 交易 ID
+  bool deleted = 2; // 是否删除
+}

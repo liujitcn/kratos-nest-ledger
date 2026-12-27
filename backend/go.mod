@@ -6,11 +6,18 @@ go 1.27.3
 replace modernc.org/libc v1.83.0 => modernc.org/libc v1.22.6
 
 require (
+	buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go v1.36.12-20261204210525-474a40234d2e.2
+	github.com/cloudwego/eino v0.9.23
 	github.com/go-kratos/kratos/v3 v3.0.0
+	github.com/go-sql-driver/mysql v1.11.0
+	github.com/google/gnostic v0.7.1
 	github.com/google/wire v0.7.0
-	github.com/liujitcn/kratos-admin/backend v0.1.38
+	github.com/liujitcn/gorm-kit v0.0.42
+	github.com/liujitcn/kratos-admin/backend v0.1.44
 	github.com/liujitcn/kratos-core v0.0.58
 	github.com/liujitcn/kratos-kit/api v0.0.44
+	github.com/liujitcn/kratos-kit/auth v0.0.37
+	github.com/liujitcn/kratos-kit/auth/authn v0.0.29
 	github.com/liujitcn/kratos-kit/bootstrap v0.0.42
 	github.com/liujitcn/kratos-kit/cache v0.0.31
 	github.com/liujitcn/kratos-kit/database/gorm v0.0.61
@@ -20,14 +27,23 @@ require (
 	github.com/liujitcn/kratos-kit/oss v0.0.27
 	github.com/liujitcn/kratos-kit/pprof v0.0.22
 	github.com/liujitcn/kratos-kit/queue v0.0.40
+	github.com/liujitcn/kratos-kit/redact v0.0.21
 	github.com/liujitcn/kratos-kit/registry/consul v0.0.14
 	github.com/liujitcn/kratos-kit/translator v0.0.14
 	github.com/liujitcn/kratos-kit/transport/mcp v0.0.23
+	github.com/mark3labs/mcp-go v1.8.0
+	google.golang.org/genproto/googleapis/api v0.0.0-20261202194610-22e8acf14972
 	google.golang.org/grpc v1.87.0-dev
+	google.golang.org/protobuf v1.36.12
+	gorm.io/driver/mysql v1.6.0
+	gorm.io/driver/sqlite v1.6.0
+	gorm.io/gen v0.3.29
+	gorm.io/gorm v1.31.2
+	gorm.io/plugin/dbresolver v1.6.2
+	gorm.io/plugin/soft_delete v1.2.1
 )
 
 require (
-	buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go v1.36.12-20261204210525-474a40234d2e.2 // indirect
 	buf.build/go/protovalidate v1.4.1 // indirect
 	cel.dev/cel-go v0.33.4 // indirect
 	cel.dev/expr v0.26.0 // indirect
@@ -102,7 +118,6 @@ require (
 	github.com/clipperhouse/displaywidth v0.11.0 // indirect
 	github.com/clipperhouse/uax29/v2 v2.7.0 // indirect
 	github.com/cloudwego/base64x v0.1.7 // indirect
-	github.com/cloudwego/eino v0.9.23 // indirect
 	github.com/cloudwego/eino-ext/components/model/agenticopenai v0.2.5 // indirect
 	github.com/cloudwego/eino-ext/libs/acl/openai v0.1.18-0.20260924031408-10df7cac3f6d // indirect
 	github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc // indirect
@@ -143,7 +158,6 @@ require (
 	github.com/go-playground/form/v4 v4.5.1 // indirect
 	github.com/go-python/gpython v0.2.0 // indirect
 	github.com/go-sourcemap/sourcemap v2.1.4+incompatible // indirect
-	github.com/go-sql-driver/mysql v1.11.0 // indirect
 	github.com/go-viper/mapstructure/v2 v2.5.0 // indirect
 	github.com/go-webauthn/webauthn v0.18.2 // indirect
 	github.com/go-webauthn/x v0.4.1 // indirect
@@ -151,7 +165,6 @@ require (
 	github.com/golang-jwt/jwt/v5 v5.4.0 // indirect
 	github.com/golang/freetype v0.0.0-20170609003504-e2365dfdc4a0 // indirect
 	github.com/google/cel-go v0.31.0 // indirect
-	github.com/google/gnostic v0.7.1 // indirect
 	github.com/google/gnostic-models v0.7.2 // indirect
 	github.com/google/go-tpm v0.9.8 // indirect
 	github.com/google/jsonschema-go v0.4.3 // indirect
@@ -224,14 +237,11 @@ require (
 	github.com/liujitcn/go-utils/translator/baidu v0.0.8 // indirect
 	github.com/liujitcn/go-utils/translator/google v0.0.8 // indirect
 	github.com/liujitcn/go-utils/translator/volc v0.0.7 // indirect
-	github.com/liujitcn/gorm-kit v0.0.42 // indirect
-	github.com/liujitcn/kratos-admin/backend/api v0.1.38 // indirect
+	github.com/liujitcn/kratos-admin/backend/api v0.1.44 // indirect
 	github.com/liujitcn/kratos-core/api v0.0.8 // indirect
 	github.com/liujitcn/kratos-kit v0.1.2 // indirect
 	github.com/liujitcn/kratos-kit/ai/eino v0.0.20 // indirect
 	github.com/liujitcn/kratos-kit/ai/model v0.0.14 // indirect
-	github.com/liujitcn/kratos-kit/auth v0.0.37 // indirect
-	github.com/liujitcn/kratos-kit/auth/authn v0.0.29 // indirect
 	github.com/liujitcn/kratos-kit/auth/authn/engine/jwt v0.0.25 // indirect
 	github.com/liujitcn/kratos-kit/auth/authn/middleware v0.0.26 // indirect
 	github.com/liujitcn/kratos-kit/auth/authz v0.0.28 // indirect
@@ -250,7 +260,6 @@ require (
 	github.com/liujitcn/kratos-kit/oauth v0.0.19 // indirect
 	github.com/liujitcn/kratos-kit/oss/s3 v0.0.7 // indirect
 	github.com/liujitcn/kratos-kit/queue/redisqueue v0.0.21 // indirect
-	github.com/liujitcn/kratos-kit/redact v0.0.21 // indirect
 	github.com/liujitcn/kratos-kit/registry v0.0.28 // indirect
 	github.com/liujitcn/kratos-kit/secretcrypto v0.0.8 // indirect
 	github.com/liujitcn/kratos-kit/server/grpc v0.0.14 // indirect
@@ -270,7 +279,6 @@ require (
 	github.com/liujitcn/kratos-kit/utils v0.0.30 // indirect
 	github.com/lufia/plan9stats v0.0.0-20261101121723-be84dd9509a0 // indirect
 	github.com/mailru/easyjson v0.9.2 // indirect
-	github.com/mark3labs/mcp-go v1.8.0 // indirect
 	github.com/mattn/go-colorable v0.1.16 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect
 	github.com/mattn/go-runewidth v0.0.31 // indirect
@@ -392,9 +400,7 @@ require (
 	golang.org/x/tools v0.53.1-0.20261126161324-9b1bd87ef490 // indirect
 	google.golang.org/api v0.317.0 // indirect
 	google.golang.org/genproto v0.0.0-20261202194610-22e8acf14972 // indirect
-	google.golang.org/genproto/googleapis/api v0.0.0-20261202194610-22e8acf14972 // indirect
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20261202194610-22e8acf14972 // indirect
-	google.golang.org/protobuf v1.36.12 // indirect
 	gopkg.in/cenkalti/backoff.v1 v1.1.0 // indirect
 	gopkg.in/evanphx/json-patch.v4 v4.13.0 // indirect
 	gopkg.in/inf.v0 v0.9.1 // indirect
@@ -405,15 +411,10 @@ require (
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 	gorm.io/datatypes v1.2.7 // indirect
 	gorm.io/driver/clickhouse v0.7.0 // indirect
-	gorm.io/driver/mysql v1.6.0 // indirect
 	gorm.io/driver/postgres v1.6.3 // indirect
-	gorm.io/gen v0.3.29 // indirect
-	gorm.io/gorm v1.31.2 // indirect
 	gorm.io/hints v1.1.2 // indirect
-	gorm.io/plugin/dbresolver v1.6.2 // indirect
 	gorm.io/plugin/opentelemetry v0.1.16 // indirect
 	gorm.io/plugin/prometheus v0.1.0 // indirect
-	gorm.io/plugin/soft_delete v1.2.1 // indirect
 	k8s.io/api v0.37.3 // indirect
 	k8s.io/apimachinery v0.37.3 // indirect
 	k8s.io/client-go v0.37.3 // indirect

@@ -1,0 +1,119 @@
+<script setup lang="ts">
+import { t } from '@liujitcn/kratos-uni-app-core'
+import { computed } from 'vue'
+import type { LedgerCategoryItem } from '../rpc/manager/app/v1/ledger_category'
+import type { LedgerPaymentChannelItem } from '../rpc/manager/app/v1/ledger_payment_channel'
+import LedgerItemIcon from './LedgerItemIcon.uvue'
+
+const props = defineProps<{
+  items: (LedgerCategoryItem | LedgerPaymentChannelItem)[]
+  selectedId: number
+  channel: boolean
+  limit?: number
+  loading?: boolean
+}>()
+const emit = defineEmits<{ select: [id: number] }>()
+
+const visibleItems = computed(() => {
+  const { items, selectedId, limit } = props
+  if (!limit || items.length <= limit) return items
+  const visible = items.slice(0, limit)
+  // 从全部列表选中的项目占用最后一格，其余快捷位置不变。
+  const index = items.findIndex((item) => item.id === selectedId)
+  if (index >= limit) visible[limit - 1] = items[index]
+  return visible
+})
+</script>
+
+<template>
+  <view v-if="loading" class="entry-grid" role="status" :aria-label="t('core.status.loading')">
+    <view v-for="index in limit" :key="index" class="entry-option" aria-hidden="true">
+      <view class="skeleton option-icon" />
+      <view class="skeleton option-placeholder" />
+    </view>
+  </view>
+  <view v-else class="entry-grid">
+    <view
+      v-for="item in visibleItems"
+      :key="item.id"
+      class="entry-option"
+      :class="{ 'entry-option--on': selectedId === item.id }"
+      :aria-label="item.name"
+      :aria-checked="selectedId === item.id"
+      role="radio"
+      @tap="emit('select', item.id)"
+    >
+      <view class="option-icon">
+        <LedgerItemIcon
+          :item="item"
+          :channel="channel"
+          :size="18"
+          :color="selectedId === item.id ? '#ffffff' : '#038577'"
+        />
+      </view>
+      <text class="option-name">{{ item.name }}</text>
+    </view>
+  </view>
+</template>
+
+<style lang="scss" scoped>
+@use '../styles/ledger-skeleton';
+
+.option-icon.skeleton {
+  background: var(--kratos-color-text-muted);
+}
+.option-placeholder {
+  width: 30px;
+  height: 10px;
+  margin: 3px 0;
+}
+
+.entry-grid {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 9px 3px;
+}
+
+.entry-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: calc(20% - 3px);
+  min-width: 0;
+  color: #5a7083;
+}
+
+.option-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #e3eaf2;
+  border-radius: 10px;
+  background: #eef4fa;
+}
+
+.entry-option--on {
+  color: #027669;
+  font-weight: 700;
+}
+
+.entry-option--on .option-icon {
+  border-color: #038577;
+  background: #038577;
+}
+
+.option-name {
+  max-width: 100%;
+  overflow: hidden;
+  color: inherit;
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+</style>

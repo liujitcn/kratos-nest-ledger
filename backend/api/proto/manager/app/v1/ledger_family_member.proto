@@ -1,0 +1,112 @@
+syntax = "proto3";
+
+package manager.app.v1;
+
+import "buf/validate/validate.proto";
+import "gnostic/openapi/v3/annotations.proto";
+import "google/api/annotations.proto";
+
+// 家庭成员服务。
+service LedgerFamilyMemberService {
+  // 查询家庭成员。
+  rpc ListMembers(ListLedgerFamilyMembersRequest) returns (ListLedgerFamilyMembersResponse) {
+    option (google.api.http) = {get: "/api/v1/app/ledger/family/members"};
+  }
+  // 申请加入家庭。
+  rpc ApplyFamily(ApplyFamilyRequest) returns (ApplyFamilyResponse) {
+    option (google.api.http) = {post: "/api/v1/app/ledger/family/apply" body: "*"};
+  }
+  // 审批加入家庭申请。
+  rpc ReviewApplication(ReviewApplicationRequest) returns (ReviewApplicationResponse) {
+    option (google.api.http) = {post: "/api/v1/app/ledger/family/review" body: "*"};
+  }
+  // 撤回加入家庭申请。
+  rpc WithdrawApplication(WithdrawApplicationRequest) returns (WithdrawApplicationResponse) {
+    option (google.api.http) = {post: "/api/v1/app/ledger/family/withdraw" body: "*"};
+  }
+  // 移除家庭成员。
+  rpc RemoveMember(RemoveMemberRequest) returns (RemoveMemberResponse) {
+    option (google.api.http) = {post: "/api/v1/app/ledger/family/remove" body: "*"};
+  }
+  // 当前用户退出家庭。
+  rpc LeaveFamily(LeaveLedgerFamilyRequest) returns (LeaveLedgerFamilyResponse) {
+    option (google.api.http) = {delete: "/api/v1/app/ledger/family/members/me"};
+  }
+}
+
+// 查询成员请求。
+message ListLedgerFamilyMembersRequest {}
+// 查询成员响应。
+message ListLedgerFamilyMembersResponse {
+  repeated LedgerFamilyMemberItem items = 1 [(gnostic.openapi.v3.property) = {description: "家庭成员列表"}]; // 家庭成员列表
+  repeated LedgerFamilyMemberItem applications = 2 [(gnostic.openapi.v3.property) = {description: "加入家庭申请列表"}]; // 加入家庭申请列表
+}
+// 成员项。
+message LedgerFamilyMemberItem {
+  int64 id = 1; // 关系 ID
+  int64 user_id = 2; // 用户 ID
+  string display_name = 3; // 显示名
+  int32 role = 4; // 角色
+  int32 status = 5; // 状态
+  string visible_from = 6; // 可见起始
+  string visible_until = 7; // 可见结束
+  bool is_current_user = 8; // 是否当前用户
+  int64 application_version = 9 [(gnostic.openapi.v3.property) = {description: "申请版本号"}]; // 申请版本号
+}
+
+// 申请加入家庭请求。
+message ApplyFamilyRequest {
+  string token = 1 [
+    (gnostic.openapi.v3.property) = {description: "邀请令牌"},
+    (buf.validate.field).string = {min_len: 1}
+  ]; // 邀请令牌
+}
+// 申请加入家庭响应。
+message ApplyFamilyResponse {}
+
+// 审批加入家庭申请请求。
+message ReviewApplicationRequest {
+  int64 member_id = 1 [
+    (gnostic.openapi.v3.property) = {description: "成员关系 ID"},
+    (buf.validate.field).int64 = {gt: 0}
+  ]; // 成员关系 ID
+  int64 application_version = 2 [
+    (gnostic.openapi.v3.property) = {description: "申请版本号"},
+    (buf.validate.field).int64 = {gt: 0}
+  ]; // 申请版本号
+  bool approve = 3 [(gnostic.openapi.v3.property) = {description: "是否通过申请"}]; // 是否通过申请
+}
+// 审批加入家庭申请响应。
+message ReviewApplicationResponse {}
+
+// 撤回加入家庭申请请求。
+message WithdrawApplicationRequest {
+  int64 member_id = 1 [
+    (gnostic.openapi.v3.property) = {description: "成员关系 ID"},
+    (buf.validate.field).int64 = {gt: 0}
+  ]; // 成员关系 ID
+  int64 application_version = 2 [
+    (gnostic.openapi.v3.property) = {description: "申请版本号"},
+    (buf.validate.field).int64 = {gt: 0}
+  ]; // 申请版本号
+}
+// 撤回加入家庭申请响应。
+message WithdrawApplicationResponse {}
+
+// 移除家庭成员请求。
+message RemoveMemberRequest {
+  int64 member_id = 1 [
+    (gnostic.openapi.v3.property) = {description: "成员关系 ID"},
+    (buf.validate.field).int64 = {gt: 0}
+  ]; // 成员关系 ID
+}
+// 移除家庭成员响应。
+message RemoveMemberResponse {}
+
+// 退出家庭请求。
+message LeaveLedgerFamilyRequest {}
+// 退出家庭响应。
+message LeaveLedgerFamilyResponse {
+  int64 family_id = 1; // 家庭 ID
+  bool left = 2; // 是否成功
+}
