@@ -1,23 +1,52 @@
 <script setup lang="ts">
 import { t } from '@liujitcn/kratos-uni-app-core'
+// #ifdef H5
+import { onBeforeUnmount, onMounted } from 'vue'
+// #endif
 
-defineProps<{ title: string; inline?: boolean }>()
+const props = defineProps<{ title: string; inline?: boolean }>()
 
 const emit = defineEmits<{ close: [] }>()
+
+// #ifdef H5
+let pageOverflow = ''
+let pageLocked = false
+
+/** 弹层打开期间锁定页面滚动，滑动弹窗时底层内容不再跟随移动。 */
+onMounted(() => {
+  if (props.inline) return
+  pageOverflow = document.body.style.overflow
+  document.body.style.overflow = 'hidden'
+  pageLocked = true
+})
+
+/** 关闭弹层后恢复页面原有的滚动设置。 */
+onBeforeUnmount(() => {
+  if (!pageLocked) return
+  document.body.style.overflow = pageOverflow
+})
+// #endif
 </script>
 
 <template>
-  <view :class="inline ? 'sheet-inline' : 'sheet-mask'" @tap="!inline && emit('close')">
-    <view :class="inline ? 'sheet-card' : 'sheet'" @tap.stop>
-      <view v-if="!inline" class="sheet-handle"></view>
-      <view v-if="!inline" class="sheet-head">
-        <view class="sheet-close" @tap="emit('close')">
-          <text class="sheet-close-text">{{ t('common.action.cancel') }}</text>
-        </view>
-        <text class="sheet-title">{{ title }}</text>
-        <view class="sheet-head-spacer"></view>
-      </view>
+  <view v-if="inline" class="sheet-inline">
+    <view class="sheet-card" @tap.stop>
       <slot />
+    </view>
+  </view>
+  <view v-else class="sheet-mask" @tap="emit('close')" @touchmove.stop>
+    <view class="sheet" @tap.stop @touchmove.stop>
+      <scroll-view class="sheet-body" scroll-y :show-scrollbar="false">
+        <view class="sheet-handle"></view>
+        <view class="sheet-head">
+          <view class="sheet-close" @tap="emit('close')">
+            <text class="sheet-close-text">{{ t('common.action.cancel') }}</text>
+          </view>
+          <text class="sheet-title">{{ title }}</text>
+          <view class="sheet-head-spacer"></view>
+        </view>
+        <slot />
+      </scroll-view>
     </view>
   </view>
 </template>
@@ -44,6 +73,9 @@ const emit = defineEmits<{ close: [] }>()
   flex-direction: column;
   justify-content: flex-end;
   background: rgba(16, 34, 50, 0.4);
+  /* #ifdef H5 */
+  touch-action: none;
+  /* #endif */
 }
 
 .sheet {
@@ -54,6 +86,14 @@ const emit = defineEmits<{ close: [] }>()
   border-radius: 20px 20px 0 0;
   background: #ffffff;
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+
+// 滚动区随内容撑开，内容超出弹窗高度时收缩并由 scroll-view 滚动。
+.sheet-body {
+  flex: 0 1 auto;
+  min-height: 0;
 }
 
 .sheet-handle {
