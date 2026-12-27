@@ -12,8 +12,12 @@
     "darkmode": true,
     "themeLocation": "theme.json",
     "setting": {
+      "minified": true,
+      "minifyWXML": true,
+      "minifyWXSS": true,
       "urlCheck": false
-    }
+    },
+    "lazyCodeLoading": "requiredComponents"
   },
   "h5": {
     "router": {
