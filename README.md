@@ -63,6 +63,8 @@ make check
 | `make docker-push-hw` | 仅推送到 SWR，`DOCKER_PUSH_IMAGE` 默认为 `swr.cn-north-4.myhuaweicloud.com/liujitcn/kratos/kratos-nest-ledger` |
 | `make docker-push-harbor HARBOR_PUSH_IMAGE=harbor.example.com/kratos/kratos-nest-ledger` | 仅推送到指定的 Harbor 仓库 |
 
+推送成功后会删除本地推送标签，最后一个推送目标完成后会删除本地构建镜像标签。
+
 ## 版本发布
 
 ```bash

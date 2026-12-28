@@ -262,6 +262,10 @@ DOCKER_PUSH_TARGETS := $(if $(strip $(DOCKER_PUSH_IMAGE)),docker-push-hw) \
 # 按 TAG 推送到已配置的仓库。
 docker-push: $(DOCKER_PUSH_TARGETS)
 	@test -n "$(strip $(DOCKER_PUSH_TARGETS))" || (echo "请设置 DOCKER_PUSH_IMAGE 或 HARBOR_PUSH_IMAGE" && exit 1)
+	@if "$(DOCKER)" image inspect "$(IMAGE):$(TAG)" >/dev/null 2>&1; then \
+		"$(DOCKER)" image rm "$(IMAGE):$(TAG)" >/dev/null; \
+		echo "==> 已删除本地构建镜像标签: $(IMAGE):$(TAG)"; \
+	fi
 
 # 将本机镜像推送到华为云 SWR。
 docker-push-hw: DOCKER_TARGET_IMAGE = $(DOCKER_PUSH_IMAGE)
@@ -279,6 +283,12 @@ docker-push-hw docker-push-harbor: _docker-push-check
 	@"$(DOCKER)" tag "$(IMAGE):$(TAG)" "$(DOCKER_TARGET_IMAGE):$(TAG)"
 	@"$(DOCKER)" push "$(DOCKER_TARGET_IMAGE):$(TAG)"
 	@echo "==> Docker 镜像已推送: $(DOCKER_TARGET_IMAGE):$(TAG)"
+	@"$(DOCKER)" image rm "$(DOCKER_TARGET_IMAGE):$(TAG)" >/dev/null
+	@echo "==> 已删除本地推送标签: $(DOCKER_TARGET_IMAGE):$(TAG)"
+	@if [ "$(lastword $(filter docker-push-hw docker-push-harbor,$(MAKECMDGOALS)))" = "$@" ] && "$(DOCKER)" image inspect "$(IMAGE):$(TAG)" >/dev/null 2>&1; then \
+		"$(DOCKER)" image rm "$(IMAGE):$(TAG)" >/dev/null; \
+		echo "==> 已删除本地构建镜像标签: $(IMAGE):$(TAG)"; \
+	fi
 
 # 使用宿主机数据和配置目录启动容器。
 docker-run: docker-check docker-config
