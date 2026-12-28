@@ -8,8 +8,8 @@
     "@dcloudio/uni-ui": "^1.4.28",
     "@dcloudio/uni-uts-v1": "3.0.0-alpha-5030320261021002",
     "@dcloudio/vite-plugin-uni": "3.0.0-alpha-5030320261021002",
-    "@liujitcn/kratos-uni-app-core": "^0.1.45",
-    "@liujitcn/kratos-uni-app-system": "^0.1.45",
+    "@liujitcn/kratos-uni-app-core": "^0.1.46",
+    "@liujitcn/kratos-uni-app-system": "^0.1.46",
     "@manager/uni-app-module": "workspace:*",
     "asmcrypto.js": "^2.3.2",
     "go-captcha-uni": "1.0.6",
@@ -24,8 +24,7 @@
   },
   "description": "Private uni-app x host for uni-app.",
   "devDependencies": {
-    "@types/node": "^18.19.130",
-    "sharp": "0.34.5"
+    "@types/node": "^18.19.130"
   },
   "name": "@liujitcn/kratos-uni-app",
   "private": true,

@@ -13,7 +13,6 @@ apps/uni-app
 ├── pages/                   # x 页面
 ├── pagesMember/             # x 分包页面
 ├── scripts/generate-pages.mjs
-├── scripts/weixin-package.ts # 微信分包和图片优化
 ├── pages.json               # x 页面路由
 ├── index.html               # H5 HTML 入口
 ├── package.json             # 宿主命令和运行依赖
@@ -43,4 +42,4 @@ pnpm --filter @liujitcn/kratos-uni-app build:app
 
 发布时运行 `pnpm build:mp-weixin`，在微信开发者工具导入 `apps/uni-app/dist/build/mp-weixin`。`dist/dev/mp-weixin` 用于调试。上传前在「代码依赖分析」中核对主包大小和分包引用，磁盘文件大小不等于微信编译后的包大小。
 
-微信构建将会员页实现和专用设置组件编译到 `pagesMember/components`，登录页与设置页共用的 MFA 组件留在主包。默认头像和标志使用模块导入的压缩图，构建时移除 `static/images` 下的重复原图和两个未使用的背景图。新增图片时优先通过模块导入，不要直接引用这些已移除的静态路径。底栏图标仍按运行时路径加载。
+微信分包和图片优化由 core 的 `createKratosUniPlugin()` 接管。会员页实现和专用设置组件编译到 `pagesMember/components`，登录页与设置页共用的 MFA 组件留在主包。默认头像和标志的模块导入与 `static/images` 共用轻量图，底栏图标仍按运行时路径加载。业务图片优先使用模块导入，不要动态拼接 `center_bg.png` 或 `navigator_bg.png`，未被引用的默认背景会在微信构建时移除。

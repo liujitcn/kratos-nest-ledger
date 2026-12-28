@@ -9,7 +9,6 @@ import {
   type ConfigEnv,
   type UserConfig,
 } from '@liujitcn/kratos-uni-app-core/vite'
-import { createWeixinPackagePlugin } from './scripts/weixin-package'
 
 const workspaceRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const appRoot = resolve(dirname(fileURLToPath(import.meta.url)))
@@ -100,9 +99,6 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
         : {}),
       sourcemap: process.env.NODE_ENV === 'development',
     },
-    plugins: [
-      process.env.UNI_PLATFORM === 'mp-weixin' && createWeixinPackagePlugin(appRoot),
-      createKratosUniPlugin(),
-    ],
+    plugins: [createKratosUniPlugin()],
   }
 })

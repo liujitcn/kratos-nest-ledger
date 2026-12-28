@@ -1,0 +1,19 @@
+data:
+    database:
+        connection_max_lifetime: 300s
+        debug: true
+        driver: mysql
+        enable_metrics: false
+        enable_migrate: true
+        enable_trace: false
+        max_idle_connections: 25
+        max_open_connections: 25
+        source: root:ENC[HGq4ywFowimow0glZMuZ0TQ9j43vFyhV6_OiheFa73vjkQ]@tcp(127.0.0.1:3306)/kratos_nest_ledger?charset=utf8mb4&parseTime=True&loc=Local&timeout=1000ms
+    redis:
+        addr:
+            - 127.0.0.1:6379
+        db: 4
+        password: ENC[y8ovJ0GQz0sth3uMVopOly3X5kMfZqPa7wZlnrGukzdfQw]
+    queue:
+        memory:
+            pool_size: 1000
