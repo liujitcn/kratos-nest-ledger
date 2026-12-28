@@ -19,6 +19,7 @@ import {
   parseYuanToFen,
 } from '../utils/ledger'
 import { listLedgerCategories, listLedgerChannels } from '../utils/ledger-data'
+import { createGuestCategories, type LedgerEntryDraft } from '../utils/ledger-guest'
 import { chooseLedgerImages, loadLedgerImage } from '../utils/ledger-image'
 import LedgerDatePicker from './LedgerDatePicker.uvue'
 import LedgerEntryGrid from './LedgerEntryGrid.uvue'
@@ -26,9 +27,18 @@ import LedgerIcon from './LedgerIcon.uvue'
 import LedgerSheet from './LedgerSheet.uvue'
 import LedgerTransactionHistory from './LedgerTransactionHistory.uvue'
 
-const props = defineProps<{ transaction?: LedgerTransactionListItem; inline?: boolean }>()
+const props = defineProps<{
+  transaction?: LedgerTransactionListItem
+  inline?: boolean
+  guest?: boolean
+  draft?: LedgerEntryDraft
+}>()
 
-const emit = defineEmits<{ close: []; saved: [] }>()
+const emit = defineEmits<{
+  close: []
+  saved: []
+  requestLogin: [draft: LedgerEntryDraft]
+}>()
 const account = useUserStore().userInfo?.user_name
 const preferenceKey = account ? `ledger.entry.${account}` : ''
 const recentCategories = ref<number[]>([])
@@ -177,9 +187,15 @@ onBeforeUnmount(() => {
   disposed = true
 })
 
-/** 加载表单选项，已有账目进入编辑状态。 */
+/** 游客使用本地类目，登录后只使用服务端可用选项。 */
 async function loadEntry() {
   loadFailed.value = false
+  if (props.guest) {
+    categories.value = createGuestCategories()
+    entryCategoryId.value = entryCategories.value[0]?.id ?? 0
+    ready.value = true
+    return
+  }
   try {
     const [categoryItems, channelItems, detail] = await Promise.all([
       listLedgerCategories(),
@@ -203,7 +219,17 @@ async function loadEntry() {
       appendAttachments(detail.attachment_paths ?? [])
     } else {
       const lastChannelId = restorePreferences()
-      entryCategoryId.value = entryCategories.value[0]?.id ?? 0
+      const draft = props.draft
+      if (draft) {
+        entryDirection.value = draft.direction
+        entryAmount.value = (draft.amount / 100).toFixed(2)
+        entryDate.value = draft.date
+        entryCategoryId.value = entryCategories.value.some((item) => item.id === draft.categoryId)
+          ? draft.categoryId
+          : 0
+      } else {
+        entryCategoryId.value = entryCategories.value[0]?.id ?? 0
+      }
       const channels = paymentChannels.value
       entryPaymentChannelId.value =
         channels.find((item) => item.id === lastChannelId)?.id ??
@@ -264,9 +290,9 @@ function appendAttachments(paths: string[], previews: string[] = []) {
   })
 }
 
-/** 每次可多选图片，上传失败时保留已成功的凭据并提示失败数量。 */
+/** 已登录时可以多选凭据，上传失败时保留已成功的项目。 */
 async function chooseAttachments() {
-  if (!ready.value || uploading.value || saving.value) return
+  if (props.guest || !ready.value || uploading.value || saving.value) return
   uploading.value = true
   try {
     const files = await chooseLedgerImages(9)
@@ -309,7 +335,7 @@ function closeEntry() {
   else emit('close')
 }
 
-/** 保存账目，连续记账保留收支方向、类目、渠道和日期，清除金额及凭据。 */
+/** 游客保存时交接草稿，登录后按正常流程保存或连续记账。 */
 async function saveEntry(again = false) {
   if (!ready.value || saving.value || uploading.value) return
   const amount = quickEntry ? amountFen.value : parseYuanToFen(entryAmount.value)
@@ -325,7 +351,19 @@ async function saveEntry(again = false) {
     return
   }
   if (!entryDate.value || entryDate.value > localDateKey()) {
-    uni.showToast({ title: t('module.ledger.entry.date_invalid'), icon: 'none' })
+    uni.showToast({
+      title: t('module.ledger.entry.date_invalid'),
+      icon: 'none',
+    })
+    return
+  }
+  if (props.guest) {
+    emit('requestLogin', {
+      amount,
+      direction: entryDirection.value,
+      categoryId: entryCategoryId.value,
+      date: entryDate.value,
+    })
     return
   }
   saving.value = true
@@ -555,17 +593,24 @@ function onEntryDateChange(date: string) {
     </template>
     <template v-if="quickEntry">
       <view class="quick-options">
-        <view v-if="loadFailed" class="quick-option channel">
-          <text class="quick-label">{{ t('module.ledger.mine.channels') }}</text>
-        </view>
-        <view v-else-if="loading" class="skeleton quick-option channel" aria-hidden="true" />
-        <view v-else class="quick-option channel" role="button" @tap="expandedPicker = 'channels'">
-          <LedgerIcon name="wallet" :size="16" color="#027669" />
-          <text class="quick-label">{{
-            selectedChannel?.name || t('module.ledger.mine.channels')
-          }}</text>
-          <LedgerIcon name="chevron" :size="12" color="#5a7083" />
-        </view>
+        <template v-if="!guest">
+          <view v-if="loadFailed" class="quick-option channel">
+            <text class="quick-label">{{ t('module.ledger.mine.channels') }}</text>
+          </view>
+          <view v-else-if="loading" class="skeleton quick-option channel" aria-hidden="true" />
+          <view
+            v-else
+            class="quick-option channel"
+            role="button"
+            @tap="expandedPicker = 'channels'"
+          >
+            <LedgerIcon name="wallet" :size="16" color="#027669" />
+            <text class="quick-label">{{
+              selectedChannel?.name || t('module.ledger.mine.channels')
+            }}</text>
+            <LedgerIcon name="chevron" :size="12" color="#5a7083" />
+          </view>
+        </template>
         <LedgerDatePicker :value="entryDate" :end="today" @change="onEntryDateChange">
           <view class="quick-option">
             <LedgerIcon name="calendar" :size="16" color="#027669" />
@@ -575,6 +620,7 @@ function onEntryDateChange(date: string) {
           </view>
         </LedgerDatePicker>
         <view
+          v-if="!guest"
           class="quick-option attachment-option"
           role="button"
           :aria-disabled="!ready || uploading || saving"
@@ -671,6 +717,7 @@ function onEntryDateChange(date: string) {
       </view>
       <view class="quick-actions">
         <button
+          v-if="!guest"
           class="btn-secondary"
           hover-class="none"
           :disabled="!ready || !entryCategoryId || saving || uploading"

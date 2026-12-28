@@ -14,6 +14,7 @@ const props = defineProps<{
   month: string
   today: string
   loading: boolean
+  guest?: boolean
   overview?: GetLedgerOverviewResponse
   transactions: LedgerTransactionListItem[]
 }>()
@@ -80,8 +81,13 @@ const budgetPercent = computed(() =>
     >
       <view class="budget-line">
         <text class="budget-title">{{ t('module.ledger.mine.budget') }}</text>
-        <text v-if="budget" class="budget-caption">
-          {{ t('module.ledger.bills.used', { used: money(budgetUsed), total: money(budget) }) }}
+        <text v-if="budget || guest" class="budget-caption">
+          {{
+            t('module.ledger.bills.used', {
+              used: money(budgetUsed),
+              total: money(budget),
+            })
+          }}
         </text>
         <text v-else class="budget-action">{{ t('module.ledger.bills.set_budget') }}</text>
         <LedgerIcon name="chevron" :size="14" :color="themeStore.colors.textMuted" />

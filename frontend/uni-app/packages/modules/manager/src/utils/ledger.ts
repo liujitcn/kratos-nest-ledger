@@ -109,6 +109,10 @@ const CHANNEL_ICON_BY_ID: Record<number, string> = {
   21007: 'card',
 }
 
+/** 游客无需联网即可展示的系统初始化数量。 */
+export const LEDGER_SYSTEM_CATEGORY_COUNT = Object.keys(CATEGORY_ICON_BY_ID).length
+export const LEDGER_SYSTEM_CHANNEL_COUNT = Object.keys(CHANNEL_ICON_BY_ID).length
+
 const CATEGORY_ICON_BY_NAME: Record<string, string> = {
   餐饮: 'food',
   交通: 'bus',

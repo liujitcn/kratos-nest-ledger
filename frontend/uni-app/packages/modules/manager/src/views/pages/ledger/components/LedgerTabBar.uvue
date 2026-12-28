@@ -1,48 +1,132 @@
 <script setup lang="ts">
+import { onShow } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
 import {
   resolveModuleIcon,
   resolveStaticView,
+  t,
   useAppNavigation,
   type AppMenuNode,
 } from '@liujitcn/kratos-uni-app-core'
 import KratosTabBar from '@liujitcn/kratos-uni-app-core/components/KratosTabBar.uvue'
 import { hasValidToken } from '@liujitcn/kratos-uni-app-core/utils/auth'
-import { redirectToLogin } from '@liujitcn/kratos-uni-app-core/utils/navigation'
+import { navigateToLogin } from '@liujitcn/kratos-uni-app-core/utils/navigation'
 import LedgerEntrySheet from '../../../../components/LedgerEntrySheet.uvue'
+import { guestEntryHandoff, type LedgerEntryDraft } from '../../../../utils/ledger-guest'
 
 const props = defineProps<{ viewKey?: string; route?: string }>()
 const emit = defineEmits<{ saved: [] }>()
 const route = (props.viewKey ? resolveStaticView(props.viewKey) : props.route) ?? ''
+const guest = ref(!hasValidToken())
 const entryVisible = ref(false)
+const entryDraft = ref<LedgerEntryDraft>()
 const { tabBar, navigate } = useAppNavigation()
+const publicViews = ['LEDGER_HOME', 'LEDGER_STATISTICS', 'LEDGER_FAMILY', 'LEDGER_MINE']
+const guestTabs = [
+  {
+    viewKey: 'LEDGER_HOME',
+    icon: 'HOME',
+    titleKey: 'module.ledger.bills.title',
+  },
+  {
+    viewKey: 'LEDGER_STATISTICS',
+    icon: 'CHART',
+    titleKey: 'module.ledger.tabs.statistics',
+  },
+  {
+    viewKey: 'LEDGER_ENTRY',
+    icon: 'PLUS',
+    titleKey: 'module.ledger.entry.title',
+  },
+  {
+    viewKey: 'LEDGER_FAMILY',
+    icon: 'USERS',
+    titleKey: 'module.ledger.tabs.family',
+  },
+  { viewKey: 'LEDGER_MINE', icon: 'USER', titleKey: 'core.navigation.my' },
+]
+const guestPage = publicViews.some((viewKey) => resolveStaticView(viewKey) === route)
 const tabs = computed(() =>
-  tabBar.value.map((menu) => {
-    const active = containsRoute(menu)
-    return {
-      ...menu,
-      active,
-      image: resolveModuleIcon(active && menu.selectedIcon ? menu.selectedIcon : menu.icon),
-    }
-  }),
+  guest.value && guestPage
+    ? guestTabs.map(({ viewKey, icon, titleKey }) => {
+        const active = resolveStaticView(viewKey) === route
+        return {
+          viewKey,
+          path: '',
+          title: t(titleKey),
+          active,
+          image: resolveModuleIcon(`LEDGER_${icon}_${active ? 'SELECTED' : 'DEFAULT'}`),
+        }
+      })
+    : tabBar.value.map((menu) => {
+        const active = containsRoute(menu)
+        return {
+          ...menu,
+          active,
+          image: resolveModuleIcon(active && menu.selectedIcon ? menu.selectedIcon : menu.icon),
+        }
+      }),
 )
 const activeTab = computed(() => tabs.value.find((tab) => tab.active))
 const entry = computed(() => tabs.value.find((tab) => tab.viewKey === 'LEDGER_ENTRY'))
+
+onShow(() => {
+  guest.value = !hasValidToken()
+  if (!guestPage || !guestEntryHandoff.draft) return
+  const draft = guestEntryHandoff.draft
+  guestEntryHandoff.draft = undefined
+  if (guest.value) return
+  entryDraft.value = draft
+  entryVisible.value = true
+})
 
 /** 子页沿用所属标签的选中态和记账入口。 */
 function containsRoute(menu: AppMenuNode): boolean {
   return resolveStaticView(menu.viewKey) === route || menu.children.some(containsRoute)
 }
 
-/** 在当前标签页打开记账弹窗，登录失效时保留当前页作为回跳目标。 */
-function openEntry() {
-  if (!hasValidToken()) return redirectToLogin()
-  entryVisible.value = true
+/** 游客切换公开标签时走静态页，登录后沿用菜单配置。 */
+function openTab(tab: (typeof tabs.value)[number]) {
+  if (tab.active) return
+  guest.value = !hasValidToken()
+  if (tab.viewKey === 'LEDGER_ENTRY') {
+    if (guest.value && !guestPage) return navigateToLogin()
+    entryVisible.value = true
+    return
+  }
+  if (!guest.value && tab.path) {
+    navigate(tab.path)
+    return
+  }
+  if (!guestPage) return
+  if (!publicViews.includes(tab.viewKey)) return
+  const target = resolveStaticView(tab.viewKey)
+  if (target) uni.redirectTo({ url: '/' + target })
+}
+
+/** 登录确认后保存本次试填，回到当前标签时继续填写。 */
+function confirmEntryLogin(draft: LedgerEntryDraft) {
+  uni.showModal({
+    title: t('module.ledger.entry.title'),
+    content: t('module.ledger.guest.save_login'),
+    confirmText: t('common.action.login'),
+    success: ({ confirm }) => {
+      if (!confirm) return
+      guestEntryHandoff.draft = draft
+      navigateToLogin(route)
+    },
+  })
+}
+
+/** 关闭记账弹窗并结束本次草稿。 */
+function closeEntry() {
+  entryVisible.value = false
+  entryDraft.value = undefined
 }
 
 /** 关闭记账弹窗并通知当前页刷新数据。 */
 function onEntrySaved() {
-  entryVisible.value = false
+  closeEntry()
   emit('saved')
 }
 </script>
@@ -52,24 +136,32 @@ function onEntrySaved() {
   <view v-else class="ledger-tabs">
     <view
       v-for="tab in tabs"
-      :key="tab.id"
+      :key="tab.path || tab.viewKey"
       class="tab"
       role="button"
       :aria-label="tab.title"
       :aria-current="tab.active ? 'page' : undefined"
-      @tap="tab.id === entry.id ? openEntry() : navigate(tab.path)"
+      @tap="openTab(tab)"
     >
-      <view v-if="tab.id === entry.id" class="action" aria-hidden="true">
+      <view v-if="tab.viewKey === entry.viewKey" class="action" aria-hidden="true">
         <view class="plus" />
         <view class="plus plus-vertical" />
       </view>
       <image v-else-if="tab.image" class="icon" mode="aspectFit" :src="tab.image" />
-      <text class="label" :class="{ active: tab.active || tab.id === entry.id }">{{
+      <text class="label" :class="{ active: tab.active || tab.viewKey === entry.viewKey }">{{
         tab.title
       }}</text>
     </view>
   </view>
-  <LedgerEntrySheet v-if="entryVisible" @close="entryVisible = false" @saved="onEntrySaved" />
+  <LedgerEntrySheet
+    v-if="entryVisible"
+    :key="guest ? 'guest' : 'signed-in'"
+    :guest="guest"
+    :draft="entryDraft"
+    @close="closeEntry"
+    @saved="onEntrySaved"
+    @request-login="confirmEntryLogin"
+  />
 </template>
 
 <style scoped>

@@ -11,22 +11,30 @@ const filename = 'LedgerEntrySheet.uvue'
 const source = readFileSync(new URL('../src/components/' + filename, import.meta.url), 'utf8')
 const { descriptor } = parse(source, { filename })
 const { outputText } = ts.transpileModule(compileScript(descriptor, { id: 'entry' }).content, {
-  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  compilerOptions: {
+    module: ts.ModuleKind.CommonJS,
+    target: ts.ScriptTarget.ES2022,
+  },
 })
 
-/** 加载真实记账表单，模拟选图、文件服务、交易读写和删除确认。 */
-async function openEntry(transaction) {
+/** 加载真实记账表单，模拟选图、类目渠道、交易读写和删除确认。 */
+async function openEntry(transaction, props = {}) {
   const requests = []
   const modals = []
   const events = []
   const notices = []
   const uploads = []
+  const reads = []
   const date = '2026-12-01'
   const modules = {
     vue: { ...requireHost('vue'), onMounted() {}, onBeforeUnmount() {} },
-    '@liujitcn/kratos-uni-app-core': { t: (key, params) => ({ key, ...params }) },
+    '@liujitcn/kratos-uni-app-core': {
+      t: (key, params) => ({ key, ...params }),
+    },
     '@liujitcn/kratos-uni-app-core/stores': { useUserStore: () => ({}) },
-    '@liujitcn/kratos-uni-app-core/utils/file': { uploadFileList: () => uploads.shift() },
+    '@liujitcn/kratos-uni-app-core/utils/file': {
+      uploadFileList: () => uploads.shift(),
+    },
     '../utils/ledger-image': {
       chooseLedgerImages: () => ['local-a', 'local-b'],
       loadLedgerImage: async (path) => 'preview:' + path,
@@ -43,10 +51,17 @@ async function openEntry(transaction) {
       LedgerTransactionDirection: { LEDGER_TRANSACTION_DIRECTION_EXPENSE: 1 },
     },
     '../rpc/manager/common/v1/common': { Status: { STATUS_ACTIVE: 1 } },
-    '../utils/ledger': { localDateKey: () => date, dateKey: () => date, parseYuanToFen: Number },
+    '../utils/ledger': {
+      localDateKey: () => date,
+      dateKey: () => date,
+      parseYuanToFen: Number,
+    },
     '../utils/ledger-data': {
-      listLedgerCategories: () => [{ id: 1, direction: 1, status: 1 }],
-      listLedgerChannels: () => [],
+      listLedgerCategories: () => (reads.push('categories'), [{ id: 1, direction: 1, status: 1 }]),
+      listLedgerChannels: () => (reads.push('channels'), []),
+    },
+    '../utils/ledger-guest': {
+      createGuestCategories: () => [{ id: 20001, direction: 1, status: 1 }],
     },
   }
   const exports = {}
@@ -55,12 +70,47 @@ async function openEntry(transaction) {
     showModal: (options) => modals.push(options),
   })
   const entry = exports.default.setup(
-    { transaction },
-    { expose() {}, emit: (name) => events.push(name) },
+    { transaction, ...props },
+    {
+      expose() {},
+      emit: (name, payload) => events.push(payload ? [name, payload] : name),
+    },
   )
   await entry.loadEntry()
-  return { entry, uploads, requests, notices, modals, events }
+  return { entry, uploads, requests, notices, modals, events, reads }
 }
+
+test('游客试填不读私有选项、不上传或写入，保存时只传递草稿', async () => {
+  const { entry, requests, uploads, events, reads } = await openEntry(undefined, { guest: true })
+  assert.deepEqual(reads, [])
+  assert.equal(entry.entryAmount.value, '')
+  await entry.saveEntry()
+  assert.deepEqual(events, [])
+  await entry.chooseAttachments()
+  assert.deepEqual(entry.attachments.value, [])
+  assert.deepEqual(uploads, [])
+  entry.pressKey('8')
+  await entry.saveEntry()
+  assert.deepEqual(requests, [])
+  assert.deepEqual(events, [
+    ['requestLogin', { amount: 8, direction: 1, categoryId: 20001, date: '2026-12-01' }],
+  ])
+})
+
+test('登录后恢复试填金额和日期，已停用的内置类目需要重新选择', async () => {
+  const draft = {
+    amount: 850,
+    direction: 1,
+    categoryId: 20001,
+    date: '2026-11-30',
+  }
+  const { entry, requests, reads } = await openEntry(undefined, { draft })
+  assert.deepEqual(reads, ['categories', 'channels'])
+  assert.equal(entry.entryAmount.value, '8.50')
+  assert.equal(entry.entryDate.value, '2026-11-30')
+  assert.equal(entry.entryCategoryId.value, 0)
+  assert.deepEqual(requests, [])
+})
 
 test('H5 账本页将底栏和编辑层限制在系统确认框之下', () => {
   const frame = readFileSync(

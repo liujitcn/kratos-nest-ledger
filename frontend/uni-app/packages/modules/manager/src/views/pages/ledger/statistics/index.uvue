@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onShow } from '@dcloudio/uni-app'
 import { t } from '@liujitcn/kratos-uni-app-core'
+import { hasValidToken } from '@liujitcn/kratos-uni-app-core/utils/auth'
 import { computed, ref } from 'vue'
 import { defLedgerStatisticsService } from '../../../../api/manager/app/v1/ledger_statistics'
 import LedgerDatePicker from '../../../../components/LedgerDatePicker.uvue'
@@ -29,6 +30,7 @@ const title = computed(() => {
   return t('module.ledger.month.label', { year, month: Number(month) })
 })
 const loading = ref(true)
+const guest = ref(!hasValidToken())
 const errorMessage = ref('')
 const stats = ref<GetLedgerStatisticsResponse>()
 const previous = ref<GetLedgerStatisticsResponse>()
@@ -93,9 +95,20 @@ function chooseDate(date: string) {
   changePeriod(period.value, (date + '-01-01').slice(0, 10))
 }
 
-/** 只接收最近一次切换的结果，防止旧周期覆盖新图表。 */
+/** 游客只展示空统计，已登录时只接收最近一次切换的结果。 */
 async function loadStatistics() {
   const request = ++generation
+  guest.value = !hasValidToken()
+  errorMessage.value = ''
+  if (guest.value) {
+    loadedRange = ''
+    stats.value = undefined
+    previous.value = undefined
+    selectedKey.value = ''
+    detail.value = undefined
+    loading.value = false
+    return
+  }
   const { start, end, previous: previousStart, previousEnd } = range.value
   const fetchPeriod = (start_date: string, end_date: string) =>
     defLedgerStatisticsService.GetStatistics({
@@ -105,7 +118,6 @@ async function loadStatistics() {
       end_date,
     })
   loading.value = true
-  errorMessage.value = ''
   const rangeKey = [period.value, start, end].join('/')
   if (loadedRange !== rangeKey) {
     stats.value = undefined
@@ -178,7 +190,11 @@ async function loadStatistics() {
     <button v-if="errorMessage" class="btn-secondary" @tap="loadStatistics">
       {{ t('module.ledger.fixed.retry') }}
     </button>
-    <view v-if="loading && !stats" role="status" :aria-label="t('module.ledger.stats.loading')">
+    <view
+      v-if="loading && !guest && !stats"
+      role="status"
+      :aria-label="t('module.ledger.stats.loading')"
+    >
       <view class="panel overview" aria-hidden="true">
         <view class="summary">
           <view v-for="key in metrics" :key="key" class="metric">
@@ -210,15 +226,15 @@ async function loadStatistics() {
         </view>
       </view>
     </view>
-    <template v-else-if="stats && previous">
+    <template v-else-if="guest || (stats && previous)">
       <view class="panel overview">
         <view class="summary">
           <view v-for="key in metrics" :key="key" class="metric">
             <text class="small">{{ t(`module.ledger.stats.${key}`) }}</text>
             <text class="amount" :class="{ income: key === 'income' }">{{
-              formatFen(stats[key] ?? 0)
+              formatFen(stats?.[key] ?? 0)
             }}</text>
-            <text class="small">{{ changeRate(stats[key] ?? 0, previous[key] ?? 0) }}</text>
+            <text class="small">{{ changeRate(stats?.[key] ?? 0, previous?.[key] ?? 0) }}</text>
           </view>
         </view>
         <text class="small compare">{{
@@ -286,7 +302,7 @@ async function loadStatistics() {
         </template>
         <view v-else class="empty">{{ t('module.ledger.stats.empty') }}</view>
       </view>
-      <view v-if="categories.length" class="panel distribution">
+      <view v-if="stats && categories.length" class="panel distribution">
         <view class="heading">
           <text class="panel-title-text">{{ t('module.ledger.stats.distribution') }}</text>
           <text class="small">{{ t('module.ledger.stats.byAmount') }}</text>
@@ -353,7 +369,7 @@ async function loadStatistics() {
           <LedgerIcon name="chevron" :size="15" color="#5a7083" />
         </view>
       </view>
-      <template v-if="stats.channels?.length">
+      <template v-if="stats?.channels?.length">
         <view class="section-title">{{ t('module.ledger.stats.channels') }}</view>
         <view class="panel">
           <view v-for="item in stats.channels" :key="item.payment_channel_id" class="record">
@@ -374,7 +390,7 @@ async function loadStatistics() {
           </view>
         </view>
       </template>
-      <template v-if="stats.top_expenses?.length">
+      <template v-if="stats?.top_expenses?.length">
         <view class="section-title">{{ t('module.ledger.stats.top') }}</view>
         <view class="panel">
           <view v-for="(item, i) in stats.top_expenses" :key="item.id" class="record">

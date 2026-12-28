@@ -157,6 +157,7 @@ function createLedger(today = '2026-12-26') {
   const requests = []
   const { usePersonalLedger } = loadModule('composables/usePersonalLedger', (path) => {
     if (path === 'vue') return requireHost('vue')
+    if (path.endsWith('/utils/auth')) return { hasValidToken: () => true }
     if (path === '../utils/ledger') return { localDateKey: () => today }
     if (path === '../utils/ledger-data') return { listMonthlyTransactions: async () => [] }
     if (path.includes('/rpc/')) return loadModule('rpc/manager/app/v1/ledger_overview')

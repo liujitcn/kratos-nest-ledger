@@ -18,6 +18,7 @@ import LedgerTabBar from '../components/LedgerTabBar.uvue'
 
 const themeStore = useThemeStore()
 const {
+  guest,
   month,
   today,
   overview,
@@ -131,6 +132,7 @@ function resetFilters() {
       <LedgerMonthToolbar :month="month" :today="today" @change-month="changeMonth" />
     </template>
     <LedgerPersonalOverview
+      :guest="guest"
       :month="month"
       :today="today"
       :loading="showSkeleton"

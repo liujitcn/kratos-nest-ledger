@@ -2,6 +2,8 @@
 import { onHide, onShow } from '@dcloudio/uni-app'
 import { t } from '@liujitcn/kratos-uni-app-core'
 import { useThemeStore } from '@liujitcn/kratos-uni-app-core/stores'
+import { hasValidToken } from '@liujitcn/kratos-uni-app-core/utils/auth'
+import { navigateToLogin } from '@liujitcn/kratos-uni-app-core/utils/navigation'
 import { computed, ref } from 'vue'
 import { defLedgerFamilyService } from '../../../../api/manager/app/v1/ledger_family'
 import { defLedgerFamilyMemberService } from '../../../../api/manager/app/v1/ledger_family_member'
@@ -36,7 +38,8 @@ const MEMBER_ROLE = LedgerFamilyMemberRole.LEDGER_FAMILY_MEMBER_ROLE_MEMBER
 const themeStore = useThemeStore()
 const today = ref(localDateKey())
 const errorMessage = ref('')
-const loading = ref(true)
+const guest = ref(!hasValidToken())
+const loading = ref(!guest.value)
 const submitting = ref(false)
 const scanning = ref(false)
 const sheet = ref<'' | 'create' | 'manage' | 'rename' | 'invite' | 'camera'>('')
@@ -95,17 +98,25 @@ let requestSeq = 0
 
 onShow(() => {
   today.value = localDateKey()
-  if (!scanning.value) void loadFamily()
+  if (!scanning.value || !hasValidToken()) void loadFamily()
 })
 onHide(() => {
   if (sheet.value && sheet.value !== 'create') closeSheet()
 })
 
-/** 先读取家庭或待审申请，只有已加入的用户才加载成员和家庭流水。 */
+/** 游客只看到创建与加入入口，登录后按家庭关系读取有权查看的账本。 */
 async function loadFamily() {
   const seq = ++requestSeq
-  const month = today.value.slice(0, 7)
   errorMessage.value = ''
+  guest.value = !hasValidToken()
+  if (guest.value) {
+    family.value = undefined
+    clearFamilyData()
+    closeSheet()
+    loading.value = false
+    return
+  }
+  const month = today.value.slice(0, 7)
   loading.value = true
   if (familyOverview.value && familyOverview.value.month !== month) clearFamilyData()
   try {
@@ -191,9 +202,30 @@ function editName() {
   sheet.value = 'rename'
 }
 
+/** 创建、加入家庭前确认登录，登录成功后回到当前页。 */
+function ensureFamilyLogin(): boolean {
+  if (hasValidToken()) return true
+  if (!guest.value) void loadFamily()
+  uni.showModal({
+    title: t('module.ledger.family.title'),
+    content: t('module.ledger.guest.family_login'),
+    confirmText: t('common.action.login'),
+    success: ({ confirm }) => {
+      if (confirm) navigateToLogin()
+    },
+  })
+  return false
+}
+
+/** 允许已登录且尚未加入家庭的用户打开创建表单。 */
+function openCreateFamily() {
+  if (busy.value || joined.value || pending.value || !ensureFamilyLogin()) return
+  sheet.value = 'create'
+}
+
 /** 直接读取表单提交值，避免 H5 输入事件节流导致保存旧名称。 */
 async function saveFamilyName(value: string) {
-  if (busy.value || pending.value) return
+  if (busy.value || pending.value || !ensureFamilyLogin()) return
   const info = family.value
   const rename = sheet.value === 'rename'
   if (!info || (rename ? !isOwner.value : joined.value)) return
@@ -225,9 +257,9 @@ async function saveFamilyName(value: string) {
   }
 }
 
-/** App 和微信只允许使用相机；H5 打开本地实时扫码面板。 */
+/** 登录后才能扫码加入，App 和微信使用相机，H5 打开实时扫码面板。 */
 function scanFamily() {
-  if (busy.value || joined.value || pending.value) return
+  if (busy.value || joined.value || pending.value || !ensureFamilyLogin()) return
   // #ifdef H5
   sheet.value = 'camera'
   // #endif
@@ -266,7 +298,7 @@ function cameraUnavailable() {
 /** 仅预览格式正确的邀请；用户确认共享范围后才使用同一令牌申请。 */
 async function previewFamily(token: string) {
   closeSheet()
-  if (busy.value || joined.value || pending.value) return
+  if (busy.value || joined.value || pending.value || !ensureFamilyLogin()) return
   if (!/^ledger-family:[1-9]\d*:[A-Za-z0-9_-]{43}$/.test(token)) {
     uni.showToast({ title: t('module.ledger.family.invalid_qr'), icon: 'none' })
     return
@@ -439,9 +471,9 @@ function showActionError(error: unknown) {
       </view>
       <view class="panel"><LedgerSkeletonRows icon :row-height="62" /></view>
     </template>
-    <view v-else-if="family && !joined" class="panel family-empty">
+    <view v-else-if="guest || (family && !joined)" class="panel family-empty">
       <LedgerIcon name="users" :size="34" color="#039e8c" />
-      <template v-if="pending">
+      <template v-if="family && pending">
         <text class="family-empty-title">{{ family.pending_family_name }}</text>
         <text class="family-empty-text">{{ t('module.ledger.family.pending') }}</text>
         <button class="btn-primary" hover-class="none" :disabled="busy" @tap="loadFamily">
@@ -458,11 +490,11 @@ function showActionError(error: unknown) {
       </template>
       <template v-else>
         <text class="family-empty-title">{{ t('module.ledger.family.empty') }}</text>
-        <button class="btn-primary" hover-class="none" :disabled="busy" @tap="sheet = 'create'">
-          {{ t('module.ledger.family.create') }}
+        <button class="btn-primary" hover-class="none" :disabled="busy" @tap="openCreateFamily">
+          {{ t(guest ? 'module.ledger.guest.family_create' : 'module.ledger.family.create') }}
         </button>
         <button class="btn-secondary" hover-class="none" :disabled="busy" @tap="scanFamily">
-          {{ t('module.ledger.family.scan') }}
+          {{ t(guest ? 'module.ledger.guest.family_join' : 'module.ledger.family.scan') }}
         </button>
       </template>
     </view>

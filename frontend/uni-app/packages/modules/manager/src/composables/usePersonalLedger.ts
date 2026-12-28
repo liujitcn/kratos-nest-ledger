@@ -1,4 +1,6 @@
 import { t } from '@liujitcn/kratos-uni-app-core'
+import { hasValidToken } from '@liujitcn/kratos-uni-app-core/utils/auth'
+import { navigateToLogin } from '@liujitcn/kratos-uni-app-core/utils/navigation'
 import { computed, ref } from 'vue'
 import { defLedgerOverviewService } from '../api/manager/app/v1/ledger_overview'
 import {
@@ -13,6 +15,7 @@ import { listMonthlyTransactions } from '../utils/ledger-data'
 export function usePersonalLedger() {
   const today = ref(localDateKey())
   const month = ref(today.value.slice(0, 7))
+  const guest = ref(!hasValidToken())
   const overview = ref<GetLedgerOverviewResponse>()
   const transactions = ref<LedgerTransactionListItem[]>([])
   const errorMessage = ref('')
@@ -20,15 +23,34 @@ export function usePersonalLedger() {
   const selectedTransaction = ref<LedgerTransactionListItem>()
   const loading = ref(true)
   // 已成功读取的空账本也属于就绪状态，同月刷新不撤下已有内容。
-  const showSkeleton = computed(() => loading.value && !overview.value)
+  const showSkeleton = computed(() => !guest.value && loading.value && !overview.value)
   let requestSeq = 0
 
-  /** 仅允许最近一次刷新写入月份数据和加载状态。 */
+  /** 游客只显示空账本，已登录时仅接收最近一次查询结果。 */
   async function refresh() {
     const seq = ++requestSeq
-    loading.value = true
     today.value = localDateKey()
     errorMessage.value = ''
+    guest.value = !hasValidToken()
+    if (guest.value) {
+      overview.value = {
+        scope: LedgerOverviewScope.LEDGER_OVERVIEW_SCOPE_PERSONAL,
+        month: month.value,
+        expense: 0,
+        income: 0,
+        balance: 0,
+        budget: 0,
+        budget_used: 0,
+        budget_remaining: 0,
+        daily_available: 0,
+        entries: [],
+      }
+      transactions.value = []
+      closeSheet()
+      loading.value = false
+      return true
+    }
+    loading.value = true
     try {
       const currentMonth = month.value
       const [summary, records] = await Promise.all([
@@ -67,8 +89,9 @@ export function usePersonalLedger() {
     sheet.value = 'entry'
   }
 
-  /** 打开当前月份预算弹窗。 */
+  /** 打开当前月份预算弹窗，游客主动设置预算时进入登录。 */
   function openBudget() {
+    if (!hasValidToken()) return navigateToLogin()
     sheet.value = 'budget'
   }
 
@@ -85,6 +108,7 @@ export function usePersonalLedger() {
   }
 
   return {
+    guest,
     month,
     today,
     overview,

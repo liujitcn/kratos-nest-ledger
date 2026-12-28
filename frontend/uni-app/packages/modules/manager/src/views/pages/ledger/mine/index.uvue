@@ -10,7 +10,12 @@ import type { GetLedgerBudgetResponse } from '../../../../rpc/manager/app/v1/led
 import type { LedgerCategoryItem } from '../../../../rpc/manager/app/v1/ledger_category'
 import type { LedgerFixedRuleItem } from '../../../../rpc/manager/app/v1/ledger_fixed_rule'
 import type { LedgerPaymentChannelItem } from '../../../../rpc/manager/app/v1/ledger_payment_channel'
-import { localDateKey, money } from '../../../../utils/ledger'
+import {
+  LEDGER_SYSTEM_CATEGORY_COUNT,
+  LEDGER_SYSTEM_CHANNEL_COUNT,
+  localDateKey,
+  money,
+} from '../../../../utils/ledger'
 import {
   getPersonalBudget,
   listFixedRules,
@@ -30,56 +35,83 @@ const channels = ref<LedgerPaymentChannelItem[]>()
 const fixedRules = ref<LedgerFixedRuleItem[]>()
 const budget = ref<GetLedgerBudgetResponse>()
 const loading = ref(true)
+const signedIn = ref(userStore.isAuthenticated())
 let requestSeq = 0
 
 const entries = computed(() => [
   {
     icon: 'receipt',
     title: t('module.ledger.mine.categories'),
-    summary: categories.value
+    summary: !signedIn.value
       ? t('module.ledger.mine.categories_summary', {
-          system: categories.value.filter((item) => item.owner_type === 1).length,
-          custom: categories.value.filter((item) => item.owner_type === 2).length,
+          system: LEDGER_SYSTEM_CATEGORY_COUNT,
+          custom: 0,
         })
-      : '',
+      : categories.value
+        ? t('module.ledger.mine.categories_summary', {
+            system: categories.value.filter((item) => item.owner_type === 1).length,
+            custom: categories.value.filter((item) => item.owner_type === 2).length,
+          })
+        : '',
     open: () => openLedgerSettings('LEDGER_CATEGORIES'),
   },
   {
     icon: 'wallet',
     title: t('module.ledger.mine.channels'),
-    summary: channels.value
+    summary: !signedIn.value
       ? t('module.ledger.mine.channels_summary', {
-          system: channels.value.filter((item) => item.owner_type === 1).length,
-          custom: channels.value.filter((item) => item.owner_type === 2).length,
+          system: LEDGER_SYSTEM_CHANNEL_COUNT,
+          custom: 0,
         })
-      : '',
+      : channels.value
+        ? t('module.ledger.mine.channels_summary', {
+            system: channels.value.filter((item) => item.owner_type === 1).length,
+            custom: channels.value.filter((item) => item.owner_type === 2).length,
+          })
+        : '',
     open: () => openLedgerSettings('LEDGER_CHANNELS'),
   },
   {
     icon: 'chart',
     title: t('module.ledger.mine.budget'),
-    summary: budget.value
+    summary: !signedIn.value
       ? t('module.ledger.mine.budget_summary', {
-          total: money(budget.value.amount),
-          daily: money(budget.value.daily_available),
+          total: money(0),
+          daily: money(0),
         })
-      : '',
+      : budget.value
+        ? t('module.ledger.mine.budget_summary', {
+            total: money(budget.value.amount),
+            daily: money(budget.value.daily_available),
+          })
+        : '',
     open: openBudget,
   },
   {
     icon: 'repeat',
     title: t('module.ledger.mine.fixed'),
-    summary: fixedRules.value
-      ? t('module.ledger.mine.fixed_summary', {
-          count: fixedRules.value.filter((item) => item.enabled).length,
-        })
-      : '',
+    summary: !signedIn.value
+      ? t('module.ledger.mine.fixed_summary', { count: 0 })
+      : fixedRules.value
+        ? t('module.ledger.mine.fixed_summary', {
+            count: fixedRules.value.filter((item) => item.enabled).length,
+          })
+        : '',
     open: () => openLedgerSettings('LEDGER_FIXED'),
   },
 ])
 
 onShow(() => {
-  if (!userStore.isAuthenticated()) return
+  signedIn.value = userStore.isAuthenticated()
+  if (!signedIn.value) {
+    requestSeq++
+    categories.value = undefined
+    channels.value = undefined
+    fixedRules.value = undefined
+    budget.value = undefined
+    budgetVisible.value = false
+    return
+  }
   const currentMonth = localDateKey().slice(0, 7)
   if (month.value !== currentMonth) {
     month.value = currentMonth
@@ -87,6 +119,11 @@ onShow(() => {
   }
   void loadSummaries()
 })
+
+/** 游客只查看摘要，已登录时可以打开管理页。 */
+function openSummary(open: () => unknown) {
+  if (userStore.isAuthenticated()) void open()
+}
 
 /** 刷新账本摘要，单项请求失败时保留对应功能入口。 */
 async function loadSummaries() {
@@ -125,6 +162,7 @@ async function openBudget() {
 /** 记账或保存预算后刷新本月预算和日均可用金额。 */
 async function refreshBudget() {
   budgetVisible.value = false
+  if (!userStore.isAuthenticated()) return
   try {
     budget.value = await getPersonalBudget(month.value)
   } catch {
@@ -138,14 +176,14 @@ async function refreshBudget() {
   <view>
     <KratosMyPage>
       <template #extensions>
-        <view v-if="userStore.isAuthenticated()" class="ledger-mine-group">
+        <view class="ledger-mine-group">
           <view class="k-glass">
             <view
               v-for="entry in entries"
               :key="entry.icon"
               class="ledger-mine-row"
-              hover-class="ledger-mine-row--active"
-              @tap="entry.open()"
+              :hover-class="signedIn ? 'ledger-mine-row--active' : 'none'"
+              @tap="openSummary(entry.open)"
             >
               <view class="k-set-row__icon ledger-mine-icon">
                 <LedgerIcon :name="entry.icon" :size="18" :color="themeStore.colors.primary" />
@@ -155,7 +193,7 @@ async function refreshBudget() {
                 <text v-if="entry.summary" class="ledger-mine-summary">{{ entry.summary }}</text>
                 <view v-else-if="loading" class="skeleton mine-placeholder" aria-hidden="true" />
               </view>
-              <view class="k-set-row__arrow"></view>
+              <view v-if="signedIn" class="k-set-row__arrow"></view>
             </view>
           </view>
         </view>
