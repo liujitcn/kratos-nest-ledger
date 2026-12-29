@@ -65,9 +65,9 @@ DOCKER_PLATFORMS ?= $(if $(strip $(DOCKER_PLATFORM)),$(DOCKER_PLATFORM),linux/am
 # 将多架构镜像写入本地镜像存储，并使用 Docker media types。
 DOCKER_LOCAL_OUTPUT ?= --output type=image,oci-mediatypes=false,store=true
 DOCKER_GOPROXY ?= $(or $(shell go env GOPROXY 2>/dev/null),https://proxy.golang.org,direct)
-DOCKER_PUSH_IMAGE ?= swr.cn-north-4.myhuaweicloud.com/liujitcn/kratos/kratos-nest-ledger
+IMAGE ?= kratos/kratos-nest-ledger
+DOCKER_PUSH_IMAGE ?= swr.cn-north-4.myhuaweicloud.com/liujitcn/$(IMAGE)
 HARBOR_PUSH_IMAGE ?=
-IMAGE ?= kratos-nest-ledger
 PROJECT_VERSION_FILE ?= $(BACKEND_DIR)/internal/const/app.go
 PROJECT_VERSION := $(shell sed -n 's/^[[:space:]]*Version[[:space:]]*=[[:space:]]*"\([0-9][0-9.]*\)"[[:space:]]*$$/\1/p' "$(PROJECT_VERSION_FILE)")
 TAG ?= $(PROJECT_VERSION)
@@ -394,7 +394,7 @@ help:
 	@printf "  %-24s %s\n" "DOCKER_PLATFORMS" "Docker 构建平台列表，当前: $(DOCKER_PLATFORMS)"
 	@printf "  %-24s %s\n" "DOCKER_PLATFORM" "单平台参数，将用作 DOCKER_PLATFORMS 的默认值"
 	@printf "  %-24s %s\n" "DOCKER_LOCAL_OUTPUT" "Docker 本地输出方式，当前: $(DOCKER_LOCAL_OUTPUT)"
-	@printf "  %-24s %s\n" "DOCKER_PUSH_IMAGE" "SWR 推送目标，不含镜像标签"
+	@printf "  %-24s %s\n" "DOCKER_PUSH_IMAGE" "华为云 SWR 推送目标，当前为 $(DOCKER_PUSH_IMAGE):$(TAG)"
 	@printf "  %-24s %s\n" "HARBOR_PUSH_IMAGE" "Harbor 推送目标，不含镜像标签"
 	@printf "  %-24s %s\n" "DOCKER_GOPROXY" "Docker 内 Go 模块代理，当前: $(DOCKER_GOPROXY)"
 	@printf "  %-24s %s\n" "CONTAINER_NAME" "Docker 容器名，当前: $(CONTAINER_NAME)"

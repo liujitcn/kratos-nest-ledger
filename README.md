@@ -55,12 +55,12 @@ make check
 
 ### 推送 Docker 镜像
 
-先登录目标仓库并执行 `make docker-build`。推送命令复用本机的 `kratos-nest-ledger` 镜像，`TAG` 默认读取 `backend/internal/const/app.go` 中的 `Version`。构建时若指定了 `IMAGE` 或 `TAG`，推送时使用相同的值。仓库地址不带标签。
+先登录目标仓库并执行 `make docker-build`。构建、运行和推送使用同一个本地镜像，`IMAGE` 默认为 `kratos/kratos-nest-ledger`，`TAG` 默认读取 `backend/internal/const/app.go` 中的 `Version`。构建时若指定了 `IMAGE` 或 `TAG`，运行和推送时使用相同的值。仓库地址不带标签。
 
 | 命令 | 推送目标 |
 | --- | --- |
 | `make docker-push` | 所有已配置的仓库，默认仅推送到华为云 SWR |
-| `make docker-push-hw` | 仅推送到 SWR，`DOCKER_PUSH_IMAGE` 默认为 `swr.cn-north-4.myhuaweicloud.com/liujitcn/kratos/kratos-nest-ledger` |
+| `make docker-push-hw` | 仅推送到 SWR，`DOCKER_PUSH_IMAGE` 默认为 `swr.cn-north-4.myhuaweicloud.com/liujitcn/$(IMAGE)` |
 | `make docker-push-harbor HARBOR_PUSH_IMAGE=harbor.example.com/kratos/kratos-nest-ledger` | 仅推送到指定的 Harbor 仓库 |
 
 推送成功后会删除本地推送标签，最后一个推送目标完成后会删除本地构建镜像标签。
