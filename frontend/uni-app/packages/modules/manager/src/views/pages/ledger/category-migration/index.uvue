@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onLoad } from '@dcloudio/uni-app'
 import { navigateAppView, t } from '@liujitcn/kratos-uni-app-core'
+import KratosSubmitButton from '@liujitcn/kratos-uni-app-core/components/KratosSubmitButton.uvue'
 import { computed, ref } from 'vue'
 import { defLedgerCategoryMigrationService } from '../../../../api/manager/app/v1/ledger_category_migration'
 import LedgerIcon from '../../../../components/LedgerIcon.uvue'
@@ -318,14 +319,14 @@ async function loadDetail() {
         <view v-else class="hint">
           <text class="hint-text">{{ t('module.ledger.migration.all_hint') }}</text>
         </view>
-        <button
-          class="btn-primary"
+        <KratosSubmitButton
+          button-class="btn-primary"
           hover-class="none"
           :disabled="submitDisabled || (mode === 'selected' && !selectedIds.length)"
-          @tap="submitMigration"
+          :on-submit="submitMigration"
         >
           {{ t('module.ledger.migration.submit') }}
-        </button>
+        </KratosSubmitButton>
       </template>
       <text v-else class="hint-text">{{ t('module.ledger.migration.no_targets') }}</text>
     </view>

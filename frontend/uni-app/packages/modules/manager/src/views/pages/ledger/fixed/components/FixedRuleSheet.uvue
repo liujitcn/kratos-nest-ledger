@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { t } from '@liujitcn/kratos-uni-app-core'
+import KratosSubmitButton from '@liujitcn/kratos-uni-app-core/components/KratosSubmitButton.uvue'
 import { computed, ref } from 'vue'
 import { defLedgerFixedRuleService } from '../../../../../api/manager/app/v1/ledger_fixed_rule'
 import LedgerDatePicker from '../../../../../components/LedgerDatePicker.uvue'
@@ -308,15 +309,14 @@ async function saveRule() {
       </view>
     </view>
     <text class="rule-preview">{{ preview }}</text>
-    <button
-      class="btn-primary"
+    <KratosSubmitButton
+      button-class="btn-primary"
       hover-class="none"
       :disabled="saving"
-      :loading="saving"
-      @tap="saveRule"
+      :on-submit="saveRule"
     >
       {{ t('module.ledger.fixed.save') }}
-    </button>
+    </KratosSubmitButton>
   </LedgerSheet>
 </template>
 

@@ -2,6 +2,7 @@
 import { onShow } from '@dcloudio/uni-app'
 import { navigateAppView, t } from '@liujitcn/kratos-uni-app-core'
 import KratosEmpty from '@liujitcn/kratos-uni-app-core/components/KratosEmpty.uvue'
+import KratosSubmitButton from '@liujitcn/kratos-uni-app-core/components/KratosSubmitButton.uvue'
 import { useThemeStore } from '@liujitcn/kratos-uni-app-core/stores'
 import { computed, ref, watch } from 'vue'
 import { defLedgerCategoryService } from '../../../../api/manager/app/v1/ledger_category'
@@ -337,15 +338,14 @@ async function deleteCategory(item: LedgerCategoryItem) {
           :disabled="saving"
           @uploading="uploading = $event"
         />
-        <button
-          class="btn-primary"
+        <KratosSubmitButton
+          button-class="btn-primary"
           hover-class="none"
           :disabled="saveDisabled"
-          :loading="saving"
-          @tap="saveCategory"
+          :on-submit="saveCategory"
         >
           {{ t('common.action.save') }}
-        </button>
+        </KratosSubmitButton>
       </LedgerSheet>
     </template>
   </LedgerPageFrame>

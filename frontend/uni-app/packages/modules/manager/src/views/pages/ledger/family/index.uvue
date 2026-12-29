@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onHide, onShow } from '@dcloudio/uni-app'
-import { t } from '@liujitcn/kratos-uni-app-core'
+import { t, type KratosSubmitButtonRef } from '@liujitcn/kratos-uni-app-core'
+import KratosSubmitButton from '@liujitcn/kratos-uni-app-core/components/KratosSubmitButton.uvue'
 import { useThemeStore } from '@liujitcn/kratos-uni-app-core/stores'
 import { hasValidToken } from '@liujitcn/kratos-uni-app-core/utils/auth'
 import { navigateToLogin } from '@liujitcn/kratos-uni-app-core/utils/navigation'
@@ -43,6 +44,8 @@ const loading = ref(!guest.value)
 const submitting = ref(false)
 const scanning = ref(false)
 const sheet = ref<'' | 'create' | 'manage' | 'rename' | 'invite' | 'camera'>('')
+const familyName = ref('')
+const nameButton = ref<KratosSubmitButtonRef>()
 const selectedTransaction = ref<LedgerTransactionListItem>()
 const familyOverview = ref<GetLedgerOverviewResponse>()
 const familyTransactions = ref<LedgerTransactionListItem[]>([])
@@ -199,6 +202,7 @@ function changeMember(event: PickerChangeEvent) {
 /** 仅允许当前家庭创建者打开改名面板。 */
 function editName() {
   if (busy.value || !isOwner.value || !family.value) return
+  familyName.value = family.value.name
   sheet.value = 'rename'
 }
 
@@ -220,16 +224,17 @@ function ensureFamilyLogin(): boolean {
 /** 允许已登录且尚未加入家庭的用户打开创建表单。 */
 function openCreateFamily() {
   if (busy.value || joined.value || pending.value || !ensureFamilyLogin()) return
+  familyName.value = ''
   sheet.value = 'create'
 }
 
-/** 直接读取表单提交值，避免 H5 输入事件节流导致保存旧名称。 */
-async function saveFamilyName(value: string) {
+/** 键盘确认和按钮点击共用一次家庭名称提交。 */
+async function saveFamilyName() {
   if (busy.value || pending.value || !ensureFamilyLogin()) return
   const info = family.value
   const rename = sheet.value === 'rename'
   if (!info || (rename ? !isOwner.value : joined.value)) return
-  const name = value.trim()
+  const name = familyName.value.trim()
   if (!name) {
     uni.showToast({ title: t('module.ledger.family.name_required'), icon: 'none' })
     return
@@ -652,24 +657,30 @@ function showActionError(error: unknown) {
         <view v-if="sheet === 'create'" class="hint">
           <text class="hint-text">{{ t('module.ledger.family.create_hint') }}</text>
         </view>
-        <form @submit="saveFamilyName($event.detail.value.name)">
-          <view class="field">
-            <text class="field-label">{{ t('module.ledger.family.name') }}</text>
-            <input
-              name="name"
-              :value="sheet === 'rename' ? family?.name : ''"
-              class="field-input"
-              :maxlength="128"
-              :placeholder="t('module.ledger.family.name_example')"
-            />
-          </view>
-          <button v-if="errorMessage" class="btn-secondary" @tap="loadFamily">
-            {{ t('module.ledger.family.refresh') }}
-          </button>
-          <button v-else class="btn-primary" hover-class="none" :disabled="busy" form-type="submit">
-            {{ sheet === 'create' ? t('module.ledger.family.create') : t('common.action.save') }}
-          </button>
-        </form>
+        <view class="field">
+          <text class="field-label">{{ t('module.ledger.family.name') }}</text>
+          <!-- H5 输入事件有节流，失焦和键盘确认时用事件中的最新名称。 -->
+          <input
+            v-model="familyName"
+            class="field-input"
+            :maxlength="128"
+            :placeholder="t('module.ledger.family.name_example')"
+            @blur="familyName = $event.detail.value"
+            @confirm="familyName = $event.detail.value; nameButton?.submit()"
+          />
+        </view>
+        <button v-if="errorMessage" class="btn-secondary" @tap="loadFamily">
+          {{ t('module.ledger.family.refresh') }}
+        </button>
+        <KratosSubmitButton
+          v-else
+          ref="nameButton"
+          button-class="btn-primary"
+          :disabled="busy"
+          :on-submit="saveFamilyName"
+        >
+          {{ sheet === 'create' ? t('module.ledger.family.create') : t('common.action.save') }}
+        </KratosSubmitButton>
       </LedgerSheet>
       <FamilyInviteSheet v-if="isOwner && sheet === 'invite'" @close="closeSheet" />
       <!-- #ifdef H5 -->

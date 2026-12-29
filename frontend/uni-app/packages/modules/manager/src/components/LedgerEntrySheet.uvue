@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { t } from '@liujitcn/kratos-uni-app-core'
+import KratosSubmitButton from '@liujitcn/kratos-uni-app-core/components/KratosSubmitButton.uvue'
 import { useUserStore } from '@liujitcn/kratos-uni-app-core/stores'
 import { uploadFileList } from '@liujitcn/kratos-uni-app-core/utils/file'
 import { defLedgerTransactionService } from '../api/manager/app/v1/ledger_transaction'
@@ -716,34 +717,34 @@ function onEntryDateChange(date: string) {
         </view>
       </view>
       <view class="quick-actions">
-        <button
+        <KratosSubmitButton
           v-if="!guest"
-          class="btn-secondary"
+          button-class="btn-secondary"
           hover-class="none"
           :disabled="!ready || !entryCategoryId || saving || uploading"
-          @tap="saveEntry(true)"
+          :on-submit="() => saveEntry(true)"
         >
           {{ t('module.ledger.entry.again') }}
-        </button>
-        <button
-          class="btn-primary"
+        </KratosSubmitButton>
+        <KratosSubmitButton
+          button-class="btn-primary"
           hover-class="none"
           :disabled="!ready || !entryCategoryId || saving || uploading"
-          @tap="saveEntry()"
+          :on-submit="saveEntry"
         >
           {{ t('common.action.save') }}
-        </button>
+        </KratosSubmitButton>
       </view>
     </template>
     <template v-else-if="ready">
-      <button
-        class="btn-primary"
+      <KratosSubmitButton
+        button-class="btn-primary"
         hover-class="none"
         :disabled="saving || uploading"
-        @tap="saveEntry()"
+        :on-submit="saveEntry"
       >
         {{ entryEditingId ? t('module.ledger.entry.save_changes') : t('common.action.save') }}
-      </button>
+      </KratosSubmitButton>
       <LedgerTransactionHistory v-if="entryEditingId" :transaction-id="entryEditingId" />
       <button
         v-if="entryEditingId"

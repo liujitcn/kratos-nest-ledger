@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { t } from '@liujitcn/kratos-uni-app-core'
+import KratosSubmitButton from '@liujitcn/kratos-uni-app-core/components/KratosSubmitButton.uvue'
 import { ref } from 'vue'
 import { defLedgerBudgetService } from '../api/manager/app/v1/ledger_budget'
 import { LedgerBudgetScope } from '../rpc/manager/app/v1/ledger_budget'
@@ -52,9 +53,14 @@ async function saveBudget() {
       <text class="field-label">{{ t('module.ledger.bills.budget_amount', { month }) }}</text>
       <input v-model="budgetAmount" class="field-input" type="digit" :disabled="saving" placeholder="0.00" />
     </view>
-    <button class="btn-primary" hover-class="none" :loading="saving" :disabled="saving" @tap="saveBudget">
+    <KratosSubmitButton
+      button-class="btn-primary"
+      hover-class="none"
+      :disabled="saving"
+      :on-submit="saveBudget"
+    >
       {{ t('common.action.save') }}
-    </button>
+    </KratosSubmitButton>
   </LedgerSheet>
 </template>
 
