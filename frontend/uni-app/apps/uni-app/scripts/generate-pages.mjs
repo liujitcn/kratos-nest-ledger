@@ -21,17 +21,29 @@ const pageStyles = {
   'pages/webview/webview': { navigationBarTitleText: '' },
 }
 
+const shareTitle = '米罐记账｜轻松记录每一笔收支'
+
 // 公共登录回跳使用 pages/index/index，宿主将它映射到首个业务页「账单」。
 // 需要在记账后刷新数据的页面自行挂载底栏，直接接收弹窗的保存事件。
 const pageOverrides = {
   '@manager/uni-app-module/views/pages/ledger/bills/index.uvue': {
     route: 'pages/index/index',
     titleKey: 'module.ledger.bills.title',
+    sharePreviewTitleKey: 'module.ledger.bills.title',
     tabBar: null,
   },
-  '@manager/uni-app-module/views/pages/ledger/statistics/index.uvue': { tabBar: null },
-  '@manager/uni-app-module/views/pages/ledger/family/index.uvue': { tabBar: null },
-  '@manager/uni-app-module/views/pages/ledger/mine/index.uvue': { tabBar: null },
+  '@manager/uni-app-module/views/pages/ledger/statistics/index.uvue': {
+    sharePreviewTitleKey: 'module.ledger.tabs.statistics',
+    tabBar: null,
+  },
+  '@manager/uni-app-module/views/pages/ledger/family/index.uvue': {
+    sharePreviewTitleKey: 'module.ledger.tabs.family',
+    tabBar: null,
+  },
+  '@manager/uni-app-module/views/pages/ledger/mine/index.uvue': {
+    sharePreviewTitleKey: 'core.navigation.my',
+    tabBar: null,
+  },
   '@manager/uni-app-module/views/pages/ledger/categories/index.uvue': { tabBar: null },
   '@manager/uni-app-module/views/pages/ledger/category-migration/index.uvue': { tabBar: null },
   '@manager/uni-app-module/views/pages/ledger/entry/index.uvue': { tabBar: null },
@@ -94,25 +106,78 @@ function createPageWrapper({
   route,
   source,
   titleKey,
+  sharePreviewTitleKey,
   tabBar = '@manager/uni-app-module/views/pages/ledger/components/LedgerTabBar.uvue',
 }) {
   const tabImport = tabBar ? `\nimport KratosTabBar from '${tabBar}'` : ''
   const tabView = tabBar ? `\n  <KratosTabBar route="${route}" />` : ''
-  const titleImport = titleKey ? 't' : 'setAppPageTitle'
+  const titleImport = titleKey
+    ? 't'
+    : sharePreviewTitleKey
+      ? 'setAppPageTitle, t'
+      : 'setAppPageTitle'
   const setTitle = titleKey
     ? `uni.setNavigationBarTitle({ title: t('${titleKey}') })`
     : `setAppPageTitle('${route}')`
+  const shareImports = sharePreviewTitleKey
+    ? `
+// #ifdef MP-WEIXIN
+import { onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
+import LedgerSharePreview from '@manager/uni-app-module/views/pages/ledger/components/LedgerSharePreview.uvue'
+// #endif`
+    : ''
+  const shareSetup = sharePreviewTitleKey
+    ? `
+
+let isSharePreview = false
+// #ifdef MP-WEIXIN
+// 朋友圈单页模式只渲染分享预览，避免初始化个人账本页面。
+isSharePreview = wx.getEnterOptionsSync().scene === 1154
+onLoad(() => {
+  if (!isSharePreview) wx.showShareMenu({ menus: ['shareAppMessage', 'shareTimeline'] })
+})
+onShareAppMessage(() => ({
+  title: '${shareTitle}',
+  path: '/${route}',
+  imageUrl: getShareImageUrl('ledger_share_friend.jpg'),
+}))
+onShareTimeline(() => ({
+  title: '${shareTitle}',
+  query: '',
+  imageUrl: getShareImageUrl('ledger_share_timeline.jpg'),
+}))
+
+/** 复制包内封面，让微信分享弹层可以读取本地图片。 */
+function getShareImageUrl(name: string): string {
+  const packagedPath = '/static/ledger-images/' + name
+  const localPath = wx.env.USER_DATA_PATH + '/' + name
+  try {
+    wx.getFileSystemManager().copyFileSync(packagedPath, localPath)
+    return localPath
+  } catch (error) {
+    console.warn('复制分享封面失败', error)
+    return packagedPath
+  }
+}
+// #endif`
+    : ''
+  const pageView = sharePreviewTitleKey
+    ? `<KratosPage v-if="!isSharePreview" v-bind="$attrs" />
+  <!-- #ifdef MP-WEIXIN -->
+  <LedgerSharePreview v-else :page-title="t('${sharePreviewTitleKey}')" />
+  <!-- #endif -->`
+    : `<KratosPage v-bind="$attrs" />`
   return `<script setup lang="ts">
 import { onShow } from '@dcloudio/uni-app'
 import { ${titleImport} } from '@liujitcn/kratos-uni-app-core'
-import KratosPage from '${source}'${tabImport}
+import KratosPage from '${source}'${tabImport}${shareImports}
 
 defineOptions({ inheritAttrs: false })
-onShow(() => ${setTitle})
+onShow(() => ${setTitle})${shareSetup}
 </script>
 
 <template>
-  <KratosPage v-bind="$attrs" />${tabView}
+  ${pageView}${tabView}
 </template>
 `
 }

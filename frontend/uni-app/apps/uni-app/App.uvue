@@ -6,6 +6,12 @@ import {
 } from '@liujitcn/kratos-uni-app-system'
 
 onLaunch(() => console.log('App Launch'))
-onShow(() => resumeNotificationPolling())
+onShow((options) => {
+  // #ifdef MP-WEIXIN
+  // 朋友圈单页预览不加载个人通知。
+  if (options.scene === 1154) return
+  // #endif
+  resumeNotificationPolling()
+})
 onHide(() => pauseNotificationPolling())
 </script>

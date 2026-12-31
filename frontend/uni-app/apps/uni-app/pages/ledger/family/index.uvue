@@ -1,12 +1,51 @@
 <script setup lang="ts">
 import { onShow } from '@dcloudio/uni-app'
-import { setAppPageTitle } from '@liujitcn/kratos-uni-app-core'
+import { setAppPageTitle, t } from '@liujitcn/kratos-uni-app-core'
 import KratosPage from '@manager/uni-app-module/views/pages/ledger/family/index.uvue'
+// #ifdef MP-WEIXIN
+import { onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
+import LedgerSharePreview from '@manager/uni-app-module/views/pages/ledger/components/LedgerSharePreview.uvue'
+// #endif
 
 defineOptions({ inheritAttrs: false })
 onShow(() => setAppPageTitle('pages/ledger/family/index'))
+
+let isSharePreview = false
+// #ifdef MP-WEIXIN
+// 朋友圈单页模式只渲染分享预览，避免初始化个人账本页面。
+isSharePreview = wx.getEnterOptionsSync().scene === 1154
+onLoad(() => {
+  if (!isSharePreview) wx.showShareMenu({ menus: ['shareAppMessage', 'shareTimeline'] })
+})
+onShareAppMessage(() => ({
+  title: '米罐记账｜轻松记录每一笔收支',
+  path: '/pages/ledger/family/index',
+  imageUrl: getShareImageUrl('ledger_share_friend.jpg'),
+}))
+onShareTimeline(() => ({
+  title: '米罐记账｜轻松记录每一笔收支',
+  query: '',
+  imageUrl: getShareImageUrl('ledger_share_timeline.jpg'),
+}))
+
+/** 复制包内封面，让微信分享弹层可以读取本地图片。 */
+function getShareImageUrl(name: string): string {
+  const packagedPath = '/static/ledger-images/' + name
+  const localPath = wx.env.USER_DATA_PATH + '/' + name
+  try {
+    wx.getFileSystemManager().copyFileSync(packagedPath, localPath)
+    return localPath
+  } catch (error) {
+    console.warn('复制分享封面失败', error)
+    return packagedPath
+  }
+}
+// #endif
 </script>
 
 <template>
-  <KratosPage v-bind="$attrs" />
+  <KratosPage v-if="!isSharePreview" v-bind="$attrs" />
+  <!-- #ifdef MP-WEIXIN -->
+  <LedgerSharePreview v-else :page-title="t('module.ledger.tabs.family')" />
+  <!-- #endif -->
 </template>
