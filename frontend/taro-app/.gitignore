@@ -1,5 +1,6 @@
 node_modules
 dist
+/apps/taro-app/.swc/
 .kratos-taro-app-pages-state.json
 .kratos-taro-app-pages-state.json.*
 apps/taro-app/src/pages/*
