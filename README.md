@@ -1,6 +1,6 @@
 # 米罐记账管理系统
 
-项目基于 `kratos-admin v0.1.48`，后端和 API 模块使用 `v0.1.48`，管理端、uni-app 和 Taro 的底座包锁定在 `0.1.48`。本地业务模块为 `manager`，应用和业务包独立维护版本。
+项目基于 `kratos-admin v0.1.50`，后端和 API 模块使用 `v0.1.50`，管理端、uni-app 和 Taro 的底座包锁定在 `0.1.50`。本地业务模块为 `manager`，应用和业务包独立维护版本。
 
 管理端通过官方 npm 包加载 RAG 知识库和 BI 分析，模块注册见 `frontend/admin/apps/admin/src/module-manifest.ts`。对应服务由 Admin Backend 提供，无需创建同名本地模块。
 
