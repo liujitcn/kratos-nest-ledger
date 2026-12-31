@@ -8,5 +8,5 @@ const (
 	// Name 是当前项目展示名称。
 	Name = "米罐记账管理系统"
 	// Version 表示当前后端服务版本。
-	Version = "0.0.2"
+	Version = "0.0.3"
 )
