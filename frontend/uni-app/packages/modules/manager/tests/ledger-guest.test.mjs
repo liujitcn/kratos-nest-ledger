@@ -40,6 +40,46 @@ function loadPage(path, modules, uni, props = {}) {
   return loadSource(path, modules, uni).default.setup(props, { expose() {} })
 }
 
+test('游客两种收支方向的类目和支付渠道与两套数据库的默认编号、名称和排序一致', () => {
+  const messages = JSON.parse(readFileSync(new URL('../src/locales/zh-CN.json', import.meta.url)))
+  const { createGuestCategories, createGuestChannels } = loadSource('../src/utils/ledger-guest.ts', {
+    [core]: { t: (key) => messages[key] },
+    '../rpc/manager/app/v1/ledger_category': {
+      LedgerCategoryDirection: {
+        LEDGER_CATEGORY_DIRECTION_EXPENSE: 1,
+        LEDGER_CATEGORY_DIRECTION_INCOME: 2,
+      },
+    },
+    '../rpc/manager/common/v1/common': {
+      IconType: { ICON_TYPE_ICON: 1 },
+      OwnerType: { OWNER_TYPE_SYSTEM: 1 },
+      Status: { STATUS_ACTIVE: 1 },
+    },
+  })
+  const categories = createGuestCategories().map(({ id, direction, name, sort_order }) => [
+    id, direction, name, sort_order,
+  ])
+  const channels = createGuestChannels().map(({ id, name, sort_order }) => [id, name, sort_order])
+  assert.equal(categories.length, 18)
+  assert.equal(channels.length, 7)
+  for (const database of ['mysql', 'postgres']) {
+    const seed = readFileSync(
+      new URL(`../../../../../../backend/migration/assets/v0.0.1/${database}/default_data.up.sql`, import.meta.url),
+      'utf8',
+    )
+    const seededCategories = Array.from(
+      seed.matchAll(/VALUES \((200\d\d), 1, 1, ([12]), '([^']+)', 1, '', (\d+), 1,/g),
+      ([, id, direction, name, order]) => [Number(id), Number(direction), name, Number(order)],
+    )
+    const seededChannels = Array.from(
+      seed.matchAll(/VALUES \((210\d\d), 1, 1, '([^']+)', 1, '[^']+', (\d+), 1,/g),
+      ([, id, name, order]) => [Number(id), name, Number(order)],
+    )
+    assert.deepEqual(categories, seededCategories, database)
+    assert.deepEqual(channels, seededChannels, database)
+  }
+})
+
 test('微信游客打开首页直达空账单，显式路由和已登录首页仍走原守卫', () => {
   const urls = []
   let onLoad
@@ -172,14 +212,17 @@ test('游客可以直接打开家庭标签，底栏名称与试填登录流程�
   const draft = {
     amount: 100,
     categoryId: 20001,
+    paymentChannelId: 21002,
     date: '2026-11-30',
     direction: 1,
   }
-  page.confirmEntryLogin(draft)
+  page.confirmEntryLogin(draft, 'save')
+  assert.equal(modals[0].content, '登录后即可继续保存这笔账。')
   modals.shift().success({ confirm: false })
   assert.equal(handoff.draft, undefined)
   assert.deepEqual(logins, [])
-  page.confirmEntryLogin(draft)
+  page.confirmEntryLogin(draft, 'attachment')
+  assert.equal(modals[0].content, '登录后即可添加凭据。')
   modals.shift().success({ confirm: true })
   assert.deepEqual(logins, [routes.LEDGER_HOME])
   signedIn = true
@@ -188,7 +231,7 @@ test('游客可以直接打开家庭标签，底栏名称与试填登录流程�
   assert.equal(handoff.draft, undefined)
 })
 
-test('家庭游客看到创建和加入入口，点击确认后才登录，未登录时不读数据或打开相机', async () => {
+test('家庭创建和加入入口文案不随登录状态变化，游客需登录才能继续', async () => {
   const { renderToString } = requireHost('vue/server-renderer')
   const messages = JSON.parse(readFileSync(new URL('../src/locales/zh-CN.json', import.meta.url)))
   const path = '../src/views/pages/ledger/family/index.uvue'
@@ -198,7 +241,13 @@ test('家庭游客看到创建和加入入口，点击确认后才登录，未�
   let signedIn = false
   let onShow
   const modules = {
-    [app]: { onShow: (callback) => (onShow = callback), onHide: () => {} },
+    [app]: {
+      onShow: (callback) => {
+        onShow = callback
+        if (vue.getCurrentInstance()) vue.onServerPrefetch(async () => callback())
+      },
+      onHide: () => {},
+    },
     [core]: { t: (key) => messages[key] ?? key },
     [core + '/stores']: { useThemeStore: () => ({}) },
     [auth]: { hasValidToken: () => signedIn },
@@ -225,9 +274,10 @@ test('家庭游客看到创建和加入入口，点击确认后才登录，未�
     scanCode: () => assert.fail('游客不得打开扫码相机'),
   }
   const component = loadSource(path, modules, uni, true).default
-  const serverApp = vue.createSSRApp(component)
-  serverApp.component('uni-icons', () => null).component('picker', () => null)
-  const html = await renderToString(serverApp)
+  const renderFamily = () => renderToString(
+    vue.createSSRApp(component).component('uni-icons', () => null).component('picker', () => null),
+  )
+  const html = await renderFamily()
   assert.match(html, />创建家庭<\/button>/)
   assert.match(html, />加入家庭<\/button>/)
   assert.doesNotMatch(html, /<button[^>]*disabled/)
@@ -259,6 +309,11 @@ test('家庭游客看到创建和加入入口，点击确认后才登录，未�
   assert.equal(page.sheet.value, '')
   assert.equal(page.family.value, undefined)
   assert.equal(requests, 1)
+
+  signedIn = true
+  const signedInHtml = await renderFamily()
+  assert.match(signedInHtml, />创建家庭<\/button>/)
+  assert.match(signedInHtml, />加入家庭<\/button>/)
 })
 
 test('统计游客切换周期和日期也不会请求个人统计', () => {

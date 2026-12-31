@@ -496,10 +496,10 @@ function showActionError(error: unknown) {
       <template v-else>
         <text class="family-empty-title">{{ t('module.ledger.family.empty') }}</text>
         <button class="btn-primary" hover-class="none" :disabled="busy" @tap="openCreateFamily">
-          {{ t(guest ? 'module.ledger.guest.family_create' : 'module.ledger.family.create') }}
+          {{ t('module.ledger.family.create_action') }}
         </button>
         <button class="btn-secondary" hover-class="none" :disabled="busy" @tap="scanFamily">
-          {{ t(guest ? 'module.ledger.guest.family_join' : 'module.ledger.family.scan') }}
+          {{ t('module.ledger.family.join_action') }}
         </button>
       </template>
     </view>
@@ -675,7 +675,7 @@ function showActionError(error: unknown) {
         <KratosSubmitButton
           v-else
           ref="nameButton"
-          button-class="btn-primary"
+          button-class="ledger-submit ledger-submit--primary"
           :disabled="busy"
           :on-submit="saveFamilyName"
         >

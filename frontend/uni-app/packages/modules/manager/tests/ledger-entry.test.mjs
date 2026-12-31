@@ -36,7 +36,7 @@ async function openEntry(transaction, props = {}) {
       uploadFileList: () => uploads.shift(),
     },
     '../utils/ledger-image': {
-      chooseLedgerImages: () => ['local-a', 'local-b'],
+      chooseLedgerImages: () => (reads.push('image-picker'), ['local-a', 'local-b']),
       loadLedgerImage: async (path) => 'preview:' + path,
     },
     '../api/manager/app/v1/ledger_transaction': {
@@ -52,16 +52,25 @@ async function openEntry(transaction, props = {}) {
     },
     '../rpc/manager/common/v1/common': { Status: { STATUS_ACTIVE: 1 } },
     '../utils/ledger': {
+      LEDGER_SYSTEM_CHANNEL_CASH_ID: 21003,
       localDateKey: () => date,
       dateKey: () => date,
       parseYuanToFen: Number,
     },
     '../utils/ledger-data': {
       listLedgerCategories: () => (reads.push('categories'), [{ id: 1, direction: 1, status: 1 }]),
-      listLedgerChannels: () => (reads.push('channels'), []),
+      listLedgerChannels: () => {
+        reads.push('channels')
+        return [
+          { id: 21003, status: 1 },
+          { id: 21002, status: 1 },
+          { id: 21005, status: 2 },
+        ]
+      },
     },
     '../utils/ledger-guest': {
       createGuestCategories: () => [{ id: 20001, direction: 1, status: 1 }],
+      createGuestChannels: () => [{ id: 21002, status: 1 }, { id: 21003, status: 1 }],
     },
   }
   const exports = {}
@@ -73,35 +82,49 @@ async function openEntry(transaction, props = {}) {
     { transaction, ...props },
     {
       expose() {},
-      emit: (name, payload) => events.push(payload ? [name, payload] : name),
+      emit: (name, ...args) => events.push(args.length ? [name, ...args] : name),
     },
   )
   await entry.loadEntry()
   return { entry, uploads, requests, notices, modals, events, reads }
 }
 
-test('游客试填不读私有选项、不上传或写入，保存时只传递草稿', async () => {
+test('游客可选支付渠道，凭据和两个保存按钮只传递草稿并提示登录', async () => {
   const { entry, requests, uploads, events, reads } = await openEntry(undefined, { guest: true })
-  assert.deepEqual(reads, [])
   assert.equal(entry.entryAmount.value, '')
+  assert.equal(entry.entryPaymentChannelId.value, 21003)
+  entry.selectOption('channels', 21002)
   await entry.saveEntry()
   assert.deepEqual(events, [])
   await entry.chooseAttachments()
   assert.deepEqual(entry.attachments.value, [])
   assert.deepEqual(uploads, [])
   entry.pressKey('8')
+  await entry.saveEntry(true)
   await entry.saveEntry()
+  assert.equal(entry.entryAmount.value, '8')
+  assert.deepEqual(reads, [])
   assert.deepEqual(requests, [])
+  const draft = {
+    amount: 8,
+    direction: 1,
+    categoryId: 20001,
+    paymentChannelId: 21002,
+    date: '2026-12-01',
+  }
   assert.deepEqual(events, [
-    ['requestLogin', { amount: 8, direction: 1, categoryId: 20001, date: '2026-12-01' }],
+    ['requestLogin', { ...draft, amount: 0 }, 'attachment'],
+    ['requestLogin', draft, 'save'],
+    ['requestLogin', draft, 'save'],
   ])
 })
 
-test('登录后恢复试填金额和日期，已停用的内置类目需要重新选择', async () => {
+test('登录后恢复试填金额、日期和可用渠道，不回填不可用的类目', async () => {
   const draft = {
     amount: 850,
     direction: 1,
     categoryId: 20001,
+    paymentChannelId: 21002,
     date: '2026-11-30',
   }
   const { entry, requests, reads } = await openEntry(undefined, { draft })
@@ -109,7 +132,16 @@ test('登录后恢复试填金额和日期，已停用的内置类目需要重�
   assert.equal(entry.entryAmount.value, '8.50')
   assert.equal(entry.entryDate.value, '2026-11-30')
   assert.equal(entry.entryCategoryId.value, 0)
+  assert.equal(entry.entryPaymentChannelId.value, 21002)
   assert.deepEqual(requests, [])
+})
+
+test('从凭据入口登录时保留未填金额，不回填不可用的渠道', async () => {
+  const { entry } = await openEntry(undefined, {
+    draft: { amount: 0, categoryId: 1, paymentChannelId: 21005, date: '2026-11-30', direction: 1 },
+  })
+  assert.equal(entry.entryAmount.value, '')
+  assert.equal(entry.entryPaymentChannelId.value, 0)
 })
 
 test('H5 账本页将底栏和编辑层限制在系统确认框之下', () => {

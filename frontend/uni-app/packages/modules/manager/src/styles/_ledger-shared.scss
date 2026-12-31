@@ -1,3 +1,5 @@
+@use 'ledger-buttons';
+
 .scope-bar {
   display: flex;
   flex-direction: row;
@@ -434,30 +436,15 @@
 .btn-primary,
 .btn-secondary,
 .btn-danger {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 46px;
-  margin-top: 11px;
-  padding: 0 16px;
-  border-radius: 10px;
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1;
+  @include ledger-buttons.base;
 }
 
 .btn-primary {
-  border: 0;
-  background: #039e8c;
-  color: #ffffff;
+  @include ledger-buttons.primary;
 }
 
 .btn-secondary {
-  border: 1px solid #e3eaf2;
-  background: #eef4fa;
-  color: #039e8c;
+  @include ledger-buttons.secondary;
 }
 
 .btn-danger {

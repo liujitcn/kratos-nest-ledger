@@ -20,7 +20,12 @@ import {
   parseYuanToFen,
 } from '../utils/ledger'
 import { listLedgerCategories, listLedgerChannels } from '../utils/ledger-data'
-import { createGuestCategories, type LedgerEntryDraft } from '../utils/ledger-guest'
+import {
+  createGuestCategories,
+  createGuestChannels,
+  type LedgerEntryDraft,
+  type LedgerEntryLoginAction,
+} from '../utils/ledger-guest'
 import { chooseLedgerImages, loadLedgerImage } from '../utils/ledger-image'
 import LedgerDatePicker from './LedgerDatePicker.uvue'
 import LedgerEntryGrid from './LedgerEntryGrid.uvue'
@@ -38,7 +43,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   close: []
   saved: []
-  requestLogin: [draft: LedgerEntryDraft]
+  requestLogin: [draft: LedgerEntryDraft, action: LedgerEntryLoginAction]
 }>()
 const account = useUserStore().userInfo?.user_name
 const preferenceKey = account ? `ledger.entry.${account}` : ''
@@ -188,12 +193,14 @@ onBeforeUnmount(() => {
   disposed = true
 })
 
-/** 游客使用本地类目，登录后只使用服务端可用选项。 */
+/** 游客使用预置类目和渠道，登录后只使用服务端可用选项。 */
 async function loadEntry() {
   loadFailed.value = false
   if (props.guest) {
     categories.value = createGuestCategories()
+    paymentChannels.value = createGuestChannels()
     entryCategoryId.value = entryCategories.value[0]?.id ?? 0
+    entryPaymentChannelId.value = LEDGER_SYSTEM_CHANNEL_CASH_ID
     ready.value = true
     return
   }
@@ -223,7 +230,7 @@ async function loadEntry() {
       const draft = props.draft
       if (draft) {
         entryDirection.value = draft.direction
-        entryAmount.value = (draft.amount / 100).toFixed(2)
+        entryAmount.value = draft.amount ? (draft.amount / 100).toFixed(2) : ''
         entryDate.value = draft.date
         entryCategoryId.value = entryCategories.value.some((item) => item.id === draft.categoryId)
           ? draft.categoryId
@@ -232,11 +239,12 @@ async function loadEntry() {
         entryCategoryId.value = entryCategories.value[0]?.id ?? 0
       }
       const channels = paymentChannels.value
-      entryPaymentChannelId.value =
-        channels.find((item) => item.id === lastChannelId)?.id ??
-        channels.find((item) => item.id === LEDGER_SYSTEM_CHANNEL_CASH_ID)?.id ??
-        channels[0]?.id ??
-        0
+      entryPaymentChannelId.value = draft
+        ? channels.find((item) => item.id === draft.paymentChannelId)?.id ?? 0
+        : channels.find((item) => item.id === lastChannelId)?.id ??
+          channels.find((item) => item.id === LEDGER_SYSTEM_CHANNEL_CASH_ID)?.id ??
+          channels[0]?.id ??
+          0
     }
     ready.value = true
   } catch (error) {
@@ -291,9 +299,13 @@ function appendAttachments(paths: string[], previews: string[] = []) {
   })
 }
 
-/** 已登录时可以多选凭据，上传失败时保留已成功的项目。 */
+/** 游客点击凭据时提示登录，登录后上传失败时保留已成功的项目。 */
 async function chooseAttachments() {
-  if (props.guest || !ready.value || uploading.value || saving.value) return
+  if (!ready.value || uploading.value || saving.value) return
+  if (props.guest) {
+    requestEntryLogin(amountFen.value, 'attachment')
+    return
+  }
   uploading.value = true
   try {
     const files = await chooseLedgerImages(9)
@@ -359,12 +371,7 @@ async function saveEntry(again = false) {
     return
   }
   if (props.guest) {
-    emit('requestLogin', {
-      amount,
-      direction: entryDirection.value,
-      categoryId: entryCategoryId.value,
-      date: entryDate.value,
-    })
+    requestEntryLogin(amount, 'save')
     return
   }
   saving.value = true
@@ -408,6 +415,21 @@ async function saveEntry(again = false) {
   } finally {
     saving.value = false
   }
+}
+
+/** 点击保存或凭据时，都把当前试填内容交给登录流程。 */
+function requestEntryLogin(amount: number, action: LedgerEntryLoginAction) {
+  emit(
+    'requestLogin',
+    {
+      amount,
+      direction: entryDirection.value,
+      categoryId: entryCategoryId.value,
+      paymentChannelId: entryPaymentChannelId.value,
+      date: entryDate.value,
+    },
+    action,
+  )
 }
 
 /** 删除当前编辑账目。 */
@@ -594,24 +616,17 @@ function onEntryDateChange(date: string) {
     </template>
     <template v-if="quickEntry">
       <view class="quick-options">
-        <template v-if="!guest">
-          <view v-if="loadFailed" class="quick-option channel">
-            <text class="quick-label">{{ t('module.ledger.mine.channels') }}</text>
-          </view>
-          <view v-else-if="loading" class="skeleton quick-option channel" aria-hidden="true" />
-          <view
-            v-else
-            class="quick-option channel"
-            role="button"
-            @tap="expandedPicker = 'channels'"
-          >
-            <LedgerIcon name="wallet" :size="16" color="#027669" />
-            <text class="quick-label">{{
-              selectedChannel?.name || t('module.ledger.mine.channels')
-            }}</text>
-            <LedgerIcon name="chevron" :size="12" color="#5a7083" />
-          </view>
-        </template>
+        <view v-if="loadFailed" class="quick-option channel">
+          <text class="quick-label">{{ t('module.ledger.mine.channels') }}</text>
+        </view>
+        <view v-else-if="loading" class="skeleton quick-option channel" aria-hidden="true" />
+        <view v-else class="quick-option channel" role="button" @tap="expandedPicker = 'channels'">
+          <LedgerIcon name="wallet" :size="16" color="#027669" />
+          <text class="quick-label">{{
+            selectedChannel?.name || t('module.ledger.mine.channels')
+          }}</text>
+          <LedgerIcon name="chevron" :size="12" color="#5a7083" />
+        </view>
         <LedgerDatePicker :value="entryDate" :end="today" @change="onEntryDateChange">
           <view class="quick-option">
             <LedgerIcon name="calendar" :size="16" color="#027669" />
@@ -621,7 +636,6 @@ function onEntryDateChange(date: string) {
           </view>
         </LedgerDatePicker>
         <view
-          v-if="!guest"
           class="quick-option attachment-option"
           role="button"
           :aria-disabled="!ready || uploading || saving"
@@ -718,8 +732,7 @@ function onEntryDateChange(date: string) {
       </view>
       <view class="quick-actions">
         <KratosSubmitButton
-          v-if="!guest"
-          button-class="btn-secondary"
+          button-class="ledger-submit ledger-submit--secondary ledger-submit--quick"
           hover-class="none"
           :disabled="!ready || !entryCategoryId || saving || uploading"
           :on-submit="() => saveEntry(true)"
@@ -727,7 +740,7 @@ function onEntryDateChange(date: string) {
           {{ t('module.ledger.entry.again') }}
         </KratosSubmitButton>
         <KratosSubmitButton
-          button-class="btn-primary"
+          button-class="ledger-submit ledger-submit--primary ledger-submit--quick"
           hover-class="none"
           :disabled="!ready || !entryCategoryId || saving || uploading"
           :on-submit="saveEntry"
@@ -738,7 +751,7 @@ function onEntryDateChange(date: string) {
     </template>
     <template v-else-if="ready">
       <KratosSubmitButton
-        button-class="btn-primary"
+        button-class="ledger-submit ledger-submit--primary"
         hover-class="none"
         :disabled="saving || uploading"
         :on-submit="saveEntry"
@@ -900,13 +913,6 @@ function onEntryDateChange(date: string) {
 
 .key--pressed {
   background: #c2e6df;
-}
-
-.quick-actions .btn-primary,
-.quick-actions .btn-secondary {
-  flex: 1;
-  min-width: 0;
-  padding: 0 6px;
 }
 
 .money-symbol {

@@ -10,6 +10,7 @@ import App from './App.uvue'
 import { moduleManifest } from './module-manifest'
 import '@liujitcn/kratos-uni-app-system'
 import '@liujitcn/kratos-uni-app-core/styles/base.scss'
+import '@manager/uni-app-module/styles/ledger-submit.scss'
 
 registerKratosAppModules(moduleManifest)
 registerUserStoreExtension({

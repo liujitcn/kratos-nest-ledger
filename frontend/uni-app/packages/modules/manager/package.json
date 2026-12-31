@@ -12,6 +12,7 @@
       "import": "./src/index.mjs",
       "default": "./src/index.mjs"
     },
+    "./styles/ledger-submit.scss": "./src/styles/ledger-submit.scss",
     "./views/*": "./src/views/*",
     "./package.json": "./package.json"
   },

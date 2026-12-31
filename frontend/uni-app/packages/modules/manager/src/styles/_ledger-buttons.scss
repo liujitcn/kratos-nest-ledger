@@ -1,0 +1,26 @@
+@mixin base {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 46px;
+  margin-top: 11px;
+  padding: 0 16px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+@mixin primary {
+  border: 0;
+  background: #039e8c;
+  color: #ffffff;
+}
+
+@mixin secondary {
+  border: 1px solid #e3eaf2;
+  background: #eef4fa;
+  color: #039e8c;
+}

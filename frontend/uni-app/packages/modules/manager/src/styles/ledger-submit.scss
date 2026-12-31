@@ -1,0 +1,25 @@
+@use 'ledger-buttons';
+
+// 小程序的提交组件从应用样式表读取按钮类。
+.ledger-submit {
+  @include ledger-buttons.base;
+}
+
+.ledger-submit--primary {
+  @include ledger-buttons.primary;
+}
+
+.ledger-submit--secondary {
+  @include ledger-buttons.secondary;
+  --kratos-submit-color: #039e8c;
+}
+
+.ledger-submit--quick {
+  flex: 1;
+  min-width: 0;
+  padding: 0 6px;
+}
+
+.ledger-submit--primary.ledger-submit--quick {
+  border: 1px solid transparent;
+}

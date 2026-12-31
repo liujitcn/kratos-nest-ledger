@@ -12,7 +12,11 @@ import KratosTabBar from '@liujitcn/kratos-uni-app-core/components/KratosTabBar.
 import { hasValidToken } from '@liujitcn/kratos-uni-app-core/utils/auth'
 import { navigateToLogin } from '@liujitcn/kratos-uni-app-core/utils/navigation'
 import LedgerEntrySheet from '../../../../components/LedgerEntrySheet.uvue'
-import { guestEntryHandoff, type LedgerEntryDraft } from '../../../../utils/ledger-guest'
+import {
+  guestEntryHandoff,
+  type LedgerEntryDraft,
+  type LedgerEntryLoginAction,
+} from '../../../../utils/ledger-guest'
 
 const props = defineProps<{ viewKey?: string; route?: string }>()
 const emit = defineEmits<{ saved: [] }>()
@@ -104,11 +108,15 @@ function openTab(tab: (typeof tabs.value)[number]) {
   if (target) uni.redirectTo({ url: '/' + target })
 }
 
-/** 登录确认后保存本次试填，回到当前标签时继续填写。 */
-function confirmEntryLogin(draft: LedgerEntryDraft) {
+/** 按操作提示登录，确认后保留试填并在回跳时继续填写。 */
+function confirmEntryLogin(draft: LedgerEntryDraft, action: LedgerEntryLoginAction) {
   uni.showModal({
     title: t('module.ledger.entry.title'),
-    content: t('module.ledger.guest.save_login'),
+    content: t(
+      action === 'attachment'
+        ? 'module.ledger.guest.attachment_login'
+        : 'module.ledger.guest.save_login',
+    ),
     confirmText: t('common.action.login'),
     success: ({ confirm }) => {
       if (!confirm) return
